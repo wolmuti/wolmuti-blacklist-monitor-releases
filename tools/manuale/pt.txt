@@ -13,7 +13,7 @@ O pedido és sempre tu que o envias. As listas só aceitam pedidos feitos por um
 | Mac, macOS 13 ou posterior | `macOS_universal.zip` | Arrasta Wolmuti Blacklist Monitor para Aplicações. Serve para todos os Mac, Intel e Apple Silicon.
 | Ubuntu, Debian | `Linux_x64.deb`, `Linux_arm64.deb` | `sudo apt install ./ficheiro.deb`
 | Fedora | `Linux_x64.rpm`, `Linux_arm64.rpm` | `sudo dnf install ./ficheiro.rpm`
-| openSUSE | `Linux_x64.rpm`, `Linux_arm64.rpm` | `sudo zypper install --allow-unsigned-rpm ./ficheiro.rpm`
+| openSUSE | `Linux_x64.rpm`, `Linux_arm64.rpm` | `sudo rpm -U ./ficheiro.rpm`
 | Linux sem instalar | `Linux_…_Portable.tar.gz` | Extrai e inicia `./wolmuti-blacklist-monitor`.
 A versão portátil guarda os dados na pasta `dati-data` ao lado do programa. No Mac basta criar uma pasta com este nome ao lado da app. O programa abre numa janela do Edge, Chrome, Chromium ou Brave; se não existirem, usa o navegador predefinido.
 ## Avisos no primeiro arranque

@@ -4,15 +4,14 @@ import (
 	"bytes"
 	"crypto/rand"
 	"crypto/x509"
-	"encoding/base64"
+	"strings"
 	"testing"
 )
 
 func TestStesseChiavi(t *testing.T) {
-	s := make([]byte, 32)
-	rand.Read(s)
-	a, e1 := nuove(base64.StdEncoding.EncodeToString(s))
-	b, e2 := nuove(base64.StdEncoding.EncodeToString(s) + "\n")
+	s := []byte(rand.Text() + rand.Text() + rand.Text())
+	a, e1 := nuove(string(s))
+	b, e2 := nuove(string(s) + "\n")
 	if e1 != nil || e2 != nil {
 		t.Fatal(e1, e2)
 	}
@@ -40,10 +39,10 @@ func TestStesseChiavi(t *testing.T) {
 		t.Fatal("certificato non valido", err)
 	}
 	s[0]++
-	if d, _ := nuove(base64.StdEncoding.EncodeToString(s)); d.upd.Equal(a.upd) || d.win.Equal(a.win) || bytes.Equal(d.pgp.PrimaryKey.Fingerprint, a.pgp.PrimaryKey.Fingerprint) {
+	if d, _ := nuove(string(s)); d.upd.Equal(a.upd) || d.win.Equal(a.win) || bytes.Equal(d.pgp.PrimaryKey.Fingerprint, a.pgp.PrimaryKey.Fingerprint) {
 		t.Fatal("un segreto diverso deve dare chiavi diverse")
 	}
-	for _, x := range []string{"", "abc", base64.StdEncoding.EncodeToString(s[:16])} {
+	for _, x := range []string{"", "abc", string(s[:39]), strings.Repeat("abcd", 20)} {
 		if _, err := nuove(x); err == nil {
 			t.Fatal("segreto non valido accettato")
 		}

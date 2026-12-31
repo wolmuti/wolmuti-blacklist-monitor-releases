@@ -121,7 +121,9 @@ jobs:
           $P tools/prova.py out/vecchia out/nuova "$V" $([ "$RUNNER_OS" = Windows ] && echo portatile installer || echo app)
       - name: openSUSE
         if: runner.os == 'Linux'
-        run: docker run --rm -v "$PWD/out/nuova:/n" opensuse/tumbleweed sh -c 'for o in --allow-unsigned-rpm --no-gpg-checks; do echo "== $o"; zypper -n install $o /n/*Linux_'"$([ $PROVA_ARM = 1 ] && echo arm64 || echo x64)"'.rpm 2>&1 | tail -15; wbm -version; done'
+        run: |
+          F=$([ $PROVA_ARM = 1 ] && echo arm64 || echo x64)
+          docker run --rm -v "$PWD/out/nuova:/n" opensuse/tumbleweed sh -ec "rpm --version; rpm -U /n/*Linux_$F.rpm; wbm -version; rpm -e wolmuti-blacklist-monitor; ! command -v wbm"
       - name: Avviso di Windows, senza firma e con la firma
         if: runner.os == 'Windows'
         shell: powershell

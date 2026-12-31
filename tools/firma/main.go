@@ -1,5 +1,5 @@
 // firma prepara le chiavi e firma i file di una versione. Tutte le chiavi nascono da un solo segreto, FIRMA_SEME
-// (32 byte in base64), che sta soltanto nei segreti protetti di GitHub e in una copia di riserva: mai nel codice.
+// (64 caratteri casuali), che sta soltanto nei segreti protetti di GitHub e in una copia di riserva: mai nel codice.
 //
 //	go run -C tools/firma . chiavi CARTELLA          scrive le chiavi per una compilazione (da cancellare subito dopo)
 //	go run -C tools/firma . pubbliche                scrive a video la parte pubblica
@@ -20,6 +20,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"encoding/pem"
+	"errors"
 	"fmt"
 	"io"
 	"log"
@@ -66,9 +67,12 @@ func (f fisso) Sign(_ io.Reader, d []byte, o crypto.SignerOpts) ([]byte, error) 
 }
 
 func nuove(segreto string) (*chiavi, error) {
-	seme, err := base64.StdEncoding.DecodeString(strings.TrimSpace(segreto))
-	if err != nil || len(seme) != 32 {
-		return nil, fmt.Errorf("FIRMA_SEME mancante o non valido: servono 32 byte in base64")
+	seme, diversi := []byte(strings.TrimSpace(segreto)), map[byte]bool{}
+	for _, x := range seme {
+		diversi[x] = true
+	}
+	if len(seme) < 40 || len(diversi) < 15 {
+		return nil, errors.New("FIRMA_SEME mancante o troppo debole: servono almeno 40 caratteri casuali")
 	}
 	c := &chiavi{}
 	b, err := parte(seme, "aggiornamenti", ed25519.SeedSize)
