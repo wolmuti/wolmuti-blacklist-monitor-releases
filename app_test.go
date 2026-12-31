@@ -66,6 +66,7 @@ func finto() *dnsFinto {
 	for _, l := range motore.Lists {
 		if !l.Domain {
 			d.a["2.0.0.127."+l.Zone] = "127.0.0.2"
+			d.a["3.0.0.127."+l.Zone] = "127.0.0.3" // voce di prova di DroneBL
 		}
 	}
 	return d
