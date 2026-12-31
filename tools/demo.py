@@ -5,7 +5,7 @@ import json, os, re, shutil, sys
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); O = os.path.abspath(sys.argv[1])
 rd = lambda p: open(f'{R}/{p}', encoding='utf-8').read()
 L = ('it', 'en', 'fr', 'pt', 'es')
-liste = [{'id': m[1], 'name': m[2], 'domain': 'Domain: true' in m[0], 'consent': 'Consent: true' in m[0], 'on': 'Consent: true' not in m[0], 'terms': '#'} for m in re.finditer(r'\{ID: "([\w-]+)", Name: "([^"]+)", Zone[^\n]*', rd('motore/liste.go'))]
+liste = [{'id': m[1], 'name': m[2], 'domain': 'Domain: true' in m[0], 'consent': 'Consent: true' in m[0], 'on': 'Consent: true' not in m[0], 'terms': '#'} for m in re.finditer(r'\{ID: "([\w-]+)", Name: "([^"]+)"[^\n]*', rd('motore/liste.go'))]
 dati = {'versione': re.search(r'version\s*=\s*"([^"]+)"', rd('main.go'))[1], 'liste': liste, 'lingue': {l: json.loads(rd(f'web/lang/{l}.json')) for l in L},
         'licenze': {l: rd(f'legal/LICENZA-{l.upper()}.txt') for l in L}, 'componenti': rd('legal/THIRD-PARTY.txt')}
 os.makedirs(O, exist_ok=True)
