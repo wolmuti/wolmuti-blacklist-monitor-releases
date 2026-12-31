@@ -1,0 +1,8 @@
+dist/
+*.syso
+*.exe
+wbm
+chiave*
+__pycache__/
+out/
+schermate/

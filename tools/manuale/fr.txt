@@ -1,0 +1,81 @@
+@title Guide d’utilisation
+@sub Contrôle si ta boîte mail est dans les listes de spam, t’aide à corriger la cause et prépare les demandes de retrait. Pour Windows, Mac et Linux.
+@toc Sommaire
+# À quoi il sert
+Les e-mails qui finissent dans le spam partent souvent d’un serveur présent dans une liste de spam. Les listes ne contiennent pas les boîtes mail : elles contiennent le **serveur d’envoi** et, plus rarement, le **domaine**. Wolmuti Blacklist Monitor trouve ton serveur, contrôle les listes chaque jour, te dit quoi corriger et prépare le texte pour demander le retrait.
+C’est toujours toi qui envoies la demande. Les listes n’acceptent que les demandes faites par une personne, et aucun programme ne peut garantir ni accélérer un retrait.
+> **Version bêta.** Le programme est gratuit et peut contenir des erreurs. Il est fourni sans garantie, dans les limites de la loi. Utilise-le seulement pour tes boîtes mail et domaines, ou avec l’autorisation de leur titulaire.
+# Installation
+| Ordinateur | Fichier | Comment le lancer
+| Windows 10 et 11 | `Windows_x64_Setup.exe` | Double-clique et suis les étapes. Les droits d’administrateur ne sont pas nécessaires.
+| Windows avec processeur ARM | `Windows_arm64_Setup.exe` | Comme ci-dessus.
+| Windows sans installation | `Windows_…_Portable.zip` | Extrais tout le zip dans un dossier et ouvre `WolmutiBlacklistMonitor.exe`.
+| Mac, macOS 13 ou plus récent | `macOS_universal.zip` | Fais glisser Wolmuti Blacklist Monitor dans Applications. Il convient à tous les Mac, Intel et Apple Silicon.
+| Ubuntu, Debian | `Linux_x64.deb`, `Linux_arm64.deb` | `sudo apt install ./fichier.deb`
+| Fedora, openSUSE | `Linux_x64.rpm`, `Linux_arm64.rpm` | `sudo dnf install ./fichier.rpm`
+| Linux sans installation | `Linux_…_Portable.tar.gz` | Extrais et lance `./wolmuti-blacklist-monitor`.
+La version portable garde ses données dans le dossier `dati-data` à côté du programme. Sur Mac, il suffit de créer un dossier avec ce nom à côté de l’app. Le programme s’ouvre dans une fenêtre d’Edge, Chrome, Chromium ou Brave ; sinon, il utilise le navigateur par défaut.
+## Avertissements au premier lancement
+Le programme n’a pas encore de signature numérique : l’ordinateur peut afficher un avertissement.
+- **Windows :** choisis **Informations complémentaires**, puis **Exécuter quand même**.
+- **Mac :** essaie de l’ouvrir une fois, puis va dans Réglages Système, **Confidentialité et sécurité**, et appuie sur **Ouvrir quand même**.
+# Ajouter une boîte mail
+1. Dans [[nav_home]], appuie sur [[add_box]] et écris l’adresse e-mail. Le mot de passe n’est pas nécessaire.
+1. Trouve le serveur d’envoi de l’une des deux façons ci-dessous.
+1. Choisis qui gère le serveur et appuie sur [[check_now]].
+!aggiungi
+- **À partir d’un e-mail reçu**, la façon la plus précise : envoie un e-mail de la boîte à contrôler vers une autre de tes boîtes. Ouvre-le là, enregistre-le en fichier `.eml` et appuie sur [[choose_eml]]. La copie des messages envoyés ne convient pas, car elle n’indique pas le serveur utilisé.
+- **À partir des données publiques du domaine :** appuie sur [[find_go]]. C’est plus rapide, mais plusieurs serveurs peuvent apparaître.
+Si tu utilises un grand service de messagerie, le serveur est partagé avec d’autres clients : choisis [[own_provider]].
+# Lire le résultat
+!risultato
+| Résultat | Ce que cela veut dire
+| [[clean]] | Les listes qui ont répondu ne contiennent pas la boîte mail.
+| **Dans 1 ou plusieurs listes** | La page indique lesquelles, depuis quand, comment en sortir et qui doit agir.
+| **Sans réponse** | La liste n’a dit ni oui ni non. Cela ne veut pas dire « libre » : le programme réessaie plus tard.
+# Corriger les causes
+Si tu demandes le retrait avant de corriger la cause, le serveur revient dans la liste. C’est pourquoi les demandes ne se débloquent qu’à la fin.
+!cause
+Le programme contrôle seul quatre points et explique ce qui manque pour chacun :
+- **SPF :** la liste des serveurs autorisés à envoyer pour ton domaine.
+- **DKIM :** la signature des e-mails.
+- **DMARC :** la règle contre ceux qui imitent ton adresse.
+- **Nom du serveur :** l’adresse doit avoir un nom, et ce nom doit ramener à la même adresse.
+Tu en confirmes trois autres : mot de passe changé, ordinateurs contrôlés avec un antivirus, newsletters seulement à ceux qui les ont demandées. Confirme seulement ce que tu as vraiment fait.
+Les textes pour SPF et DKIM se trouvent dans le panneau de ta messagerie et s’ajoutent aux DNS du domaine. Le programme ne change rien tout seul. Après quelques heures, appuie sur [[recheck]].
+# Demander le retrait
+!richieste
+1. Dans [[nav_requests]], choisis la liste. Si elle se libère seule, tu n’as rien à faire.
+1. Écris en anglais ce qui s’est passé et comment tu l’as résolu. Cela doit être vrai : les listes vérifient.
+1. Appuie sur [[copy_open]], colle le texte sur le site et envoie la demande.
+1. Reviens dans le programme et appuie sur [[i_sent]].
+Si le serveur appartient à ton hébergeur, c’est à lui de faire la demande : tu trouves un message prêt à envoyer à son assistance. Envoie une seule demande par liste. Le retrait est gratuit : ne paie pas ceux qui le promettent.
+# Choisir les listes
+Dans [[nav_settings]], tu trouves [[lists_set]]. SpamCop, UCEPROTECT 1, PSBL, Mailspike et DroneBL sont déjà actives.
+!liste
+Spamhaus, SURBL et Barracuda ont leurs propres conditions d’utilisation : elles sont donc désactivées. Lis-les avec le lien à côté et active-les seulement si tu les respectes. Tant qu’elles sont désactivées, le programme ne sait pas si la boîte mail est dans ces listes. Spamhaus est l’une des plus utilisées.
+# Contrôle quotidien
+Le programme contrôle les boîtes mail une fois par jour, à l’heure choisie dans [[nav_settings]], et t’avertit quand une boîte entre dans une liste ou en sort. Si tu fermes la fenêtre, il continue en arrière-plan. Pour l’arrêter, utilise [[nav_quit]]. Tu peux aussi le lancer avec l’ordinateur.
+La page [[nav_log]] indique tout ce qui s’est passé. [[export_events]] enregistre la liste pour un tableur.
+!registro
+# Mises à jour
+Dans [[nav_settings]], appuie sur [[upd_check]]. Le programme télécharge la nouvelle version, vérifie son authenticité et l’installe. Boîtes mail, journal et paramètres restent. En cas de problème, tu gardes la version que tu avais.
+# Ligne de commande
+```
+wbm 203.0.113.25          contrôle un serveur
+wbm example.com           contrôle un domaine
+```
+Sur Windows, la commande est `wbm.exe`, dans le dossier du programme. Sur Linux, c’est `wbm` après installation et `./wolmuti-blacklist-monitor` dans la version portable. Le code de sortie est 0 si c’est libre, 1 si c’est dans une liste, 2 si la donnée est fausse, 3 si aucune liste n’a répondu. Pour les domaines, il faut au moins une liste de domaines active.
+# En cas de problème
+| Problème | Que faire
+| Beaucoup de listes sans réponse | Certaines refusent les DNS publics. Essaie avec les DNS de ton fournisseur Internet.
+| Le fichier .eml ne convient pas | Enregistre-le depuis la boîte qui a reçu l’e-mail, pas depuis les messages envoyés.
+| La signature DKIM est introuvable | Utilise un e-mail reçu, ou écris le sélecteur à la main en modifiant la boîte mail.
+| J’ai changé les DNS, mais le résultat est le même | Les modifications peuvent prendre quelques heures. Réessaie plus tard.
+| Le serveur revient dans la liste | La cause est toujours là : contrôle mots de passe, ordinateurs et sites qui envoient des e-mails.
+# Désinstaller
+Sur Windows, utilise les paramètres des applications : à la fin, tu choisis si tu veux aussi supprimer tes données. Sur Mac et Linux, et dans la version portable, appuie d’abord sur [[wipe]] dans [[nav_settings]] si tu ne veux rien laisser, puis retire le programme.
+# Confidentialité, conditions et assistance
+Boîtes mail, résultats, journal et paramètres restent sur ton ordinateur. Pour contrôler, le programme interroge les gestionnaires des listes, par DNS, sur l’adresse du serveur et le domaine : jamais sur l’adresse e-mail. À chaque installation ou mise à jour, il envoie un message anonyme, que tu peux désactiver dans [[nav_settings]]. Les statistiques quotidiennes sont facultatives et désactivées.
+Les conditions complètes sont dans [[nav_support]], [[license]], et dans le fichier `LICENZA-LICENSE.txt`. Pour un problème, une idée ou une question, utilise [[nav_support]] ou écris à **support@wolmuti.com**.
+Les noms des listes et d’autres produits sont cités seulement pour indiquer ce qui est contrôlé et appartiennent à leurs titulaires. Wolmuti n’est ni liée à eux ni approuvée par eux.

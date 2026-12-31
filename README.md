@@ -1,0 +1,40 @@
+# Wolmuti Blacklist Monitor (BETA)
+
+- **IT** Controlla ogni giorno se la tua casella di posta è nelle liste spam, ti aiuta a sistemare la causa e prepara le richieste di rimozione, che invii tu. Gratis per Windows, Mac e Linux.
+- **EN** Checks every day whether your mailbox is on the spam lists, helps you fix the cause and prepares the removal requests, which you send yourself. Free for Windows, Mac and Linux.
+- **FR** Contrôle chaque jour si ta boîte mail est dans les listes de spam, t’aide à corriger la cause et prépare les demandes de retrait, que tu envoies toi-même. Gratuit pour Windows, Mac et Linux.
+- **PT** Verifica todos os dias se a tua caixa de correio está nas listas de spam, ajuda-te a resolver a causa e prepara os pedidos de remoção, que envias tu. Grátis para Windows, Mac e Linux.
+- **ES** Comprueba cada día si tu buzón está en las listas de spam, te ayuda a arreglar la causa y prepara las solicitudes de retirada, que envías tú. Gratis para Windows, Mac y Linux.
+
+![Wolmuti Blacklist Monitor](docs/img/en-inizio.jpg)
+
+## Scarica / Download
+
+[**v0.1.0-beta.1**](v0.1.0-beta.1)
+
+| | |
+|---|---|
+| Windows 10, 11 | `Windows_x64_Setup.exe` |
+| Windows ARM | `Windows_arm64_Setup.exe` |
+| Mac (macOS 13+, Intel, Apple Silicon) | `macOS_universal.zip` |
+| Ubuntu, Debian | `Linux_x64.deb`, `Linux_arm64.deb` |
+| Fedora, openSUSE | `Linux_x64.rpm`, `Linux_arm64.rpm` |
+| Portatile / Portable | `Windows_…_Portable.zip`, `Linux_…_Portable.tar.gz` |
+
+- **IT** Nella cartella della versione trovi anche la licenza (`LICENZA-LICENSE.txt`), le impronte dei file (`SHA256.txt`) e il manuale. Il programma è una versione di prova, fornita senza garanzie: può contenere errori e non è ancora firmato digitalmente, perciò Windows e Mac mostrano un avviso al primo avvio.
+- **EN** The version folder also contains the licence (`LICENZA-LICENSE.txt`), the file checksums (`SHA256.txt`) and the user guide. This is a trial version, provided without warranty: it may contain errors and is not digitally signed yet, so Windows and Mac show a warning on first launch.
+- **FR** Le dossier de la version contient aussi la licence (`LICENZA-LICENSE.txt`), les empreintes des fichiers (`SHA256.txt`) et le guide. C’est une version d’essai, fournie sans garantie : elle peut contenir des erreurs et n’est pas encore signée numériquement ; Windows et Mac affichent donc un avertissement au premier lancement.
+- **PT** Na pasta da versão encontras também a licença (`LICENZA-LICENSE.txt`), as impressões digitais dos ficheiros (`SHA256.txt`) e o manual. É uma versão de teste, fornecida sem garantia: pode conter erros e ainda não tem assinatura digital, por isso Windows e Mac mostram um aviso no primeiro arranque.
+- **ES** En la carpeta de la versión están también la licencia (`LICENZA-LICENSE.txt`), las huellas de los archivos (`SHA256.txt`) y el manual. Es una versión de prueba, ofrecida sin garantía: puede contener errores y todavía no está firmada digitalmente, por eso Windows y Mac muestran un aviso en el primer inicio.
+
+## Codice / Source code
+
+- **IT** Il codice è visibile a tutti, ma non è open source: vale la licenza in [legal](legal), tutti gli altri diritti restano a wolmuti. Come si compila: [SVILUPPO.md](SVILUPPO.md).
+- **EN** The source code is public to read, but it is not open source: the licence in [legal](legal) applies and all other rights remain with wolmuti.
+- **FR** Le code est visible par tous, mais il n’est pas open source : la licence dans [legal](legal) s’applique et tous les autres droits restent à wolmuti.
+- **PT** O código é visível para todos, mas não é open source: aplica-se a licença em [legal](legal) e todos os outros direitos pertencem à wolmuti.
+- **ES** El código es visible para todos, pero no es open source: se aplica la licencia de [legal](legal) y todos los demás derechos son de wolmuti.
+
+I nomi delle liste sono citati solo per indicare che cosa si controlla. Wolmuti non è collegata a loro né approvata da loro. / The list names are used only to say what is checked. Wolmuti is not connected to them nor endorsed by them.
+
+support@wolmuti.com · [SECURITY.md](SECURITY.md)

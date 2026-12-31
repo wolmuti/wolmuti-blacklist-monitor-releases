@@ -1,0 +1,81 @@
+@title User guide
+@sub Checks whether your mailbox is on the spam lists, helps you fix the cause and prepares the removal requests. For Windows, Mac and Linux.
+@toc Contents
+# What it does
+Emails that end up in spam often leave from a server that is on a spam list. The lists do not list mailboxes: they list the **sending server** and, less often, the **domain**. Wolmuti Blacklist Monitor finds your server, checks the lists every day, tells you what to fix and prepares the text to ask for removal.
+You always send the request yourself. The lists only accept requests made by a person, and no program can guarantee or speed up a removal.
+> **Beta version.** The program is free and may contain errors. It is provided without warranty, within the limits of the law. Use it only for mailboxes and domains that are yours or that you are authorised to check.
+# Installation
+| Computer | File | How to start
+| Windows 10 and 11 | `Windows_x64_Setup.exe` | Double-click and follow the steps. No administrator rights needed.
+| Windows with an ARM processor | `Windows_arm64_Setup.exe` | As above.
+| Windows without installing | `Windows_…_Portable.zip` | Extract the whole zip to a folder and open `WolmutiBlacklistMonitor.exe`.
+| Mac, macOS 13 or later | `macOS_universal.zip` | Drag Wolmuti Blacklist Monitor to Applications. It works on every Mac, Intel and Apple Silicon.
+| Ubuntu, Debian | `Linux_x64.deb`, `Linux_arm64.deb` | `sudo apt install ./filename.deb`
+| Fedora, openSUSE | `Linux_x64.rpm`, `Linux_arm64.rpm` | `sudo dnf install ./filename.rpm`
+| Linux without installing | `Linux_…_Portable.tar.gz` | Extract and start `./wolmuti-blacklist-monitor`.
+The portable version keeps its data in the `dati-data` folder next to the program. On Mac, just create a folder with this name next to the app. The program opens in an Edge, Chrome, Chromium or Brave window; if there is none, it uses the default browser.
+## Warnings on first launch
+The program does not have a digital signature yet, so the computer may show a warning.
+- **Windows:** choose **More info**, then **Run anyway**.
+- **Mac:** try to open it once, then go to System Settings, **Privacy & Security**, and press **Open Anyway**.
+# Adding a mailbox
+1. In [[nav_home]] press [[add_box]] and type the email address. The password is not needed.
+1. Find the sending server in one of the two ways below.
+1. Choose who runs the server and press [[check_now]].
+!aggiungi
+- **From a received email**, the most accurate way: send an email from the mailbox you want to check to another mailbox of yours. Open it there, save it as an `.eml` file and press [[choose_eml]]. The copy in sent mail will not do, because it does not say which server it went through.
+- **From the domain’s public data:** press [[find_go]]. It is quicker, but it may show several servers.
+If you use a large mail service, the server is shared with other customers: choose [[own_provider]].
+# Reading the result
+!risultato
+| Result | What it means
+| [[clean]] | The lists that answered do not contain the mailbox.
+| **On 1 or more lists** | The page says which ones, since when, how to get off and who has to act.
+| **No answer** | The list said neither yes nor no. It does not mean “clear”: the program tries again later.
+# Fixing the causes
+If you ask for removal before fixing the cause, the server goes back on the list. That is why requests are unlocked only at the end.
+!cause
+The program checks four things by itself and explains what is missing for each:
+- **SPF:** the list of servers allowed to send for your domain.
+- **DKIM:** the signature of your emails.
+- **DMARC:** the rule against people imitating your address.
+- **Server name:** the address must have a name, and the name must lead back to the same address.
+You confirm three more: password changed, computers scanned with an antivirus, newsletters only to people who asked for them. Confirm only what you have really done.
+The texts for SPF and DKIM are in your mail service’s control panel and must be added to the domain’s DNS. The program changes nothing by itself. After a few hours press [[recheck]].
+# Asking for removal
+!richieste
+1. In [[nav_requests]] choose the list. If it clears by itself, you have nothing to do.
+1. Write in English what happened and how you fixed it. It must be true: the lists check.
+1. Press [[copy_open]], paste the text on the site and send the request.
+1. Come back to the program and press [[i_sent]].
+If the server belongs to your provider, the request is up to them: you will find a message ready to send to their support. Send only one request per list. Removal is free: do not pay anyone who promises it.
+# Choosing the lists
+In [[nav_settings]] you will find [[lists_set]]. SpamCop, UCEPROTECT 1, PSBL, Mailspike and DroneBL are already on.
+!liste
+Spamhaus, SURBL and Barracuda have their own conditions of use, so they are off. Read them with the link next to each one and turn them on only if you meet them. While they are off, the program does not know whether the mailbox is on those lists. Spamhaus is one of the most widely used.
+# Daily check
+The program checks the mailboxes once a day, at the time you choose in [[nav_settings]], and alerts you when a mailbox enters or leaves a list. If you close the window it carries on in the background. To stop it use [[nav_quit]]. You can also start it with the computer.
+The [[nav_log]] page lists everything that happened. [[export_events]] saves the list for a spreadsheet.
+!registro
+# Updates
+In [[nav_settings]] press [[upd_check]]. The program downloads the new version, checks that it is authentic and installs it. Mailboxes, log and settings stay. If something fails, the version you had remains.
+# Command line
+```
+wbm 203.0.113.25          checks a server
+wbm example.com           checks a domain
+```
+On Windows the command is `wbm.exe`, in the program folder. On Linux it is `wbm` when installed and `./wolmuti-blacklist-monitor` in the portable version. The exit code is 0 if clear, 1 if listed, 2 if the input is wrong, 3 if no list answered. For domains at least one domain list must be on.
+# If something goes wrong
+| Problem | What to do
+| Many lists do not answer | Some refuse public DNS services. Try your Internet provider’s DNS.
+| The .eml file is not accepted | Save it from the mailbox that received the email, not from sent mail.
+| The DKIM signature is not found | Use a received email, or type the selector by hand when editing the mailbox.
+| I changed the DNS but the result is the same | Changes may take a few hours. Try again later.
+| The server goes back on the list | The cause is still there: check passwords, computers and websites that send email.
+# Uninstalling
+On Windows use the app settings: at the end you choose whether to delete your data too. On Mac and Linux, and in the portable version, first press [[wipe]] in [[nav_settings]] if you do not want to leave anything, then remove the program.
+# Privacy, terms and support
+Mailboxes, results, log and settings stay on your computer. To run the checks, the program asks the list operators, through DNS, about the server address and the domain: never the email address. At each installation or update it sends one anonymous message, which you can turn off in [[nav_settings]]. Daily statistics are optional and off.
+The full terms are in [[nav_support]], [[license]], and in the file `LICENZA-LICENSE.txt`. For problems, ideas or questions use [[nav_support]] or write to **support@wolmuti.com**.
+The names of the lists and of other products are used only to say what is checked and belong to their owners. Wolmuti is not connected to them nor endorsed by them.

@@ -1,0 +1,18 @@
+[Desktop Entry]
+Type=Application
+Name=Wolmuti Blacklist Monitor
+GenericName=Spam list monitor
+GenericName[it]=Controllo delle liste spam
+GenericName[fr]=Contrôle des listes de spam
+GenericName[pt]=Verificação das listas de spam
+GenericName[es]=Control de las listas de spam
+Comment=Checks whether a mailbox is on the spam lists and prepares the removal requests
+Comment[it]=Controlla se una casella è nelle liste spam e prepara le richieste di rimozione
+Comment[fr]=Vérifie si une boîte mail est dans les listes de spam et prépare les demandes de retrait
+Comment[pt]=Verifica se uma caixa de correio está nas listas de spam e prepara os pedidos de remoção
+Comment[es]=Comprueba si un buzón está en las listas de spam y prepara las solicitudes de retirada
+Exec=wolmuti-blacklist-monitor
+Icon=wolmuti-blacklist-monitor
+Terminal=false
+Categories=Network;Email;
+Keywords=email;mail;posta;correo;spam;blacklist;dnsbl;monitor;
