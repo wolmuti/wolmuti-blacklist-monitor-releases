@@ -7,7 +7,7 @@ Controllo delle liste spam per Windows, macOS e Linux. Go senza cgo, interfaccia
 - Prove: `go vet ./... && go test -race ./...` (DNS finto: nessuna domanda alle liste)
 - Immagini dei manuali: `node tools/anteprime.js CARTELLA_PLAYWRIGHT`
 - Manuali in cinque lingue: `python3 tools/manuale.py` (testi in `tools/manuale/`)
-- Sito: la cartella `sito/` contiene pagine, demo, voce di «Software wolmuti» e snippet di wolmuti.com. Per una nuova versione: aggiorna `sito/testi.py` (novità e data) e `DATA` in `sito/pagina.py`, lancia `python3 sito/pagina.py`, invia tutto su main; poi in WordPress metti la voce in «Software wolmuti», il codice del commit in `WOLMUTI_BM_COMMIT` dello snippet e il contenuto delle cinque pagine
+- Sito: la cartella `sito/` contiene pagine, demo, voce di «Software wolmuti» e snippet di wolmuti.com. Per una nuova versione: aggiorna `sito/testi.py` (data e testi; le novità arrivano da `web/lang`) e `DATA` in `sito/pagina.py`, lancia `python3 sito/pagina.py`, invia tutto su main; poi in WordPress metti la voce in «Software wolmuti», il codice del commit in `WOLMUTI_BM_COMMIT` dello snippet e il contenuto delle cinque pagine e il paragrafo della privacy (`sito/privacy.json`, un `<li>` nelle pagine indicate), prima di tutto il resto se cambiano i dati trattati
 - Demo cliccabile per il sito: `python3 tools/demo.py CARTELLA` (usa la finestra vera di `web/` con dati inventati; si rifà a ogni versione)
 - Pacchetti: `python3 tools/build.py VERSIONE CARTELLA` (esegue prima le prove; servono osslsigncode, makensis, nfpm, go-winres, rcodesign, google-chrome, ImageMagick)
 - Prove dei pacchetti su Windows, Mac e Linux veri, anche ARM: `tools/prova.py`. Su GitHub partono con un invio al ramo `prove` (`.github/workflows/controlli.yml`)
