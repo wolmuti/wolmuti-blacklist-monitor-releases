@@ -10,7 +10,9 @@ foreach ($f in $args) {
   $d = Join-Path $env:USERPROFILE ('Downloads\' + (Split-Path $f -Leaf)); New-Item -ItemType Directory -Force (Split-Path $d) | Out-Null; Copy-Item $f $d -Force
   Set-Content -Path $d -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3`r`nHostUrl=https://example.com/"
   $prima = @(Finestre | ForEach-Object { $_.Current.NativeWindowHandle })
-  Start-Process explorer.exe "`"$d`""; Start-Sleep 15
+  Start-Process explorer.exe "`"$d`""
+  foreach ($i in 1..20) { Start-Sleep 2; if (Finestre | Where-Object { $prima -notcontains $_.Current.NativeWindowHandle }) { break } }
+  Start-Sleep 5
   $n = 0
   foreach ($w in Finestre) {
     if ($prima -contains $w.Current.NativeWindowHandle) { continue }
@@ -20,5 +22,6 @@ foreach ($f in $args) {
     if ($p -and $p -ne 'explorer') { Stop-Process -Id $w.Current.ProcessId -Force -EA 0 }
   }
   "   finestre nuove: $n; processi: $((Get-Process | Where-Object { $_.ProcessName -match 'smartscreen|Setup|consent' } | ForEach-Object ProcessName) -join ', ')"
-  Get-Process | Where-Object { $_.Path -eq $d } | Stop-Process -Force -EA 0; Remove-Item $d -Force -EA 0
+  Get-Process | Where-Object { $_.Path -eq $d } | Stop-Process -Force -EA 0; Get-Process CHXSmartScreen, smartscreen -EA 0 | Stop-Process -Force -EA 0
+  Start-Sleep 3; Remove-Item $d -Force -EA 0 # l'avviso si chiude, così non nasconde quello del file dopo
 }

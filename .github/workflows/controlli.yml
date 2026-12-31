@@ -129,7 +129,8 @@ jobs:
         shell: powershell
         run: |
           $m = if ($env:PROVA_ARM -eq '1') { 'arm64' } else { 'x64' }
-          tools/avviso.ps1 (Get-ChildItem "out/vecchia/*Windows_${m}_Setup.exe").FullName (Get-ChildItem "out/nuova/*Windows_${m}_Setup.exe").FullName
+          $senza = (Get-ChildItem "out/vecchia/*Windows_${m}_Setup.exe").FullName; $con = (Get-ChildItem "out/nuova/*Windows_${m}_Setup.exe").FullName
+          tools/avviso.ps1 $con $senza $con
       - uses: actions/upload-artifact@v7
         if: always()
         with:
