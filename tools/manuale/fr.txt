@@ -17,7 +17,7 @@ C’est toujours toi qui envoies la demande. Les listes n’acceptent que les de
 | Linux sans installation | `Linux_…_Portable.tar.gz` | Extrais et lance `./wolmuti-blacklist-monitor`.
 La version portable garde ses données dans le dossier `dati-data` à côté du programme. Sur Mac, il suffit de créer un dossier avec ce nom à côté de l’app. Le programme s’ouvre dans une fenêtre d’Edge, Chrome, Chromium ou Brave ; sinon, il utilise le navigateur par défaut.
 ## Avertissements au premier lancement
-Le programme n’a pas encore de signature numérique : l’ordinateur peut afficher un avertissement.
+Le programme a une signature faite par nous, que Windows et Apple ne reconnaissent pas : ils peuvent afficher un avertissement. La signature reconnue arrivera avec la version officielle. Télécharge-le uniquement depuis wolmuti.com.
 - **Windows :** choisis **Informations complémentaires**, puis **Exécuter quand même**.
 - **Mac :** essaie de l’ouvrir une fois, puis va dans Réglages Système, **Confidentialité et sécurité**, et appuie sur **Ouvrir quand même**.
 # Ajouter une boîte mail

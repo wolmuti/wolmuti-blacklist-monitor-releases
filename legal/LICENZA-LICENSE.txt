@@ -1,6 +1,6 @@
 WOLMUTI BLACKLIST MONITOR (BETA)
 LICENZA D'USO E CONDIZIONI DELLA VERSIONE BETA
-Versione delle condizioni: 1 - 31 dicembre 2026
+Versione delle condizioni: 2 - 31 dicembre 2026
 
 Installando, avviando o usando Wolmuti Blacklist Monitor (il "Software"), accetti queste condizioni. Se non le accetti, non installare e non usare il Software.
 
@@ -26,7 +26,7 @@ Puoi usare il Software solo per caselle, domini e server tuoi, oppure per i qual
 Le caselle, i server, i risultati, il registro e le impostazioni restano sul tuo computer. Il Software non chiede la password della casella e non legge i messaggi. Se apri un file .eml per trovare il server, ne legge le intestazioni sul tuo computer e non lo conserva. Per fare i controlli il tuo computer chiede ai gestori delle liste, tramite il servizio DNS che usi, notizie sull'indirizzo del server e sul dominio: loro e il servizio DNS possono vedere queste domande, mai il tuo indirizzo email. Le richieste di rimozione contengono solo ciò che scrivi e confermi tu. wolmuti non riceve e non conserva questi dati, salvo ciò che tu decidi di inviarci volontariamente con una segnalazione (punto 9).
 
 8. FIRMA DIGITALE DEL PROGRAMMA
-In questa fase beta il programma di installazione e l'eseguibile NON sono ancora firmati digitalmente. Per questo Windows (SmartScreen) e macOS (Gatekeeper) possono mostrare un avviso come "editore sconosciuto": è normale per i programmi non firmati. L'eseguibile verrà firmato digitalmente con l'uscita della versione ufficiale. Scarica il Software solo dal sito wolmuti.com o dalla pagina ufficiale github.com/wolmuti: wolmuti non risponde di copie ottenute da altre fonti o modificate da terzi.
+Il programma ha una firma fatta da noi, che Windows e Apple non riconoscono: possono mostrare un avviso. La firma riconosciuta arriverà con la versione ufficiale. Scaricalo solo da wolmuti.com. wolmuti non risponde di copie ottenute da altre fonti o modificate da terzi.
 
 9. STATISTICHE INTERNE E SEGNALAZIONI
 a) Ogni volta che il Software viene installato o aggiornato, al primo avvio invia a wolmuti un messaggio anonimo usato solo per le nostre statistiche interne (quante installazioni e su quali sistemi). Il messaggio contiene: nome e versione del programma, versione precedente in caso di aggiornamento, sistema operativo (Windows, macOS o Linux), architettura del processore e lingua. Il paese è quello indicato nelle impostazioni internazionali del computer: l'indirizzo IP non viene registrato. Non contiene codici identificativi, nomi, email o dati delle tue caselle. Puoi disattivarlo in Impostazioni > Privacy.
@@ -53,7 +53,7 @@ Ai sensi degli articoli 1341 e 1342 del Codice Civile, l'utente dichiara di appr
 
 WOLMUTI BLACKLIST MONITOR (BETA)
 END USER LICENSE AND BETA TERMS
-Terms version: 1 - 31 December 2026
+Terms version: 2 - 31 December 2026
 
 By installing, launching or using Wolmuti Blacklist Monitor (the "Software"), you accept these terms. If you do not accept them, do not install or use the Software.
 
@@ -79,7 +79,7 @@ You may use the Software only for mailboxes, domains and servers that are yours,
 The mailboxes, servers, results, log and settings stay on your computer. The Software does not ask for the mailbox password and does not read messages. If you open an .eml file to find the server, it reads its headers on your computer and does not keep it. To run the checks, your computer asks the list operators, through the DNS service you use, about the server address and the domain: they and the DNS service can see these queries, never your email address. Removal requests contain only what you write and confirm. wolmuti does not receive or store this data, except what you choose to send us in a support report (section 9).
 
 8. CODE SIGNING
-During this beta the installer and executable are NOT yet digitally signed. For this reason Windows (SmartScreen) and macOS (Gatekeeper) may show a warning such as "unknown publisher": this is normal for unsigned programs. The executable will be digitally signed when the official version is released. Download the Software only from wolmuti.com or from the official page github.com/wolmuti: wolmuti is not responsible for copies obtained elsewhere or modified by third parties.
+The program has a signature made by us, which Windows and Apple do not recognise: they may show a warning. The recognised signature will come with the official version. Download it only from wolmuti.com. wolmuti is not responsible for copies obtained elsewhere or modified by third parties.
 
 9. INTERNAL STATISTICS AND REPORTS
 a) Every time the Software is installed or updated, on first launch it sends wolmuti an anonymous message used only for our internal statistics (how many installations and on which systems). The message contains: program name and version, previous version in case of an update, operating system (Windows, macOS or Linux), processor architecture and language. The country is the one set in the computer's regional settings: the IP address is not recorded. It contains no identifiers, names, emails or data about your mailboxes. You can turn it off in Settings > Privacy.
@@ -106,7 +106,7 @@ Pursuant to articles 1341 and 1342 of the Italian Civil Code, the user specifica
 
 WOLMUTI BLACKLIST MONITOR (BETA)
 LICENCE ET CONDITIONS D’UTILISATION DE LA VERSION BÊTA
-Version des conditions : 1 - 31 décembre 2026
+Version des conditions : 2 - 31 décembre 2026
 
 En installant, en lançant ou en utilisant Wolmuti Blacklist Monitor (le « Logiciel »), tu acceptes ces conditions. Si tu ne les acceptes pas, n’installe pas et n’utilise pas le Logiciel.
 
@@ -132,7 +132,7 @@ Tu peux utiliser le Logiciel uniquement pour des boîtes mail, domaines et serve
 Les boîtes mail, les serveurs, les résultats, le journal et les paramètres restent sur ton ordinateur. Le Logiciel ne demande pas le mot de passe de la boîte et ne lit pas les messages. Si tu ouvres un fichier .eml pour trouver le serveur, il en lit les en-têtes sur ton ordinateur et ne le conserve pas. Pour faire les contrôles, ton ordinateur interroge les gestionnaires des listes, par le service DNS que tu utilises, sur l’adresse du serveur et sur le domaine : eux et le service DNS peuvent voir ces requêtes, jamais ton adresse e-mail. Les demandes de retrait contiennent seulement ce que tu écris et confirmes. wolmuti ne reçoit et ne conserve pas ces données, sauf ce que tu décides de nous envoyer volontairement avec un message d’assistance (point 9).
 
 8. SIGNATURE NUMÉRIQUE DU PROGRAMME
-Pendant cette phase bêta, le programme d’installation et l’exécutable ne sont PAS encore signés numériquement. C’est pourquoi Windows (SmartScreen) et macOS (Gatekeeper) peuvent afficher un avertissement comme « éditeur inconnu » : c’est normal pour les programmes non signés. L’exécutable sera signé numériquement à la sortie de la version officielle. Télécharge le Logiciel uniquement depuis le site wolmuti.com ou la page officielle github.com/wolmuti : wolmuti ne répond pas des copies obtenues d’autres sources ou modifiées par des tiers.
+Le programme a une signature faite par nous, que Windows et Apple ne reconnaissent pas : ils peuvent afficher un avertissement. La signature reconnue arrivera avec la version officielle. Télécharge-le uniquement depuis wolmuti.com. wolmuti ne répond pas des copies obtenues d’autres sources ou modifiées par des tiers.
 
 9. STATISTIQUES INTERNES ET MESSAGES D’ASSISTANCE
 a) Chaque fois que le Logiciel est installé ou mis à jour, il envoie à wolmuti, au premier lancement, un message anonyme utilisé uniquement pour nos statistiques internes (combien d’installations et sur quels systèmes). Le message contient : nom et version du programme, version précédente en cas de mise à jour, système d’exploitation (Windows, macOS ou Linux), architecture du processeur et langue. Le pays est celui indiqué dans les paramètres régionaux de l’ordinateur : l’adresse IP n’est pas enregistrée. Il ne contient ni codes d’identification, ni noms, ni e-mails, ni données de tes boîtes mail. Tu peux le désactiver dans Paramètres > Confidentialité.
@@ -159,7 +159,7 @@ Conformément aux articles 1341 et 1342 du Code civil italien, l’utilisateur d
 
 WOLMUTI BLACKLIST MONITOR (BETA)
 LICENÇA E CONDIÇÕES DE UTILIZAÇÃO DA VERSÃO BETA
-Versão das condições: 1 - 31 de dezembro de 2026
+Versão das condições: 2 - 31 de dezembro de 2026
 
 Ao instalar, abrir ou usar o Wolmuti Blacklist Monitor (o «Software»), aceitas estas condições. Se não as aceitares, não instales nem uses o Software.
 
@@ -185,7 +185,7 @@ Podes usar o Software só para caixas de correio, domínios e servidores teus, o
 As caixas de correio, os servidores, os resultados, o registo e as definições ficam no teu computador. O Software não pede a palavra-passe da caixa e não lê as mensagens. Se abrires um ficheiro .eml para encontrar o servidor, lê os cabeçalhos no teu computador e não o guarda. Para fazer as verificações, o teu computador pergunta aos gestores das listas, através do serviço DNS que usas, pelo endereço do servidor e pelo domínio: eles e o serviço DNS podem ver estas perguntas, nunca o teu endereço de email. Os pedidos de remoção contêm só o que escreves e confirmas. A wolmuti não recebe nem conserva estes dados, exceto o que decidires enviar-nos voluntariamente com uma mensagem de assistência (ponto 9).
 
 8. ASSINATURA DIGITAL DO PROGRAMA
-Nesta fase beta, o programa de instalação e o executável ainda NÃO estão assinados digitalmente. Por isso o Windows (SmartScreen) e o macOS (Gatekeeper) podem mostrar um aviso como «editor desconhecido»: é normal nos programas não assinados. O executável será assinado digitalmente quando sair a versão oficial. Descarrega o Software só do site wolmuti.com ou da página oficial github.com/wolmuti: a wolmuti não responde por cópias obtidas noutras fontes ou modificadas por terceiros.
+O programa tem uma assinatura feita por nós, que o Windows e a Apple não reconhecem: podem mostrar um aviso. A assinatura reconhecida chegará com a versão oficial. Descarrega-o só de wolmuti.com. A wolmuti não responde por cópias obtidas noutras fontes ou modificadas por terceiros.
 
 9. ESTATÍSTICAS INTERNAS E MENSAGENS DE ASSISTÊNCIA
 a) Sempre que o Software é instalado ou atualizado, na primeira abertura envia à wolmuti uma mensagem anónima usada só para as nossas estatísticas internas (quantas instalações e em que sistemas). A mensagem contém: nome e versão do programa, versão anterior em caso de atualização, sistema operativo (Windows, macOS ou Linux), arquitetura do processador e idioma. O país é o indicado nas definições regionais do computador: o endereço IP não é registado. Não contém códigos de identificação, nomes, emails ou dados das tuas caixas de correio. Podes desativá-la em Definições > Privacidade.
@@ -212,7 +212,7 @@ Nos termos dos artigos 1341.º e 1342.º do Código Civil italiano, o utilizador
 
 WOLMUTI BLACKLIST MONITOR (BETA)
 LICENCIA Y CONDICIONES DE USO DE LA VERSIÓN BETA
-Versión de las condiciones: 1 - 31 de diciembre de 2026
+Versión de las condiciones: 2 - 31 de diciembre de 2026
 
 Al instalar, abrir o usar Wolmuti Blacklist Monitor (el «Software»), aceptas estas condiciones. Si no las aceptas, no instales ni uses el Software.
 
@@ -238,7 +238,7 @@ Puedes usar el Software solo para buzones, dominios y servidores tuyos, o para l
 Los buzones, los servidores, los resultados, el registro y los ajustes se quedan en tu equipo. El Software no pide la contraseña del buzón y no lee los mensajes. Si abres un archivo .eml para encontrar el servidor, lee sus cabeceras en tu equipo y no lo guarda. Para hacer las comprobaciones, tu equipo consulta a los gestores de las listas, mediante el servicio DNS que usas, por la dirección del servidor y el dominio: ellos y el servicio DNS pueden ver estas consultas, nunca tu dirección de correo. Las solicitudes de retirada contienen solo lo que escribes y confirmas. wolmuti no recibe ni conserva estos datos, salvo lo que decidas enviarnos voluntariamente con un mensaje de asistencia (punto 9).
 
 8. FIRMA DIGITAL DEL PROGRAMA
-En esta fase beta, el programa de instalación y el ejecutable todavía NO están firmados digitalmente. Por eso Windows (SmartScreen) y macOS (Gatekeeper) pueden mostrar un aviso como «editor desconocido»: es normal en los programas sin firmar. El ejecutable se firmará digitalmente cuando salga la versión oficial. Descarga el Software solo desde el sitio wolmuti.com o desde la página oficial github.com/wolmuti: wolmuti no responde de copias obtenidas de otras fuentes o modificadas por terceros.
+El programa tiene una firma hecha por nosotros, que Windows y Apple no reconocen: pueden mostrar un aviso. La firma reconocida llegará con la versión oficial. Descárgalo solo desde wolmuti.com. wolmuti no responde de copias obtenidas de otras fuentes o modificadas por terceros.
 
 9. ESTADÍSTICAS INTERNAS Y MENSAJES DE ASISTENCIA
 a) Cada vez que el Software se instala o se actualiza, en el primer inicio envía a wolmuti un mensaje anónimo usado solo para nuestras estadísticas internas (cuántas instalaciones y en qué sistemas). El mensaje contiene: nombre y versión del programa, versión anterior en caso de actualización, sistema operativo (Windows, macOS o Linux), arquitectura del procesador e idioma. El país es el indicado en la configuración regional del equipo: la dirección IP no se registra. No contiene códigos de identificación, nombres, correos ni datos de tus buzones. Puedes desactivarlo en Ajustes > Privacidad.

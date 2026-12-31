@@ -26,8 +26,9 @@ import (
 	"time"
 )
 
-// Gli aggiornamenti sono accettati solo se firmati con la chiave privata wolmuti che corrisponde a questa.
-var updateKey = "6avJ23WpaVz46QB0vPWmg+hezZ1xrYMae9a5Kaic468=" // gitleaks:allow (chiave pubblica)
+// Gli aggiornamenti sono accettati solo se firmati con la chiave privata di questo programma. La parte pubblica
+// (packaging/chiavi-pubbliche.txt) si mette in compilazione, vedi tools/build.py: senza, nessun aggiornamento è valido.
+var updateKey = ""
 
 type updInfo struct {
 	Available bool   `json:"available"`
@@ -281,7 +282,7 @@ func apply(a *App, kind, dir, pkg string) error {
 	case strings.HasPrefix(kind, "linux-deb"), strings.HasPrefix(kind, "linux-rpm"):
 		cmd := []string{"dpkg", "-i", pkg}
 		if strings.HasPrefix(kind, "linux-rpm") {
-			// Il pacchetto non ha una firma RPM e da Fedora 45 rpm lo rifiuterebbe. La sua autenticità è già
+			// rpm non conosce la nostra chiave e da Fedora 45 rifiuterebbe il pacchetto. La sua autenticità è già
 			// controllata sopra: firma wolmuti dell'elenco (verify) e impronta SHA-256 del file (fetch).
 			cmd = []string{"rpm", "-U", "--nosignature", pkg}
 		}

@@ -395,5 +395,5 @@
  "cli_nolists": "No active list for this check. For domains, turn them on in Settings.",
  "csv_boxes": "mailbox;server;checked;list;result",
  "fn_boxes": "wolmuti-blacklist-monitor-mailboxes",
- "news_text": "Version 0.1.0-beta.1\n\nFirst trial version.\n• Checks every day whether the server or domain of a mailbox is in the spam lists.\n• Finds the sending server from a received email or from public data.\n• Checks SPF, DKIM, DMARC and the server name.\n• Prepares the removal requests: you send them.\n• Five languages, light and dark theme, Windows, Mac and Linux."
+ "news_text": "Version 0.1.0-beta.2\n\n• Added: the files carry the wolmuti signature, with a key used only by this program.\n• Changed: the licence explains the signature.\n• To move from beta.1 to this version, download it by hand; the next ones can be installed from the program.\n\nVersion 0.1.0-beta.1\n\nFirst trial version.\n• Checks every day whether the server or domain of a mailbox is in the spam lists.\n• Finds the sending server from a received email or from public data.\n• Checks SPF, DKIM, DMARC and the server name.\n• Prepares the removal requests: you send them.\n• Five languages, light and dark theme, Windows, Mac and Linux."
 }

@@ -134,6 +134,9 @@ def prova(kind):
     else: ok('dopo l\'aggiornamento restano casella e risultati', len(s['boxes']) == 1 and bool(s['boxes'][0]['lastCheck']) and s['settings']['autostart'], len(s['boxes']))
     ok('nessun dato oltre ai messaggi anonimi', all('8.8.8.8' not in x and 'prova@' not in x and 'example.com' not in x for x in LOG[n:]), LOG[n:])
     ok('programma allo stesso posto', os.path.isfile(exe) and os.path.basename(exe) in autostart())
+    if S == 'win':
+        for x in (exe, cli) + ((os.path.dirname(exe) + '\\uninstall.exe',) if kind == 'installer' else ()):
+            r = run('powershell', '-NoProfile', '-Command', f"$s=Get-AuthenticodeSignature '{x}'; \"$($s.Status) $($s.SignerCertificate.Subject)\""); ok('firma wolmuti intatta: ' + os.path.basename(x), 'Fly System di Toto Alex' in r.text and 'HashMismatch' not in r.text and 'NotSigned' not in r.text, r.text)
     f('settings', {'autostart': False}); ok('avvio con il computer: si toglie', not autostart())
     if S == 'mac': r = run('codesign', '--verify', '--deep', '--strict', exe.split('/Contents/')[0]); ok('app aggiornata integra (codesign)', r.returncode == 0, r.text)
     f('quit', {}); time.sleep(3)

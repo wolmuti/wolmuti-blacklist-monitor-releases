@@ -395,5 +395,5 @@
  "cli_nolists": "Ninguna lista activa para esta comprobación. Para dominios, actívalas en Ajustes.",
  "csv_boxes": "buzón;servidor;comprobado;lista;resultado",
  "fn_boxes": "wolmuti-blacklist-monitor-buzones",
- "news_text": "Versión 0.1.0-beta.1\n\nPrimera versión de prueba.\n• Comprueba cada día si el servidor o el dominio de un buzón están en las listas de spam.\n• Encuentra el servidor de envío a partir de un correo recibido o de los datos públicos.\n• Comprueba SPF, DKIM, DMARC y el nombre del servidor.\n• Prepara las solicitudes de retirada: las envías tú.\n• Cinco idiomas, tema claro y oscuro, Windows, Mac y Linux."
+ "news_text": "Versión 0.1.0-beta.2\n\n• Añadido: los archivos llevan la firma de wolmuti, con una clave usada solo por este programa.\n• Modificado: la licencia explica la firma.\n• Para pasar de la beta.1 a esta versión, descárgala a mano; las próximas se instalan desde el programa.\n\nVersión 0.1.0-beta.1\n\nPrimera versión de prueba.\n• Comprueba cada día si el servidor o el dominio de un buzón están en las listas de spam.\n• Encuentra el servidor de envío a partir de un correo recibido o de los datos públicos.\n• Comprueba SPF, DKIM, DMARC y el nombre del servidor.\n• Prepara las solicitudes de retirada: las envías tú.\n• Cinco idiomas, tema claro y oscuro, Windows, Mac y Linux."
 }

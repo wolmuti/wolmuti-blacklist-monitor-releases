@@ -1,0 +1,55 @@
+# Sul ramo «versione»: crea i pacchetti veri, li firma e aggiunge la cartella vX.Y.Z a main. Prima devono riuscire le prove (ramo «prove»).
+# Il segreto FIRMA_SEME si usa solo qui. Una versione già pubblicata non si tocca: il lavoro si ferma.
+name: versione
+on:
+  push:
+    branches: [versione]
+permissions:
+  contents: write
+concurrency: versione
+jobs:
+  crea:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          check-latest: true
+      - name: Strumenti
+        run: |
+          sudo apt-get update -q && sudo apt-get install -qy nsis imagemagick osslsigncode rpm clamav
+          sudo systemctl stop clamav-freshclam || true
+          sudo freshclam --quiet
+          go install github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.49.2
+          go install github.com/tc-hib/go-winres@v0.3.3
+          curl -fsSL "https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign%2F0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl.tar.gz" | tar xz --strip-components=1 -C "$HOME/go/bin"
+          go build -C tools/firma -o "$RUNNER_TEMP/firma" .
+      - name: Pacchetti firmati
+        env:
+          FIRMA_SEME: ${{ secrets.FIRMA_SEME }}
+        run: |
+          set -e
+          V=$(sed -n 's/^var version = "\(.*\)"/\1/p' main.go); echo "V=$V" >> "$GITHUB_ENV"
+          git fetch -q origin main
+          test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" || { echo "il ramo versione non è uguale a main"; exit 1; }
+          test ! -e "v$V" || { echo "v$V esiste già: una versione pubblicata non si modifica"; exit 1; }
+          trap 'rm -rf "$RUNNER_TEMP/k"' EXIT
+          "$RUNNER_TEMP/firma" chiavi "$RUNNER_TEMP/k"
+          P=packaging/chiavi-pubbliche.txt
+          if [ -e $P ]; then cmp $P "$RUNNER_TEMP/k/pubbliche.txt" || { echo "FIRMA_SEME è cambiato: le copie installate rifiuterebbero gli aggiornamenti"; exit 1; }
+          else cp "$RUNNER_TEMP/k/pubbliche.txt" $P; chmod 644 $P; fi
+          env -u FIRMA_SEME python3 tools/build.py "$V" "v$V" --chiavi "$RUNNER_TEMP/k"
+          "$RUNNER_TEMP/firma" elenco "v$V" "$V"
+          sh tools/verifica.sh "v$V" "$RUNNER_TEMP/k"
+      - name: Antivirus
+        run: clamscan -r --max-filesize=200M --max-scansize=400M "v$V"
+      - name: Pubblica nella cartella della versione
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "v$V" packaging/chiavi-pubbliche.txt
+          git commit -qm "Versione $V: pacchetti firmati"
+          git push origin HEAD:main

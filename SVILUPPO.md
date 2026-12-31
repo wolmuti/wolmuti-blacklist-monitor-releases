@@ -8,12 +8,13 @@ Controllo delle liste spam per Windows, macOS e Linux. Go senza cgo, interfaccia
 - Immagini dei manuali: `node tools/anteprime.js CARTELLA_PLAYWRIGHT`
 - Manuali in cinque lingue: `python3 tools/manuale.py` (testi in `tools/manuale/`)
 - Demo cliccabile per il sito: `python3 tools/demo.py CARTELLA` (usa la finestra vera di `web/` con dati inventati; si rifà a ogni versione)
-- Pacchetti: `python3 tools/build.py VERSIONE CARTELLA` (esegue prima le prove; servono makensis, nfpm, go-winres, rcodesign, google-chrome, ImageMagick)
+- Pacchetti: `python3 tools/build.py VERSIONE CARTELLA` (esegue prima le prove; servono osslsigncode, makensis, nfpm, go-winres, rcodesign, google-chrome, ImageMagick)
 - Prove dei pacchetti su Windows, Mac e Linux veri, anche ARM: `tools/prova.py`. Su GitHub partono con un invio al ramo `prove` (`.github/workflows/controlli.yml`)
-- Firma degli aggiornamenti: `go run tools/sign.go -key CHIAVE_PRIVATA -version VERSIONE -dir CARTELLA`
+- Firma: `tools/firma` ricava tutte le chiavi da un solo segreto, `FIRMA_SEME`, che sta nei segreti di GitHub. La parte pubblica è in `packaging/chiavi-pubbliche.txt`
+- Uscita di una versione: riuscite le prove, si invia main al ramo `versione`. GitHub crea i pacchetti, li firma e aggiunge la cartella `vX.Y.Z` a main (`.github/workflows/versione.yml`)
 - Vulnerabilità: `govulncheck ./...`; chiavi dimenticate: `gitleaks dir .`
 
-La versione si cambia in `main.go`, le novità in `web/lang/*.json` e `CHANGELOG.md`. Se cambiano le condizioni d'uso si alza anche `termsVersion`. La chiave privata degli aggiornamenti non va mai nel codice né online.
+La versione si cambia in `main.go`, le novità in `web/lang/*.json` e `CHANGELOG.md`. Se cambiano le condizioni d'uso si alza anche `termsVersion`. `FIRMA_SEME` non va mai nel codice, nei registri o in chat, e non si cambia: le copie installate accettano solo aggiornamenti firmati con quelle chiavi.
 
 ## Regole sulle liste
 
@@ -24,4 +25,4 @@ La versione si cambia in `main.go`, le novità in `web/lang/*.json` e `CHANGELOG
 
 ## Nomi che non si cambiano
 
-Le copie installate cercano questi nomi: `app=wolmuti-blacklist-monitor`, `WolmutiBlacklistMonitor_VERSIONE_update.json`, le cartelle dei dati, la chiave di registro `WolmutiBlacklistMonitor` e l'identificativo `com.wolmuti.blacklist-monitor`.
+Le copie installate cercano questi nomi e queste chiavi: `packaging/chiavi-pubbliche.txt`, `app=wolmuti-blacklist-monitor`, `WolmutiBlacklistMonitor_VERSIONE_update.json`, le cartelle dei dati, la chiave di registro `WolmutiBlacklistMonitor` e l'identificativo `com.wolmuti.blacklist-monitor`.

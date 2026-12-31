@@ -7,6 +7,7 @@ Unicode true
 !define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\WolmutiBlacklistMonitor"
 Name "Wolmuti Blacklist Monitor BETA"
 OutFile "${OUT}"
+!uninstfinalize 'sh "${FIRMA}" "%1"' = 0
 InstallDir "$LOCALAPPDATA\Programs\Wolmuti Blacklist Monitor"
 InstallDirRegKey HKCU "${KEY}" "InstallLocation"
 RequestExecutionLevel user

@@ -24,7 +24,11 @@ jobs:
           check-latest: true
       - run: go vet ./...
       - run: go test -race ./...
+      - run: go vet . && go test .
+        working-directory: tools/firma
       - run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+      - run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+        working-directory: tools/firma
       - name: Chiavi dimenticate nel codice
         run: go run github.com/zricethezav/gitleaks/v8@v8.30.1 dir . --no-banner --redact
 
@@ -43,7 +47,7 @@ jobs:
           check-latest: true
       - name: Strumenti
         run: |
-          sudo apt-get update -q && sudo apt-get install -qy nsis imagemagick
+          sudo apt-get update -q && sudo apt-get install -qy nsis imagemagick osslsigncode
           go install github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.49.2
           go install github.com/tc-hib/go-winres@v0.3.3
           curl -fsSL "https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign%2F0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl.tar.gz" | tar xz --strip-components=1 -C "$HOME/go/bin"
@@ -52,10 +56,13 @@ jobs:
         run: |
           V=$(sed -n 's/^var version = "\(.*\)"/\1/p' main.go)
           echo "versione=$V" >> "$GITHUB_OUTPUT"
-          K=$(go run tools/sign.go -genkey "$RUNNER_TEMP/k")
-          python3 tools/build.py "$V" out/vecchia --site http://127.0.0.1:7080 --pubkey "$K" --label 0.0.9
-          python3 tools/build.py "$V" out/nuova --site http://127.0.0.1:7080 --pubkey "$K"
-          go run tools/sign.go -key "$RUNNER_TEMP/k" -version "$V" -dir out/nuova
+          # segreto di prova, diverso ogni volta: quello vero sta solo in versione.yml. La vecchia non è firmata, per confronto.
+          export FIRMA_SEME=$(openssl rand -base64 32); echo "::add-mask::$FIRMA_SEME"
+          go run -C tools/firma . chiavi "$RUNNER_TEMP/k"
+          python3 tools/build.py "$V" out/vecchia --site http://127.0.0.1:7080 --pubkey "$(sed -n 's/^aggiornamenti //p' "$RUNNER_TEMP/k/pubbliche.txt")" --label 0.0.9
+          python3 tools/build.py "$V" out/nuova --site http://127.0.0.1:7080 --chiavi "$RUNNER_TEMP/k"
+          go run -C tools/firma . elenco "$PWD/out/nuova" "$V"
+          sh tools/verifica.sh out/nuova "$RUNNER_TEMP/k"
       - uses: actions/upload-artifact@v7
         with:
           name: pacchetti
@@ -112,6 +119,15 @@ jobs:
         run: |
           P=$(command -v python3 || command -v python)
           $P tools/prova.py out/vecchia out/nuova "$V" $([ "$RUNNER_OS" = Windows ] && echo portatile installer || echo app)
+      - name: openSUSE
+        if: runner.os == 'Linux'
+        run: docker run --rm -v "$PWD/out/nuova:/n" opensuse/tumbleweed sh -c 'for o in --allow-unsigned-rpm --no-gpg-checks; do echo "== $o"; zypper -n install $o /n/*Linux_'"$([ $PROVA_ARM = 1 ] && echo arm64 || echo x64)"'.rpm 2>&1 | tail -15; wbm -version; done'
+      - name: Avviso di Windows, senza firma e con la firma
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $m = if ($env:PROVA_ARM -eq '1') { 'arm64' } else { 'x64' }
+          tools/avviso.ps1 (Get-ChildItem "out/vecchia/*Windows_${m}_Setup.exe").FullName (Get-ChildItem "out/nuova/*Windows_${m}_Setup.exe").FullName
       - uses: actions/upload-artifact@v7
         if: always()
         with:

@@ -395,5 +395,5 @@
  "cli_nolists": "Nenhuma lista ativa para esta verificação. Para domínios, ativa-as em Definições.",
  "csv_boxes": "caixa;servidor;verificada;lista;resultado",
  "fn_boxes": "wolmuti-blacklist-monitor-caixas",
- "news_text": "Versão 0.1.0-beta.1\n\nPrimeira versão de teste.\n• Verifica todos os dias se o servidor ou o domínio de uma caixa estão nas listas de spam.\n• Encontra o servidor de envio a partir de um email recebido ou dos dados públicos.\n• Verifica SPF, DKIM, DMARC e o nome do servidor.\n• Prepara os pedidos de remoção: és tu que os envias.\n• Cinco idiomas, tema claro e escuro, Windows, Mac e Linux."
+ "news_text": "Versão 0.1.0-beta.2\n\n• Adicionado: os ficheiros têm a assinatura da wolmuti, com uma chave usada só por este programa.\n• Modificado: a licença explica a assinatura.\n• Para passar da beta.1 a esta versão, descarrega-a à mão; as próximas instalam-se a partir do programa.\n\nVersão 0.1.0-beta.1\n\nPrimeira versão de teste.\n• Verifica todos os dias se o servidor ou o domínio de uma caixa estão nas listas de spam.\n• Encontra o servidor de envio a partir de um email recebido ou dos dados públicos.\n• Verifica SPF, DKIM, DMARC e o nome do servidor.\n• Prepara os pedidos de remoção: és tu que os envias.\n• Cinco idiomas, tema claro e escuro, Windows, Mac e Linux."
 }

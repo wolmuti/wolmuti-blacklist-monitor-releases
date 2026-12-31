@@ -4,6 +4,8 @@ dist/
 !v*/*.exe
 wbm
 chiave*
+!v*/chiave-pubblica.asc
+*.key
 __pycache__/
 out/
 schermate/

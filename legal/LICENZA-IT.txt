@@ -1,6 +1,6 @@
 WOLMUTI BLACKLIST MONITOR (BETA)
 LICENZA D'USO E CONDIZIONI DELLA VERSIONE BETA
-Versione delle condizioni: 1 - 31 dicembre 2026
+Versione delle condizioni: 2 - 31 dicembre 2026
 
 Installando, avviando o usando Wolmuti Blacklist Monitor (il "Software"), accetti queste condizioni. Se non le accetti, non installare e non usare il Software.
 
@@ -26,7 +26,7 @@ Puoi usare il Software solo per caselle, domini e server tuoi, oppure per i qual
 Le caselle, i server, i risultati, il registro e le impostazioni restano sul tuo computer. Il Software non chiede la password della casella e non legge i messaggi. Se apri un file .eml per trovare il server, ne legge le intestazioni sul tuo computer e non lo conserva. Per fare i controlli il tuo computer chiede ai gestori delle liste, tramite il servizio DNS che usi, notizie sull'indirizzo del server e sul dominio: loro e il servizio DNS possono vedere queste domande, mai il tuo indirizzo email. Le richieste di rimozione contengono solo ciò che scrivi e confermi tu. wolmuti non riceve e non conserva questi dati, salvo ciò che tu decidi di inviarci volontariamente con una segnalazione (punto 9).
 
 8. FIRMA DIGITALE DEL PROGRAMMA
-In questa fase beta il programma di installazione e l'eseguibile NON sono ancora firmati digitalmente. Per questo Windows (SmartScreen) e macOS (Gatekeeper) possono mostrare un avviso come "editore sconosciuto": è normale per i programmi non firmati. L'eseguibile verrà firmato digitalmente con l'uscita della versione ufficiale. Scarica il Software solo dal sito wolmuti.com o dalla pagina ufficiale github.com/wolmuti: wolmuti non risponde di copie ottenute da altre fonti o modificate da terzi.
+Il programma ha una firma fatta da noi, che Windows e Apple non riconoscono: possono mostrare un avviso. La firma riconosciuta arriverà con la versione ufficiale. Scaricalo solo da wolmuti.com. wolmuti non risponde di copie ottenute da altre fonti o modificate da terzi.
 
 9. STATISTICHE INTERNE E SEGNALAZIONI
 a) Ogni volta che il Software viene installato o aggiornato, al primo avvio invia a wolmuti un messaggio anonimo usato solo per le nostre statistiche interne (quante installazioni e su quali sistemi). Il messaggio contiene: nome e versione del programma, versione precedente in caso di aggiornamento, sistema operativo (Windows, macOS o Linux), architettura del processore e lingua. Il paese è quello indicato nelle impostazioni internazionali del computer: l'indirizzo IP non viene registrato. Non contiene codici identificativi, nomi, email o dati delle tue caselle. Puoi disattivarlo in Impostazioni > Privacy.

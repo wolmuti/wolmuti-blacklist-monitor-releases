@@ -9,7 +9,8 @@ Usala solo per caselle e domini tuoi o per i quali hai l'autorizzazione.
 Per iniziare:
 @IT@
 
-Il programma non è ancora firmato digitalmente. A ogni installazione o aggiornamento
+Il programma ha una firma fatta da noi, che Windows e Apple non riconoscono: possono
+mostrare un avviso. Scaricalo solo da wolmuti.com. A ogni installazione o aggiornamento
 invia un messaggio anonimo, senza dati delle tue caselle: lo spegni in Impostazioni.
 Assistenza: support@wolmuti.com, wolmuti.com
 
@@ -21,7 +22,8 @@ Use it only for mailboxes and domains that are yours or that you are authorised 
 To start:
 @EN@
 
-The program is not digitally signed yet. At each installation or update it sends
+The program has a signature made by us, which Windows and Apple do not recognise: they
+may show a warning. Download it only from wolmuti.com. At each installation or update it sends
 one anonymous message, with no data about your mailboxes: turn it off in Settings.
 Support: support@wolmuti.com, wolmuti.com
 
@@ -33,7 +35,8 @@ Utilise-la seulement pour tes boîtes mail et domaines, ou avec l'autorisation d
 Pour commencer :
 @FR@
 
-Le programme n'est pas encore signé numériquement. À chaque installation ou mise à
+Le programme a une signature faite par nous, que Windows et Apple ne reconnaissent pas :
+ils peuvent afficher un avertissement. Télécharge-le uniquement depuis wolmuti.com. À chaque installation ou mise à
 jour, il envoie un message anonyme, sans données de tes boîtes mail : désactive-le dans
 Paramètres. Assistance : support@wolmuti.com, wolmuti.com
 
@@ -45,7 +48,8 @@ Usa-a só para caixas de correio e domínios teus ou que tens autorização para
 Para começar:
 @PT@
 
-O programa ainda não tem assinatura digital. Em cada instalação ou atualização envia
+O programa tem uma assinatura feita por nós, que o Windows e a Apple não reconhecem:
+podem mostrar um aviso. Descarrega-o só de wolmuti.com. Em cada instalação ou atualização envia
 uma mensagem anónima, sem dados das tuas caixas de correio: desliga-a em Definições.
 Assistência: support@wolmuti.com, wolmuti.com
 
@@ -57,6 +61,7 @@ sin garantía, dentro de los límites de la ley: consulta LICENZA-LICENSE.txt.
 Para empezar:
 @ES@
 
-El programa todavía no está firmado digitalmente. En cada instalación o actualización
+El programa tiene una firma hecha por nosotros, que Windows y Apple no reconocen:
+pueden mostrar un aviso. Descárgalo solo desde wolmuti.com. En cada instalación o actualización
 envía un mensaje anónimo, sin datos de tus buzones: desactívalo en Ajustes.
 Asistencia: support@wolmuti.com, wolmuti.com

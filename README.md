@@ -10,7 +10,7 @@
 
 ## Scarica / Download
 
-[**v0.1.0-beta.1**](v0.1.0-beta.1)
+[**v0.1.0-beta.2**](v0.1.0-beta.2)
 
 | | |
 |---|---|
@@ -21,11 +21,11 @@
 | Fedora, openSUSE | `Linux_x64.rpm`, `Linux_arm64.rpm` |
 | Portatile / Portable | `Windows_…_Portable.zip`, `Linux_…_Portable.tar.gz` |
 
-- **IT** Nella cartella della versione trovi anche la licenza (`LICENZA-LICENSE.txt`), le impronte dei file (`SHA256.txt`) e il manuale. Il programma è una versione di prova, fornita senza garanzie: può contenere errori e non è ancora firmato digitalmente, perciò Windows e Mac mostrano un avviso al primo avvio.
-- **EN** The version folder also contains the licence (`LICENZA-LICENSE.txt`), the file checksums (`SHA256.txt`) and the user guide. This is a trial version, provided without warranty: it may contain errors and is not digitally signed yet, so Windows and Mac show a warning on first launch.
-- **FR** Le dossier de la version contient aussi la licence (`LICENZA-LICENSE.txt`), les empreintes des fichiers (`SHA256.txt`) et le guide. C’est une version d’essai, fournie sans garantie : elle peut contenir des erreurs et n’est pas encore signée numériquement ; Windows et Mac affichent donc un avertissement au premier lancement.
-- **PT** Na pasta da versão encontras também a licença (`LICENZA-LICENSE.txt`), as impressões digitais dos ficheiros (`SHA256.txt`) e o manual. É uma versão de teste, fornecida sem garantia: pode conter erros e ainda não tem assinatura digital, por isso Windows e Mac mostram um aviso no primeiro arranque.
-- **ES** En la carpeta de la versión están también la licencia (`LICENZA-LICENSE.txt`), las huellas de los archivos (`SHA256.txt`) y el manual. Es una versión de prueba, ofrecida sin garantía: puede contener errores y todavía no está firmada digitalmente, por eso Windows y Mac muestran un aviso en el primer inicio.
+- **IT** Nella cartella della versione trovi anche la licenza (`LICENZA-LICENSE.txt`), le impronte dei file (`SHA256.txt`, `SHA256.txt.asc`) e il manuale. Il programma è una versione di prova, fornita senza garanzie: può contenere errori. Il programma ha una firma fatta da noi, che Windows e Apple non riconoscono: possono mostrare un avviso. La firma riconosciuta arriverà con la versione ufficiale. Scaricalo solo da wolmuti.com.
+- **EN** The version folder also contains the licence (`LICENZA-LICENSE.txt`), the file checksums (`SHA256.txt`, `SHA256.txt.asc`) and the user guide. This is a trial version, provided without warranty: it may contain errors. The program has a signature made by us, which Windows and Apple do not recognise: they may show a warning. The recognised signature will come with the official version. Download it only from wolmuti.com.
+- **FR** Le dossier de la version contient aussi la licence (`LICENZA-LICENSE.txt`), les empreintes des fichiers (`SHA256.txt`, `SHA256.txt.asc`) et le guide. C’est une version d’essai, fournie sans garantie : elle peut contenir des erreurs. Le programme a une signature faite par nous, que Windows et Apple ne reconnaissent pas : ils peuvent afficher un avertissement. La signature reconnue arrivera avec la version officielle. Télécharge-le uniquement depuis wolmuti.com.
+- **PT** Na pasta da versão encontras também a licença (`LICENZA-LICENSE.txt`), as impressões digitais dos ficheiros (`SHA256.txt`, `SHA256.txt.asc`) e o manual. É uma versão de teste, fornecida sem garantia: pode conter erros. O programa tem uma assinatura feita por nós, que o Windows e a Apple não reconhecem: podem mostrar um aviso. A assinatura reconhecida chegará com a versão oficial. Descarrega-o só de wolmuti.com.
+- **ES** En la carpeta de la versión están también la licencia (`LICENZA-LICENSE.txt`), las huellas de los archivos (`SHA256.txt`, `SHA256.txt.asc`) y el manual. Es una versión de prueba, ofrecida sin garantía: puede contener errores. El programa tiene una firma hecha por nosotros, que Windows y Apple no reconocen: pueden mostrar un aviso. La firma reconocida llegará con la versión oficial. Descárgalo solo desde wolmuti.com.
 
 ## Codice / Source code
 

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Crea tutti i pacchetti da Linux: python3 tools/build.py VERSIONE CARTELLA [--site URL] [--pubkey CHIAVE] [--label VERSIONE]
+"""Crea tutti i pacchetti da Linux: python3 tools/build.py VERSIONE CARTELLA [--site URL] [--pubkey CHIAVE] [--label VERSIONE] [--chiavi CARTELLA]
+--chiavi CARTELLA (da «go run -C tools/firma . chiavi CARTELLA») firma Windows, .deb e .rpm e mette la chiave degli aggiornamenti.
 --label serve solo alle prove: il programma dichiara un'altra versione, così si prova l'aggiornamento.
-Servono: go, makensis, nfpm, go-winres, rcodesign, google-chrome (icone), ImageMagick."""
-import argparse, json, os, shutil, struct, subprocess, tarfile, tempfile, zipfile
+Servono: go, makensis, osslsigncode, nfpm, go-winres, rcodesign, google-chrome (icone), ImageMagick."""
+import argparse, glob, json, os, shlex, shutil, struct, subprocess, tarfile, tempfile, zipfile
 from concurrent.futures import ThreadPoolExecutor
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-a = argparse.ArgumentParser(); a.add_argument('version'); a.add_argument('out'); a.add_argument('--site'); a.add_argument('--pubkey'); a.add_argument('--label'); a = a.parse_args()
+a = argparse.ArgumentParser(); a.add_argument('version'); a.add_argument('out'); a.add_argument('--site'); a.add_argument('--pubkey'); a.add_argument('--label'); a.add_argument('--chiavi'); a = a.parse_args()
 V, OUT, SHORT = a.version, os.path.abspath(a.out), a.version.split('-')[0]
 W = tempfile.mkdtemp(prefix='wbm-'); os.makedirs(OUT, exist_ok=True)
 os.environ['PATH'] += ':' + os.path.expanduser('~/go/bin')
@@ -13,6 +14,8 @@ run = lambda *c, **k: subprocess.run(c, check=True, stdout=subprocess.DEVNULL, *
 rd = lambda p: open(os.path.join(R, p), encoding='utf-8').read()
 L = ['IT', 'EN', 'FR', 'PT', 'ES']
 PDF = [f'Wolmuti-Blacklist-Monitor-{V}-{l}.pdf' for l in L]
+CH = os.path.abspath(a.chiavi) if a.chiavi else ''
+if CH: a.pubkey = next(x.split()[1] for x in open(CH + '/pubbliche.txt') if x.startswith('aggiornamenti '))
 P = f'{OUT}/WolmutiBlacklistMonitor_{V}_'
 
 # prima le prove: se una fallisce non si crea nessun pacchetto
@@ -68,14 +71,18 @@ def tardir(root, out):
     with tarfile.open(out, 'w:gz') as t:
         for n in os.listdir(root): t.add(f'{root}/{n}', n, filter=own)
 
-# Windows
+# Windows: firma con il nostro certificato, anche del programma che disinstalla
+FIRMA = ['osslsigncode', 'sign', '-certs', CH + '/windows.crt', '-key', CH + '/windows.key', '-h', 'sha256', '-n', 'Wolmuti Blacklist Monitor', '-i', 'https://wolmuti.com']
+open(W + '/firma.sh', 'w').write('#!/bin/sh\nset -e\n' + (shlex.join(FIRMA) + ' -in "$1" -out "$1.f" >/dev/null\nmv "$1.f" "$1"\n' if CH else ''))
+firma = lambda f: run('sh', W + '/firma.sh', f)
+for f in glob.glob(W + '/win*.exe'): firma(f)
 os.makedirs(W + '/lic')
 for l in L: open(f'{W}/lic/{l}.txt', 'w', encoding='utf-8-sig', newline='\r\n').write(rd(f'legal/LICENZA-{l}.txt'))
 for go, m in (('amd64', 'x64'), ('arm64', 'arm64')):
     d = portable('win-' + go, 'windows')
     shutil.copy(f'{W}/win-{go}.exe', d + '/WolmutiBlacklistMonitor.exe'); shutil.copy(f'{W}/wincli-{go}.exe', d + '/wbm.exe')
     zipdir(os.path.dirname(d), f'{P}Windows_{m}_Portable.zip')
-    run('makensis', '-V2', f'-DVERSION={V}', f'-DVI={SHORT}.0', f'-DOUT={P}Windows_{m}_Setup.exe', f'-DSRC={d}', f'-DRES={W}/ic', f'-DLIC={W}/lic', f'-DARCH={m}', R + '/packaging/installer.nsi')
+    run('makensis', '-V2', f'-DVERSION={V}', f'-DVI={SHORT}.0', f'-DOUT={P}Windows_{m}_Setup.exe', f'-DSRC={d}', f'-DRES={W}/ic', f'-DLIC={W}/lic', f'-DARCH={m}', f'-DFIRMA={W}/firma.sh', R + '/packaging/installer.nsi'); firma(f'{P}Windows_{m}_Setup.exe')
 
 # Linux
 for go, m in (('amd64', 'x64'), ('arm64', 'arm64')):
@@ -86,6 +93,8 @@ for go, m in (('amd64', 'x64'), ('arm64', 'arm64')):
     c += [{'src': f'{d}/{f}', 'dst': '/usr/share/doc/wolmuti-blacklist-monitor/' + f} for f in PDF + ['LICENZA-LICENSE.txt', 'THIRD-PARTY.txt']]
     cfg = {'name': 'wolmuti-blacklist-monitor', 'arch': go, 'platform': 'linux', 'version': a.label or V, 'maintainer': 'wolmuti <support@wolmuti.com>', 'vendor': 'wolmuti', 'homepage': 'https://wolmuti.com', 'license': 'Proprietary (free)', 'section': 'mail', 'description': 'Wolmuti Blacklist Monitor BETA\nChecks whether a mailbox is on the spam lists and prepares the removal requests. Controlla se una casella è nelle liste spam e prepara le richieste di rimozione.', 'contents': c,
            'overrides': {'deb': {'recommends': ['libnotify-bin', 'xdg-utils']}, 'rpm': {'recommends': ['libnotify', 'xdg-utils']}}}
+    if CH:
+        for k in ('deb', 'rpm'): cfg[k] = {'signature': {'key_file': CH + '/pacchetti.key'}}
     json.dump(cfg, open(f'{W}/nfpm-{go}.yaml', 'w'))
     for k in ('deb', 'rpm'): run('nfpm', 'package', '-f', f'{W}/nfpm-{go}.yaml', '-p', k, '-t', f'{P}Linux_{m}.{k}')
 

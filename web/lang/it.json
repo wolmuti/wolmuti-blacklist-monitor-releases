@@ -395,5 +395,5 @@
  "cli_nolists": "Nessuna lista attiva per questo controllo. Per i domini attivale nelle Impostazioni.",
  "csv_boxes": "casella;server;controllata;lista;esito",
  "fn_boxes": "wolmuti-blacklist-monitor-caselle",
- "news_text": "Versione 0.1.0-beta.1\n\nPrima versione di prova.\n• Controlla ogni giorno se il server o il dominio di una casella sono nelle liste spam.\n• Trova il server che spedisce da un’email ricevuta o dai dati pubblici.\n• Controlla SPF, DKIM, DMARC e nome del server.\n• Prepara le richieste di rimozione: le invii tu.\n• Cinque lingue, tema chiaro e scuro, Windows, Mac e Linux."
+ "news_text": "Versione 0.1.0-beta.2\n\n• Aggiunto: i file hanno la firma di wolmuti e una chiave usata solo da questo programma.\n• Modificato: la licenza spiega la firma.\n• Dalla beta.1 si passa a questa versione scaricandola a mano; le prossime si installano dal programma.\n\nVersione 0.1.0-beta.1\n\nPrima versione di prova.\n• Controlla ogni giorno se il server o il dominio di una casella sono nelle liste spam.\n• Trova il server che spedisce da un’email ricevuta o dai dati pubblici.\n• Controlla SPF, DKIM, DMARC e nome del server.\n• Prepara le richieste di rimozione: le invii tu.\n• Cinque lingue, tema chiaro e scuro, Windows, Mac e Linux."
 }
