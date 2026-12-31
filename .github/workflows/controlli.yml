@@ -123,7 +123,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           F=$([ $PROVA_ARM = 1 ] && echo arm64 || echo x64)
-          docker run --rm -v "$PWD/out/nuova:/n" opensuse/tumbleweed sh -ec "rpm --version; rpm -U /n/*Linux_$F.rpm; wbm -version; rpm -e wolmuti-blacklist-monitor; ! command -v wbm"
+          docker run --rm -v "$PWD/out/nuova:/n" opensuse/tumbleweed sh -ec "rpm --version; rpm -U /n/*Linux_$F.rpm; wbm -version; rpm -e wolmuti-blacklist-monitor; test ! -e /usr/bin/wbm"
       - name: Avviso di Windows, senza firma e con la firma
         if: runner.os == 'Windows'
         shell: powershell
