@@ -82,7 +82,7 @@ def install(kind, T):
         r = run('plutil', '-lint', b + '/Contents/Info.plist'); ok('Info.plist valido', r.returncode == 0, r.text)
         e = b + '/Contents/MacOS/' + run('plutil', '-extract', 'CFBundleExecutable', 'raw', b + '/Contents/Info.plist').text; return e, e, h + '/Library/Application Support/Wolmuti Blacklist Monitor'
     if kind in ('deb', 'rpm'):
-        r = run(*(['dpkg', '-i'] if kind == 'deb' else ['rpm', '-i', '--nodeps']), f'{P}Linux_{A}.{kind}'); ok('pacchetto .' + kind, r.returncode == 0, r.text[-120:] if r.returncode else '')
+        r = run(*(['dpkg', '-i'] if kind == 'deb' else ['dnf', '-y', '-q', 'install']), f'{P}Linux_{A}.{kind}'); ok('pacchetto .' + kind, r.returncode == 0, r.text[-120:] if r.returncode else '')
         return '/usr/bin/wolmuti-blacklist-monitor', '/usr/bin/wbm', (os.environ.get('XDG_DATA_HOME') or h + '/.local/share') + '/wolmuti-blacklist-monitor'
     run('tar', 'xzf', f'{P}Linux_{A}_Portable.tar.gz', '-C', T); b = T + '/WolmutiBlacklistMonitor'; os.makedirs(b + '/dati-data', exist_ok=True)
     e = b + '/wolmuti-blacklist-monitor'; return e, e, b + '/dati-data'

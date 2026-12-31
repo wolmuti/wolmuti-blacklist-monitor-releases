@@ -12,7 +12,8 @@ C’est toujours toi qui envoies la demande. Les listes n’acceptent que les de
 | Windows sans installation | `Windows_…_Portable.zip` | Extrais tout le zip dans un dossier et ouvre `WolmutiBlacklistMonitor.exe`.
 | Mac, macOS 13 ou plus récent | `macOS_universal.zip` | Fais glisser Wolmuti Blacklist Monitor dans Applications. Il convient à tous les Mac, Intel et Apple Silicon.
 | Ubuntu, Debian | `Linux_x64.deb`, `Linux_arm64.deb` | `sudo apt install ./fichier.deb`
-| Fedora, openSUSE | `Linux_x64.rpm`, `Linux_arm64.rpm` | `sudo dnf install ./fichier.rpm`
+| Fedora | `Linux_x64.rpm`, `Linux_arm64.rpm` | `sudo dnf install ./fichier.rpm`
+| openSUSE | `Linux_x64.rpm`, `Linux_arm64.rpm` | `sudo zypper install --allow-unsigned-rpm ./fichier.rpm`
 | Linux sans installation | `Linux_…_Portable.tar.gz` | Extrais et lance `./wolmuti-blacklist-monitor`.
 La version portable garde ses données dans le dossier `dati-data` à côté du programme. Sur Mac, il suffit de créer un dossier avec ce nom à côté de l’app. Le programme s’ouvre dans une fenêtre d’Edge, Chrome, Chromium ou Brave ; sinon, il utilise le navigateur par défaut.
 ## Avertissements au premier lancement

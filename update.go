@@ -281,7 +281,9 @@ func apply(a *App, kind, dir, pkg string) error {
 	case strings.HasPrefix(kind, "linux-deb"), strings.HasPrefix(kind, "linux-rpm"):
 		cmd := []string{"dpkg", "-i", pkg}
 		if strings.HasPrefix(kind, "linux-rpm") {
-			cmd = []string{"rpm", "-U", pkg}
+			// Il pacchetto non ha una firma RPM e da Fedora 45 rpm lo rifiuterebbe. La sua autenticità è già
+			// controllata sopra: firma wolmuti dell'elenco (verify) e impronta SHA-256 del file (fetch).
+			cmd = []string{"rpm", "-U", "--nosignature", pkg}
 		}
 		if os.Geteuid() != 0 {
 			if _, err := exec.LookPath("pkexec"); err != nil {
