@@ -50,7 +50,7 @@ var Lists = []List{
 	{ID: "uceprotect1", Name: "UCEPROTECT 1", Zone: "dnsbl-1.uceprotect.net", Exit: ExitAuto, URL: "https://www.uceprotect.net/en/", Terms: "https://www.uceprotect.net/en/", test: "2.0.0.127"},
 	{ID: "psbl", Name: "PSBL", Zone: "psbl.surriel.com", Exit: ExitForm, URL: "https://psbl.org/remove", Terms: "https://psbl.org/howto", test: "2.0.0.127"},
 	{ID: "mailspike", Name: "Mailspike", Zone: "bl.mailspike.net", Exit: ExitForm, URL: "https://mailspike.io/ip_verify", Terms: "https://mailspike.io/", test: "2.0.0.127"},
-	{ID: "dronebl", Name: "DroneBL", Zone: "dnsbl.dronebl.org", Exit: ExitForm, URL: "https://dronebl.org/lookup", Terms: "https://dronebl.org/docs/howtouse", test: "2.0.0.127"},
+	{ID: "dronebl", Name: "DroneBL", Zone: "dnsbl.dronebl.org", Exit: ExitForm, URL: "https://dronebl.org/lookup", Terms: "https://dronebl.org/docs/howtouse", test: "3.0.0.127"}, // 127.0.0.2 qui dà 127.0.0.1, che altrove vuol dire «rifiutata»
 	{ID: "spamhaus", Name: "Spamhaus", Zone: "zen.spamhaus.org", Consent: true, Exit: ExitForm, URL: spamhausCheck, Terms: spamhausTerms, test: "2.0.0.127", codes: zen},
 	{ID: "spamhaus-dbl", Name: "Spamhaus DBL", Zone: "dbl.spamhaus.org", Domain: true, Consent: true, Exit: ExitForm, URL: spamhausCheck, Terms: spamhausTerms, test: "test", codes: dbl},
 	{ID: "surbl", Name: "SURBL", Zone: "multi.surbl.org", Domain: true, Consent: true, Exit: ExitForm, URL: "https://surbl.org/surbl-analysis", Terms: "https://surbl.org/usage-policy", test: "test.surbl.org"},

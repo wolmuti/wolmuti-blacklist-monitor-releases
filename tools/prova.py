@@ -91,7 +91,7 @@ def autostart():
     """Il comando registrato per l'avvio con il computer, vuoto se non c'è."""
     if S == 'win':
         r = run('reg', 'query', r'HKCU\Software\Microsoft\Windows\CurrentVersion\Run', '/v', 'WolmutiBlacklistMonitor'); return r.text if r.returncode == 0 else ''
-    ps = ['~/Library/LaunchAgents/com.wolmuti.blacklist-monitor.plist'] if S == 'mac' else ['~/.config/autostart/wolmuti-blacklist-monitor.desktop']
+    ps = ['~/Library/LaunchAgents/com.wolmuti.blacklist-monitor.plist'] if S == 'mac' else [(os.environ.get('XDG_CONFIG_HOME') or '~/.config') + '/autostart/wolmuti-blacklist-monitor.desktop']
     return '\n'.join(open(p, encoding='utf-8').read() for p in map(os.path.expanduser, ps) if os.path.exists(p))
 
 def prova(kind):
@@ -114,7 +114,7 @@ def prova(kind):
     ok('liste controllate', len(st) == 5 and any(v != 'unknown' for v in st.values()), st)
     ok('cause controllate', {c['id']: c['state'] for c in b.get('causes') or []}.get('spf') == 'bad' or bool(b.get('causes')), [(c['id'], c['code']) for c in b.get('causes') or []])
     ok('liste con condizioni spente', all(not l['on'] for l in s['lists'] if l['consent']))
-    r = f('settings', {'autostart': True}); ok('avvio con il computer: si attiva', os.path.basename(exe) in autostart(), str(r)[:120])
+    r = f('settings', {'autostart': True}); ok('avvio con il computer: si attiva', os.path.basename(exe) in autostart(), r['errore'] if 'errore' in r else autostart()[-160:])
     if S != 'linux': # finestra: aprire il programma una seconda volta mostra quella già attiva
         subprocess.Popen([exe], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(12)
         ok('finestra aperta nel browser', os.path.isdir(data + '/finestra') and bool(os.listdir(data + '/finestra'))); shot(f'{S}-{A}-{kind}-finestra')

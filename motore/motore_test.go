@@ -62,6 +62,20 @@ func one(t *testing.T, d *dnsFinto, id string) Result {
 	return Result{}
 }
 
+// DroneBL per 127.0.0.2 risponde 127.0.0.1: preso per un rifiuto, la lista restava sempre «senza risposta».
+func TestDroneBL(t *testing.T) {
+	d := finto()
+	d.a["2.0.0.127.dnsbl.dronebl.org"] = []string{"127.0.0.1"}
+	d.a["3.0.0.127.dnsbl.dronebl.org"] = []string{"127.0.0.3"}
+	if r := one(t, d, "dronebl"); r.State != Free {
+		t.Errorf("%+v", r)
+	}
+	d.a[rev+"dnsbl.dronebl.org"] = []string{"127.0.0.8"}
+	if r := one(t, d, "dronebl"); r.State != Listed {
+		t.Errorf("%+v", r)
+	}
+}
+
 func TestListe(t *testing.T) {
 	d := finto()
 	for _, r := range CheckLists(context.Background(), d, Lists, srv, "posta.example.com") {
