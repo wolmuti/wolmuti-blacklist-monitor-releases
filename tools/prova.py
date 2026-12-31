@@ -13,7 +13,7 @@ S = {'Windows': 'win', 'Darwin': 'mac'}.get(platform.system(), 'linux')
 ARM = 'ARM64' in (os.environ.get('PROCESSOR_ARCHITEW6432', ''), os.environ.get('PROCESSOR_ARCHITECTURE', '')) or platform.machine().lower() in ('arm64', 'aarch64') or os.environ.get('PROVA_ARM') == '1'
 A = 'arm64' if ARM else 'x64'
 OV = os.path.basename(glob.glob(glob.escape(OLD) + '/WolmutiBlacklistMonitor_*_macOS_universal.zip')[0])[len('WolmutiBlacklistMonitor_'):-len('_macOS_universal.zip')]
-KINDS = sys.argv[4:] or {'win': ['portatile', 'installer'], 'mac': ['app'], 'linux': ['portatile', 'deb']}[S]
+KINDS = sys.argv[4:] or {'win': ['portatile', 'utente', 'tutti', 'passaggio'], 'mac': ['app'], 'linux': ['portatile', 'deb']}[S]
 SHOTS = os.path.abspath('schermate'); os.makedirs(SHOTS, exist_ok=True)
 bad, LOG, serve = [], [], {'dir': NEW}
 
@@ -71,9 +71,13 @@ def install(kind, T):
     P = f'{OLD}/WolmutiBlacklistMonitor_{OV}_'; h = os.path.expanduser('~')
     if S == 'win':
         L = os.environ['LOCALAPPDATA']
-        if kind == 'installer':
+        if kind in SETUP:
+            # WBM_NOASK risponde al posto della persona: me = solo per me, all = per tutti
+            os.environ['WBM_NOASK'] = 'all' if kind == 'tutti' else 'me'
             r = run(f'{P}Windows_{A}_Setup.exe', '/S'); ok('installer', r.returncode == 0, r.returncode)
-            b = L + '\\Programs\\Wolmuti Blacklist Monitor'; return b + '\\WolmutiBlacklistMonitor.exe', b + '\\wbm.exe', L + '\\Wolmuti Blacklist Monitor'
+            if kind == 'passaggio': os.environ['WBM_NOASK'] = 'all'
+            b = TUTTI if kind == 'tutti' else UTENTE; ok('collegamento nel menu', os.path.exists(menu(kind == 'tutti')))
+            return b + '\\WolmutiBlacklistMonitor.exe', b + '\\wbm.exe', L + '\\Wolmuti Blacklist Monitor'
         zipfile.ZipFile(f'{P}Windows_{A}_Portable.zip').extractall(T); b = T + '\\WolmutiBlacklistMonitor'; os.makedirs(b + '\\dati-data', exist_ok=True)
         return b + '\\WolmutiBlacklistMonitor.exe', b + '\\wbm.exe', b + '\\dati-data'
     if S == 'mac':
@@ -86,6 +90,11 @@ def install(kind, T):
         return '/usr/bin/wolmuti-blacklist-monitor', '/usr/bin/wbm', (os.environ.get('XDG_DATA_HOME') or h + '/.local/share') + '/wolmuti-blacklist-monitor'
     run('tar', 'xzf', f'{P}Linux_{A}_Portable.tar.gz', '-C', T); b = T + '/WolmutiBlacklistMonitor'; os.makedirs(b + '/dati-data', exist_ok=True)
     e = b + '/wolmuti-blacklist-monitor'; return e, e, b + '/dati-data'
+
+SETUP = ('utente', 'tutti', 'passaggio')
+if S == 'win': UTENTE, TUTTI = os.environ['LOCALAPPDATA'] + '\\Programs\\Wolmuti Blacklist Monitor', os.environ.get('ProgramW6432', os.environ['ProgramFiles']) + '\\Wolmuti Blacklist Monitor'
+def menu(tutti): return os.environ['ProgramData' if tutti else 'APPDATA'] + '\\Microsoft\\Windows\\Start Menu\\Programs\\Wolmuti Software\\Wolmuti Blacklist Monitor.lnk'
+def voce(r): return run('reg', 'query', r + r'\Software\Microsoft\Windows\CurrentVersion\Uninstall\WolmutiBlacklistMonitor', '/reg:64').returncode == 0
 
 def autostart():
     """Il comando registrato per l'avvio con il computer, vuoto se non c'è."""
@@ -105,13 +114,13 @@ def prova(kind):
     i = instance(data)
     if not ok('avvio', bool(i)): p.kill(); return
     f = client(i); n = len(LOG); f('license', {'daily': False}); s = f('state'); ok('condizioni accettate', s['accepted']); old = s['version']
-    r = f('boxes', {'email': 'prova@example.com', 'domain': 'example.com', 'ip': '8.8.8.8', 'owner': 'me'}); ok('casella aggiunta', 'id' in r, r)
+    r = f('boxes', {'email': 'prova@example.com', 'ip': '8.8.8.8', 'owner': 'me'}); ok('casella aggiunta', 'id' in r, r)
     b = {}
     for _ in range(60):
         time.sleep(1); s = f('state'); b = s['boxes'][0] if s['boxes'] else {}
         if b.get('lastCheck') and not b['busy']: break
     st = {x['list']: x['state'] for x in b.get('results') or []}
-    ok('liste controllate', len(st) == 5 and any(v != 'unknown' for v in st.values()), st)
+    ok('liste controllate', len(st) == sum(l['on'] for l in s['lists']) == 10 and any(v != 'unknown' for v in st.values()), st)
     ok('cause controllate', {c['id']: c['state'] for c in b.get('causes') or []}.get('spf') == 'bad' or bool(b.get('causes')), [(c['id'], c['code']) for c in b.get('causes') or []])
     ok('liste con condizioni spente', all(not l['on'] for l in s['lists'] if l['consent']))
     r = f('settings', {'autostart': True}); ok('avvio con il computer: si attiva', os.path.basename(exe) in autostart(), r['errore'] if 'errore' in r else autostart()[-160:])
@@ -133,22 +142,27 @@ def prova(kind):
         except OSError: pass
     else: ok('dopo l\'aggiornamento restano casella e risultati', len(s['boxes']) == 1 and bool(s['boxes'][0]['lastCheck']) and s['settings']['autostart'], len(s['boxes']))
     ok('nessun dato oltre ai messaggi anonimi', all('8.8.8.8' not in x and 'prova@' not in x and 'example.com' not in x for x in LOG[n:]), LOG[n:])
-    ok('programma allo stesso posto', os.path.isfile(exe) and os.path.basename(exe) in autostart())
+    if kind == 'passaggio':
+        time.sleep(3); ok('copia del solo utente tolta', not os.path.exists(UTENTE) and not voce('HKCU') and not os.path.exists(menu(False)))
+        exe, cli = TUTTI + '\\WolmutiBlacklistMonitor.exe', TUTTI + '\\wbm.exe'; ok('avvio con il computer: segue la copia nuova', TUTTI.lower() in autostart().lower(), autostart()[-160:])
+    if kind in SETUP: ok('una sola copia, nel posto giusto', os.path.exists(UTENTE) == (kind == 'utente') and os.path.exists(TUTTI) == (kind != 'utente') and voce('HKLM') == (kind != 'utente') and os.path.exists(menu(kind != 'utente')))
+    if kind in ('deb', 'rpm'): ok('gruppo nel menu', os.path.exists('/etc/xdg/menus/applications-merged/wolmuti-blacklist-monitor.menu'))
+    ok('programma al posto giusto', os.path.isfile(exe) and os.path.basename(exe) in autostart())
     if S == 'win':
-        for x in (exe, cli) + ((os.path.dirname(exe) + '\\uninstall.exe',) if kind == 'installer' else ()):
+        for x in (exe, cli) + ((os.path.dirname(exe) + '\\uninstall.exe',) if kind in SETUP else ()):
             r = run('powershell', '-NoProfile', '-Command', f"$s=Get-AuthenticodeSignature '{x}'; \"$($s.Status) $($s.SignerCertificate.Subject)\""); ok('firma wolmuti intatta: ' + os.path.basename(x), 'Fly System di Toto Alex' in r.text and 'HashMismatch' not in r.text and 'NotSigned' not in r.text, r.text)
     f('settings', {'autostart': False}); ok('avvio con il computer: si toglie', not autostart())
     if S == 'mac': r = run('codesign', '--verify', '--deep', '--strict', exe.split('/Contents/')[0]); ok('app aggiornata integra (codesign)', r.returncode == 0, r.text)
     f('quit', {}); time.sleep(3)
     r = run(exe, '-version'); ok('versione dichiarata', V in r.text or S == 'win', r.text)
     # disinstallazione
-    if kind == 'installer':
-        run(os.path.dirname(exe) + '\\uninstall.exe', '/S'); time.sleep(8)
+    if kind in SETUP:
+        run(os.path.dirname(exe) + '\\uninstall.exe', '/S'); time.sleep(12)
         ok('disinstallato', not os.path.exists(os.path.dirname(exe))); ok('i dati restano', os.path.exists(data + '/impostazioni.json'))
-        ok('voce di Windows tolta', run('reg', 'query', r'HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\WolmutiBlacklistMonitor').returncode != 0)
+        ok('voce di Windows tolta', not voce('HKCU') and not voce('HKLM')); ok('gruppo del menu tolto', not os.path.exists(os.path.dirname(menu(True))) and not os.path.exists(os.path.dirname(menu(False))))
     elif kind in ('deb', 'rpm'):
-        run(*(['dpkg', '-r'] if kind == 'deb' else ['rpm', '-e']), 'wolmuti-blacklist-monitor'); ok('disinstallato', not os.path.exists(exe) and not os.path.lexists(cli)); ok('i dati restano', os.path.exists(data + '/impostazioni.json'))
-    if kind in ('installer', 'deb', 'rpm') or S == 'mac': shutil.rmtree(data, ignore_errors=True)
+        run(*(['dpkg', '-r'] if kind == 'deb' else ['rpm', '-e']), 'wolmuti-blacklist-monitor'); ok('disinstallato', not os.path.exists(exe) and not os.path.lexists(cli) and not os.path.exists('/etc/xdg/menus/applications-merged/wolmuti-blacklist-monitor.menu')); ok('i dati restano', os.path.exists(data + '/impostazioni.json'))
+    if kind in SETUP + ('deb', 'rpm') or S == 'mac': shutil.rmtree(data, ignore_errors=True)
 
 if __name__ == '__main__':
     if S == 'win': sys.stdout.reconfigure(encoding='utf-8')

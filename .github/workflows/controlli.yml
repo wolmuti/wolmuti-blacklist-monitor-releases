@@ -118,7 +118,7 @@ jobs:
         shell: bash
         run: |
           P=$(command -v python3 || command -v python)
-          $P tools/prova.py out/vecchia out/nuova "$V" $([ "$RUNNER_OS" = Windows ] && echo portatile installer || echo app)
+          $P tools/prova.py out/vecchia out/nuova "$V" $([ "$RUNNER_OS" = Windows ] && echo portatile utente tutti passaggio || echo app)
       - name: openSUSE
         if: runner.os == 'Linux'
         run: |
