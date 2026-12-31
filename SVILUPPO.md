@@ -7,6 +7,7 @@ Controllo delle liste spam per Windows, macOS e Linux. Go senza cgo, interfaccia
 - Prove: `go vet ./... && go test -race ./...` (DNS finto: nessuna domanda alle liste)
 - Immagini dei manuali: `node tools/anteprime.js CARTELLA_PLAYWRIGHT`
 - Manuali in cinque lingue: `python3 tools/manuale.py` (testi in `tools/manuale/`)
+- Demo cliccabile per il sito: `python3 tools/demo.py CARTELLA` (usa la finestra vera di `web/` con dati inventati; si rifà a ogni versione)
 - Pacchetti: `python3 tools/build.py VERSIONE CARTELLA` (esegue prima le prove; servono makensis, nfpm, go-winres, rcodesign, google-chrome, ImageMagick)
 - Prove dei pacchetti su Windows, Mac e Linux veri, anche ARM: `tools/prova.py`. Su GitHub partono con un invio al ramo `prove` (`.github/workflows/controlli.yml`)
 - Firma degli aggiornamenti: `go run tools/sign.go -key CHIAVE_PRIVATA -version VERSIONE -dir CARTELLA`
