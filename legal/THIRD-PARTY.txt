@@ -15,7 +15,12 @@ Le liste spam sono servizi di altri, che il programma interroga e non contiene. 
 quali liste si controllano e appartengono ai rispettivi titolari. Wolmuti non è collegata a loro né approvata da loro.
 The spam lists are services run by others, which the program queries and does not contain. Their names are used only to
 say which lists are checked and belong to their owners. Wolmuti is not connected to them nor endorsed by them.
-SpamCop, UCEPROTECT, PSBL, Mailspike, DroneBL, Spamhaus, SURBL, Barracuda.
+SpamCop, UCEPROTECT, PSBL, Mailspike, DroneBL, Backscatterer, blocklist.de, s5h, NordSpam, Spamhaus, SURBL, URIBL, Barracuda.
+
+Per riconoscere chi imita un marchio conosciuto il programma contiene un elenco di nomi e dei loro siti (posta/nomi.txt).
+Anche questi nomi appartengono ai rispettivi titolari, a cui Wolmuti non è collegata.
+To recognise messages that imitate a well-known brand, the program contains a list of names and their sites (posta/nomi.txt).
+These names also belong to their owners, to whom Wolmuti is not connected.
 
 ======================================================================
 BSD 3-Clause (1, 2, 3, 4)

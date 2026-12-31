@@ -1,13 +1,14 @@
 @title Manual de utilização
-@sub Verifica se a tua caixa de correio está nas listas de spam, ajuda-te a resolver a causa e prepara os pedidos de remoção. Para Windows, Mac e Linux.
+@sub Verifica se a tua caixa de correio está nas listas de spam, ajuda-te a sair delas e encontra o spam que recebes. Para Windows, Mac e Linux.
 @toc Índice
 # O que faz
 Os emails que acabam no spam saem muitas vezes de um servidor presente numa lista de spam. As listas não incluem caixas de correio: incluem o **servidor que envia** e, mais raramente, o **domínio**. O Wolmuti Blacklist Monitor encontra o teu servidor, verifica as listas todos os dias, diz-te o que resolver e prepara o texto para pedir a remoção.
 O pedido és sempre tu que o envias. As listas só aceitam pedidos feitos por uma pessoa, e nenhum programa pode garantir ou acelerar uma remoção.
+Também lê o teu correio, só se o pedires, encontra o spam e move-o para o lixo depois da tua confirmação.
 > **Versão beta.** O programa é gratuito e pode conter erros. É fornecido sem garantia, nos limites da lei. Usa-o só para caixas de correio e domínios teus ou que tens autorização para verificar.
 # Instalação
 | Computador | Ficheiro | Como se inicia
-| Windows 10 e 11 | `Windows_x64_Setup.exe` | Duplo clique e segue os passos. Não são precisas permissões de administrador.
+| Windows 10 e 11 | `Windows_x64_Setup.exe` | Duplo clique e segue os passos: podes instalá-lo para todos os utilizadores ou só para ti.
 | Windows com processador ARM | `Windows_arm64_Setup.exe` | Como acima.
 | Windows sem instalar | `Windows_…_Portable.zip` | Extrai todo o zip para uma pasta e abre `WolmutiBlacklistMonitor.exe`.
 | Mac, macOS 13 ou posterior | `macOS_universal.zip` | Arrasta Wolmuti Blacklist Monitor para Aplicações. Serve para todos os Mac, Intel e Apple Silicon.
@@ -16,18 +17,16 @@ O pedido és sempre tu que o envias. As listas só aceitam pedidos feitos por um
 | openSUSE | `Linux_x64.rpm`, `Linux_arm64.rpm` | `sudo rpm -U ./ficheiro.rpm`
 | Linux sem instalar | `Linux_…_Portable.tar.gz` | Extrai e inicia `./wolmuti-blacklist-monitor`.
 A versão portátil guarda os dados na pasta `dati-data` ao lado do programa. No Mac basta criar uma pasta com este nome ao lado da app. O programa abre numa janela do Edge, Chrome, Chromium ou Brave; se não existirem, usa o navegador predefinido.
+No Windows a primeira escolha, **para todos os utilizadores**, pede a permissão de um administrador e mostra um fornecedor desconhecido. Se não tens essa permissão, escolhe **só para mim**. Se já tinhas uma versão só para ti, o instalador propõe movê-la: caixas, registo e definições ficam. No menu o programa está no grupo **Wolmuti Software**; com GNOME, no Linux, está entre as outras apps.
 ## Avisos no primeiro arranque
 O programa tem uma assinatura feita por nós, que o Windows e a Apple não reconhecem: podem mostrar um aviso. A assinatura reconhecida chegará com a versão oficial. Descarrega-o só de wolmuti.com.
 - **Windows:** escolhe **Mais informações** e depois **Executar mesmo assim**.
 - **Mac:** tenta abri-lo uma vez, depois vai a Definições do Sistema, **Privacidade e segurança**, e prime **Abrir na mesma**.
-# Adicionar uma caixa de correio
-1. Em [[nav_home]] prime [[add_box]] e escreve o endereço de email. A palavra-passe não é precisa.
-1. Encontra o servidor que envia, de uma das duas formas abaixo.
-1. Escolhe quem gere o servidor e prime [[check_now]].
-!aggiungi
-- **A partir de um email recebido**, a forma mais precisa: envia um email da caixa a verificar para outra caixa tua. Abre-o lá, guarda-o como ficheiro `.eml` e prime [[choose_eml]]. A cópia no correio enviado não serve, porque não diz por que servidor passou.
-- **A partir dos dados públicos do domínio:** prime [[find_go]]. É mais rápido, mas pode indicar vários servidores.
-Se usas um grande serviço de correio, o servidor é partilhado com outros clientes: escolhe [[own_provider]].
+# Verificar uma caixa de correio
+!inizio
+1. Em [[nav_home]] escreve o teu endereço de email. A palavra-passe não é precisa.
+1. Prime [[check_now]]. O programa encontra sozinho os servidores do domínio e procura-os nas listas.
+Se o servidor encontrado não for o certo, abre a caixa, depois **Servidores verificados** e [[edit_server]]. A forma mais precisa é partir de um email recebido: envia um email dessa caixa para outra caixa tua, abre-o lá, guarda-o como ficheiro `.eml` e prime [[choose_eml]]. A cópia no correio enviado não serve.
 # Ler o resultado
 !risultato
 | Resultado | O que significa
@@ -35,26 +34,39 @@ Se usas um grande serviço de correio, o servidor é partilhado com outros clien
 | **Em 1 ou mais listas** | A página diz em quais, desde quando, como se sai e quem deve agir.
 | **Sem resposta** | A lista não disse nem sim nem não. Não significa «livre»: o programa tenta mais tarde.
 # Resolver as causas
-Se pedires a remoção antes de resolver a causa, o servidor volta à lista. Por isso os pedidos só se desbloqueiam no fim.
-!cause
-O programa verifica sozinho quatro coisas e explica o que falta em cada uma:
+Abre a caixa: os passos estão numerados. Se pedires a remoção antes de resolver a causa, o servidor volta à lista. Por isso o passo 2 só fica disponível depois do passo 1.
+O programa verifica sozinho cinco coisas e mostra o que falta:
 - **SPF:** a lista dos servidores que podem enviar pelo teu domínio.
 - **DKIM:** a assinatura dos emails.
 - **DMARC:** a regra contra quem imita o teu endereço.
 - **Nome do servidor:** o endereço deve ter um nome, e o nome deve levar ao mesmo endereço.
+- **Correio recebido (MX):** um domínio que não pode receber respostas parece falso.
 Outras três confirmas tu: palavra-passe mudada, computadores verificados com um antivírus, newsletters só para quem as pediu. Confirma só o que fizeste mesmo.
 Os textos para SPF e DKIM estão no painel do teu correio e devem ser adicionados ao DNS do domínio. O programa não muda nada sozinho. Depois de algumas horas prime [[recheck]].
 # Pedir a remoção
 !richieste
-1. Em [[nav_requests]] escolhe a lista. Se se liberta sozinha, não tens de fazer nada.
+1. No passo 2 escolhe a lista. As do passo 3 libertam-se sozinhas.
 1. Escreve em inglês o que aconteceu e como o resolveste. Tem de ser verdade: as listas verificam.
 1. Prime [[copy_open]], cola o texto no site e envia o pedido.
 1. Volta ao programa e prime [[i_sent]].
+Indica quem gere o servidor: se usas um serviço de correio, normalmente é [[own_provider]].
 Se o servidor é do teu fornecedor, o pedido cabe-lhe a ele: encontras uma mensagem pronta para enviar à assistência dele. Envia um só pedido por lista. A remoção é gratuita: não pagues a quem a promete.
 # Escolher as listas
-Em [[nav_settings]] encontras [[lists_set]]. SpamCop, UCEPROTECT 1, PSBL, Mailspike e DroneBL já estão ativas.
+Em [[nav_settings]] encontras [[lists_set]]. Dez já estão ativas: SpamCop, UCEPROTECT 1, PSBL, Mailspike, DroneBL, Backscatterer, blocklist.de, s5h.net, NordSpam e NordSpam DBL.
 !liste
-Spamhaus, SURBL e Barracuda têm condições de utilização próprias, por isso estão desligadas. Lê-as na ligação ao lado e ativa-as só se as cumprires. Enquanto estão desligadas, o programa não sabe se a caixa está nessas listas. A Spamhaus é uma das mais usadas.
+Spamhaus, Spamhaus DBL, SURBL, URIBL e Barracuda têm condições de utilização próprias, por isso estão desligadas. Lê-as na ligação ao lado e ativa-as só se as cumprires. Enquanto estão desligadas, o programa não sabe se a caixa está nessas listas. A Spamhaus é uma das mais usadas.
+# Encontrar o spam que recebes
+Abre [[nav_mail]]. Há duas formas.
+!collega
+## Ligar a caixa
+1. Escreve o email e a palavra-passe do webmail e escolhe quantos dias ver. O programa encontra o servidor de correio.
+1. Prime [[m_go]]. O programa lê as mensagens recebidas, no máximo 500 de cada vez, e explica porque cada uma é suspeita.
+1. Tira o visto ao que queres manter e prime **Mover para o lixo**. O programa pede confirmação.
+!posta
+As mensagens duvidosas não estão assinaladas: decides tu. [[m_undo]] traz de volta as últimas movidas. [[m_not]] recorda que confias nesse remetente. O programa pode enganar-se, como qualquer filtro: vê a lista antes de confirmar. Nada é apagado para sempre: é o teu serviço de correio que esvazia o lixo.
+Gmail, Yahoo e iCloud pedem uma **palavra-passe de aplicação**, que se cria na tua conta: o programa mostra a ligação para as instruções. Outlook.com, Hotmail e Microsoft 365 não deixam entrar outros programas com a palavra-passe: usa os emails guardados.
+## Abrir um email guardado
+No webmail descarrega a mensagem como ficheiro `.eml`, depois arrasta-o para a página ou prime [[m_eml_go]]. O programa diz-te o que acha; a mensagem apagas tu no webmail.
 # Verificação diária
 O programa verifica as caixas de correio uma vez por dia, à hora que escolheres em [[nav_settings]], e avisa-te quando uma caixa entra ou sai de uma lista. Se fechares a janela, continua em segundo plano. Para o parar usa [[nav_quit]]. Também podes iniciá-lo com o computador.
 A página [[nav_log]] mostra tudo o que aconteceu. [[export_events]] guarda a lista para uma folha de cálculo.
@@ -70,13 +82,15 @@ No Windows o comando é `wbm.exe`, na pasta do programa. No Linux instalado é `
 # Se algo não funcionar
 | Problema | O que fazer
 | Muitas listas sem resposta | Algumas recusam os DNS públicos. Tenta com os DNS do teu fornecedor de Internet.
+| A palavra-passe do correio não é aceite | Verifica se o IMAP está ativo no webmail e se é precisa uma palavra-passe de aplicação.
 | O ficheiro .eml não serve | Guarda-o a partir da caixa que recebeu o email, não do correio enviado.
-| A assinatura DKIM não é encontrada | Usa um email recebido, ou escreve o seletor à mão ao modificar a caixa de correio.
+| A assinatura DKIM não é encontrada | Usa um email recebido, ou escreve o seletor à mão em [[edit_server]].
 | Mudei o DNS mas o resultado é igual | As alterações podem demorar algumas horas. Tenta mais tarde.
 | O servidor volta à lista | A causa ainda existe: verifica palavras-passe, computadores e sites que enviam emails.
 # Desinstalar
 No Windows usa as definições das aplicações: no fim escolhes se queres apagar também os teus dados. No Mac e no Linux, e na versão portátil, prime primeiro [[wipe]] em [[nav_settings]] se não quiseres deixar nada, depois remove o programa.
 # Privacidade, condições e assistência
 Caixas de correio, resultados, registo e definições ficam no teu computador. Para verificar, o programa pergunta aos gestores das listas, através de DNS, pelo endereço do servidor e pelo domínio: nunca pelo endereço de email. Em cada instalação ou atualização envia uma mensagem anónima, que podes desligar em [[nav_settings]]. As estatísticas diárias são facultativas e estão desligadas.
+Em [[nav_mail]] as mensagens são lidas no teu computador e não ficam guardadas. A palavra-passe vai só para o servidor do teu correio; se escolheres [[m_remember]], fica cifrada no teu computador. O programa pergunta às listas ativas só pelos servidores que enviaram as mensagens e pelos domínios de remetentes e ligações.
 As condições completas estão em [[nav_support]], [[license]], e no ficheiro `LICENZA-LICENSE.txt`. Para problemas, ideias ou perguntas usa [[nav_support]] ou escreve para **support@wolmuti.com**.
 Os nomes das listas e de outros produtos são citados só para indicar o que se verifica e pertencem aos respetivos titulares. A Wolmuti não está ligada a eles nem é aprovada por eles.

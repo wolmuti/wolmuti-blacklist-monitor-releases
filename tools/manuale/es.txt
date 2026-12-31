@@ -1,13 +1,14 @@
 @title Manual de uso
-@sub Comprueba si tu buzón está en las listas de spam, te ayuda a arreglar la causa y prepara las solicitudes de retirada. Para Windows, Mac y Linux.
+@sub Comprueba si tu buzón está en las listas de spam, te ayuda a salir de ellas y encuentra el spam que recibes. Para Windows, Mac y Linux.
 @toc Índice
 # Qué hace
 Los correos que acaban en spam suelen salir de un servidor que está en una lista de spam. Las listas no incluyen buzones: incluyen el **servidor que envía** y, con menos frecuencia, el **dominio**. Wolmuti Blacklist Monitor encuentra tu servidor, comprueba las listas cada día, te dice qué arreglar y prepara el texto para pedir la retirada.
 La solicitud la envías siempre tú. Las listas solo aceptan solicitudes hechas por una persona, y ningún programa puede garantizar ni acelerar una retirada.
+También lee tu correo, solo si lo pides, encuentra el spam y lo mueve a la papelera después de tu confirmación.
 > **Versión beta.** El programa es gratuito y puede contener errores. Se ofrece sin garantía, dentro de los límites de la ley. Úsalo solo para buzones y dominios tuyos o que tengas autorización para comprobar.
 # Instalación
 | Equipo | Archivo | Cómo se inicia
-| Windows 10 y 11 | `Windows_x64_Setup.exe` | Doble clic y sigue los pasos. No hacen falta permisos de administrador.
+| Windows 10 y 11 | `Windows_x64_Setup.exe` | Doble clic y sigue los pasos: puedes instalarlo para todos los usuarios o solo para ti.
 | Windows con procesador ARM | `Windows_arm64_Setup.exe` | Como arriba.
 | Windows sin instalar | `Windows_…_Portable.zip` | Extrae todo el zip en una carpeta y abre `WolmutiBlacklistMonitor.exe`.
 | Mac, macOS 13 o posterior | `macOS_universal.zip` | Arrastra Wolmuti Blacklist Monitor a Aplicaciones. Sirve para todos los Mac, Intel y Apple Silicon.
@@ -16,18 +17,16 @@ La solicitud la envías siempre tú. Las listas solo aceptan solicitudes hechas 
 | openSUSE | `Linux_x64.rpm`, `Linux_arm64.rpm` | `sudo rpm -U ./archivo.rpm`
 | Linux sin instalar | `Linux_…_Portable.tar.gz` | Extrae e inicia `./wolmuti-blacklist-monitor`.
 La versión portátil guarda los datos en la carpeta `dati-data` junto al programa. En Mac basta con crear una carpeta con este nombre junto a la app. El programa se abre en una ventana de Edge, Chrome, Chromium o Brave; si no hay ninguno, usa el navegador predeterminado.
+En Windows la primera opción, **para todos los usuarios**, pide el permiso de un administrador y muestra un editor desconocido. Si no tienes ese permiso, elige **solo para mí**. Si ya tenías una versión solo para ti, el instalador propone moverla: buzones, registro y ajustes se quedan. En el menú el programa está en el grupo **Wolmuti Software**; con GNOME, en Linux, está entre las demás aplicaciones.
 ## Avisos en el primer inicio
 El programa tiene una firma hecha por nosotros, que Windows y Apple no reconocen: pueden mostrar un aviso. La firma reconocida llegará con la versión oficial. Descárgalo solo desde wolmuti.com.
 - **Windows:** elige **Más información** y después **Ejecutar de todas formas**.
 - **Mac:** intenta abrirlo una vez, luego ve a Ajustes del Sistema, **Privacidad y seguridad**, y pulsa **Abrir igualmente**.
-# Añadir un buzón
-1. En [[nav_home]] pulsa [[add_box]] y escribe la dirección de correo. La contraseña no hace falta.
-1. Encuentra el servidor que envía de una de las dos formas de abajo.
-1. Elige quién gestiona el servidor y pulsa [[check_now]].
-!aggiungi
-- **Desde un correo recibido**, la forma más precisa: envía un correo desde el buzón que quieres comprobar a otro buzón tuyo. Ábrelo allí, guárdalo como archivo `.eml` y pulsa [[choose_eml]]. La copia de enviados no sirve, porque no dice por qué servidor pasó.
-- **Desde los datos públicos del dominio:** pulsa [[find_go]]. Es más rápido, pero puede indicar varios servidores.
-Si usas un gran servicio de correo, el servidor se comparte con otros clientes: elige [[own_provider]].
+# Comprobar un buzón
+!inizio
+1. En [[nav_home]] escribe tu dirección de correo. La contraseña no hace falta.
+1. Pulsa [[check_now]]. El programa encuentra solo los servidores del dominio y los busca en las listas.
+Si el servidor encontrado no es el correcto, abre el buzón, luego **Servidores comprobados** y [[edit_server]]. La forma más precisa es partir de un correo recibido: envía un correo desde ese buzón a otro buzón tuyo, ábrelo allí, guárdalo como archivo `.eml` y pulsa [[choose_eml]]. La copia de enviados no sirve.
 # Leer el resultado
 !risultato
 | Resultado | Qué significa
@@ -35,26 +34,39 @@ Si usas un gran servicio de correo, el servidor se comparte con otros clientes: 
 | **En 1 o más listas** | La página dice en cuáles, desde cuándo, cómo se sale y quién debe actuar.
 | **Sin respuesta** | La lista no ha dicho ni sí ni no. No significa «libre»: el programa lo intenta más tarde.
 # Arreglar las causas
-Si pides la retirada antes de arreglar la causa, el servidor vuelve a la lista. Por eso las solicitudes se desbloquean solo al final.
-!cause
-El programa comprueba solo cuatro cosas y explica qué falta en cada una:
+Abre el buzón: los pasos están numerados. Si pides la retirada antes de arreglar la causa, el servidor vuelve a la lista. Por eso el paso 2 se desbloquea solo después del paso 1.
+El programa comprueba solo cinco cosas y muestra qué falta:
 - **SPF:** la lista de servidores que pueden enviar por tu dominio.
 - **DKIM:** la firma de los correos.
 - **DMARC:** la regla contra quien imita tu dirección.
 - **Nombre del servidor:** la dirección debe tener un nombre, y el nombre debe llevar a la misma dirección.
+- **Correo entrante (MX):** un dominio que no puede recibir respuestas parece falso.
 Otras tres las confirmas tú: contraseña cambiada, equipos revisados con un antivirus, boletines solo a quien los ha pedido. Confirma solo lo que hayas hecho de verdad.
 Los textos para SPF y DKIM están en el panel de tu correo y se añaden a los DNS del dominio. El programa no cambia nada por sí solo. Después de unas horas pulsa [[recheck]].
 # Pedir la retirada
 !richieste
-1. En [[nav_requests]] elige la lista. Si se libera sola, no tienes que hacer nada.
+1. En el paso 2 elige la lista. Las del paso 3 se liberan solas.
 1. Escribe en inglés qué pasó y cómo lo has resuelto. Tiene que ser verdad: las listas lo comprueban.
 1. Pulsa [[copy_open]], pega el texto en el sitio y envía la solicitud.
 1. Vuelve al programa y pulsa [[i_sent]].
+Indica quién gestiona el servidor: si usas un servicio de correo, normalmente es [[own_provider]].
 Si el servidor es de tu proveedor, la solicitud le corresponde a él: encuentras un mensaje listo para enviar a su asistencia. Envía una sola solicitud por lista. La retirada es gratuita: no pagues a quien la promete.
 # Elegir las listas
-En [[nav_settings]] encuentras [[lists_set]]. SpamCop, UCEPROTECT 1, PSBL, Mailspike y DroneBL ya están activas.
+En [[nav_settings]] encuentras [[lists_set]]. Diez ya están activas: SpamCop, UCEPROTECT 1, PSBL, Mailspike, DroneBL, Backscatterer, blocklist.de, s5h.net, NordSpam y NordSpam DBL.
 !liste
-Spamhaus, SURBL y Barracuda tienen sus propias condiciones de uso, por eso están desactivadas. Léelas en el enlace de al lado y actívalas solo si las cumples. Mientras están desactivadas, el programa no sabe si el buzón está en esas listas. Spamhaus es una de las más usadas.
+Spamhaus, Spamhaus DBL, SURBL, URIBL y Barracuda tienen sus propias condiciones de uso, por eso están desactivadas. Léelas en el enlace de al lado y actívalas solo si las cumples. Mientras están desactivadas, el programa no sabe si el buzón está en esas listas. Spamhaus es una de las más usadas.
+# Encontrar el spam que recibes
+Abre [[nav_mail]]. Hay dos formas.
+!collega
+## Conectar el buzón
+1. Escribe el correo y la contraseña del webmail y elige cuántos días mirar. El programa encuentra el servidor de correo.
+1. Pulsa [[m_go]]. El programa lee los mensajes recibidos, como máximo 500 cada vez, y explica por qué cada uno es sospechoso.
+1. Desmarca lo que quieras conservar y pulsa **Mover a la papelera**. El programa pide confirmación.
+!posta
+Los mensajes dudosos no están marcados: decides tú. [[m_undo]] devuelve los últimos movidos. [[m_not]] recuerda que confías en ese remitente. El programa puede equivocarse, como cualquier filtro: mira la lista antes de confirmar. Nada se borra para siempre: la papelera la vacía tu servicio de correo.
+Gmail, Yahoo e iCloud piden una **contraseña de aplicación**, que se crea en tu cuenta: el programa muestra el enlace a las instrucciones. Outlook.com, Hotmail y Microsoft 365 no dejan entrar a otros programas con la contraseña: usa los correos guardados.
+## Abrir un correo guardado
+Desde el webmail descarga el mensaje como archivo `.eml`, luego arrástralo a la página o pulsa [[m_eml_go]]. El programa te dice qué opina; el mensaje lo eliminas tú en el webmail.
 # Comprobación diaria
 El programa comprueba los buzones una vez al día, a la hora que elijas en [[nav_settings]], y te avisa cuando un buzón entra en una lista o sale de ella. Si cierras la ventana, sigue en segundo plano. Para pararlo usa [[nav_quit]]. También puedes iniciarlo con el equipo.
 La página [[nav_log]] muestra todo lo que ha pasado. [[export_events]] guarda la lista para una hoja de cálculo.
@@ -70,13 +82,15 @@ En Windows el comando es `wbm.exe`, en la carpeta del programa. En Linux instala
 # Si algo no funciona
 | Problema | Qué hacer
 | Muchas listas sin respuesta | Algunas rechazan los DNS públicos. Prueba con los DNS de tu proveedor de Internet.
+| No se acepta la contraseña del correo | Comprueba que IMAP esté activo en el webmail y si hace falta una contraseña de aplicación.
 | El archivo .eml no sirve | Guárdalo desde el buzón que recibió el correo, no desde enviados.
-| No se encuentra la firma DKIM | Usa un correo recibido, o escribe el selector a mano al modificar el buzón.
+| No se encuentra la firma DKIM | Usa un correo recibido, o escribe el selector a mano en [[edit_server]].
 | He cambiado los DNS pero el resultado es igual | Los cambios pueden tardar unas horas. Inténtalo más tarde.
 | El servidor vuelve a la lista | La causa sigue ahí: revisa contraseñas, equipos y sitios web que envían correos.
 # Desinstalar
 En Windows usa los ajustes de aplicaciones: al final eliges si borrar también tus datos. En Mac y Linux, y en la versión portátil, pulsa primero [[wipe]] en [[nav_settings]] si no quieres dejar nada, luego quita el programa.
 # Privacidad, condiciones y asistencia
 Buzones, resultados, registro y ajustes se quedan en tu equipo. Para comprobar, el programa consulta a los gestores de las listas, mediante DNS, por la dirección del servidor y el dominio: nunca por la dirección de correo. En cada instalación o actualización envía un mensaje anónimo, que puedes desactivar en [[nav_settings]]. Las estadísticas diarias son opcionales y están desactivadas.
+En [[nav_mail]] los mensajes se leen en tu equipo y no se guardan. La contraseña va solo al servidor de tu correo; si eliges [[m_remember]], queda cifrada en tu equipo. El programa pregunta a las listas activas solo por los servidores que enviaron los mensajes y los dominios de remitentes y enlaces.
 Las condiciones completas están en [[nav_support]], [[license]], y en el archivo `LICENZA-LICENSE.txt`. Para problemas, ideas o preguntas usa [[nav_support]] o escribe a **support@wolmuti.com**.
 Los nombres de las listas y de otros productos se citan solo para indicar qué se comprueba y pertenecen a sus titulares. Wolmuti no está vinculada a ellos ni aprobada por ellos.

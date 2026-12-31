@@ -2,7 +2,7 @@
 
 Controllo delle liste spam per Windows, macOS e Linux. Go senza cgo, interfaccia web locale in `web/`.
 
-`motore/` controlla liste e cause e trova il server che spedisce. Non conosce finestra, file o lingua, quindi si può riusare in un servizio web. Il resto è il programma: `caselle.go` (caselle, controlli di ogni giorno, richieste), `store.go` (dati sul computer), `api.go` (finestra), `update.go` (aggiornamenti), `platform_*.go` (ciò che cambia fra i sistemi).
+`motore/` controlla liste e cause e trova il server che spedisce. Non conosce finestra, file o lingua, quindi si può riusare in un servizio web. `posta/` legge la casella con IMAP e giudica i messaggi: `imap.go` (collegamento), `server.go` (server dei gestori più usati), `leggi.go` (messaggio), `analisi.go` (indizi e punti), `parole.txt` e `nomi.txt` (frasi tipiche e marchi imitati). Il resto è il programma: `posta.go` (ricerca, spostamento, ripristino), `ricorda*.go` (password nel posto protetto del sistema), `caselle.go` (caselle, controlli di ogni giorno, richieste), `store.go` (dati sul computer), `api.go` (finestra), `update.go` (aggiornamenti), `platform_*.go` (ciò che cambia fra i sistemi).
 
 - Prove: `go vet ./... && go test -race ./...` (DNS finto: nessuna domanda alle liste)
 - Immagini dei manuali: `node tools/anteprime.js CARTELLA_PLAYWRIGHT`
@@ -22,7 +22,25 @@ La versione si cambia in `main.go`, le novità in `web/lang/*.json` e `CHANGELOG
 - «Senza risposta» non diventa mai «libera». Per ogni lista il motore controlla anche un indirizzo che deve risultare presente e uno che non deve esserlo.
 - Una lista con condizioni d'uso (`Consent`) resta spenta finché non la attiva l'utente.
 - Il programma non invia richieste da solo e non compila i moduli dei siti.
-- Alle liste vanno solo indirizzo del server e dominio, mai l'indirizzo email.
+- Alle liste vanno solo indirizzo del server e dominio, mai l'indirizzo email. Nella ricerca dello spam si interrogano solo le liste attive con `Mail`: server che ha spedito, domini di mittente e collegamenti.
+- Escluse: SpamRATS (serve una chiave), Spam Eating Monkey (condizioni non leggibili), SORBS (chiusa).
+
+## Regole sulla posta
+
+- La ricerca apre la casella in sola lettura (`EXAMINE`, `BODY.PEEK`): nulla risulta letto e nulla cambia.
+- Si spostano solo messaggi trovati dall'ultima ricerca, scelti e confermati dall'utente. Mai `EXPUNGE` di tutta la cartella: solo i messaggi spostati, e solo se il server ha `UIDPLUS` o `MOVE`.
+- La password va solo al server della posta, con certificato valido. Se il server trovato è di un altro dominio l'utente lo conferma prima. Non finisce in impostazioni, registro o finestra.
+- I messaggi non si salvano e non si mandano a nessuno.
+- Ogni indizio ha un codice con un testo `r_CODICE` nelle cinque lingue. Da 5 punti è spam, da 3 è dubbio. Chi l'utente conosce o dichiara fidato non viene proposto.
+- Microsoft accetta solo OAuth con un'applicazione registrata: finché non c'è, si usano le email salvate.
+- Prova con un vero Dovecot: `WBM_IMAP=127.0.0.1:10993 WBM_CERT=cert.pem go test ./posta -run Dovecot` (password `segreta`).
+
+## Installazione
+
+- `packaging/installer.nsi`: chi lo apre resta il suo utente, solo la copia in Programmi gira da amministratore (`/MACHINE`). Così la vecchia copia dell'utente si toglie anche se la password è di un altro.
+- La copia vecchia si toglie solo quando quella nuova parte. I dati non si toccano mai.
+- `WBM_NOASK=all` o `me` risponde al posto della persona: serve alle prove (`utente`, `tutti`, `passaggio` in `tools/prova.py`).
+- Linux: gruppo «Wolmuti Software» in `applications-merged`, con file che portano il nome del programma.
 
 ## Nomi che non si cambiano
 
