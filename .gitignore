@@ -1,6 +1,7 @@
 dist/
 *.syso
 *.exe
+!v*/*.exe
 wbm
 chiave*
 __pycache__/
