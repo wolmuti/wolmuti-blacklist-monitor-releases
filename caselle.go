@@ -15,13 +15,15 @@ import (
 	"time"
 
 	"wolmuti-blacklist-monitor/motore"
+	"wolmuti-blacklist-monitor/posta"
 )
 
 const (
-	maxBoxes  = 20               // le liste sono gratuite per poche domande: più caselle sarebbero un uso da servizio a pagamento
-	manualGap = 10 * time.Minute // pausa fra due controlli chiesti a mano per la stessa casella
-	ownerMe   = "me"
-	ownerProv = "provider"
+	maxBoxes   = 20               // le liste sono gratuite per poche domande: più caselle sarebbero un uso da servizio a pagamento
+	manualGap  = 10 * time.Minute // pausa fra due controlli chiesti a mano per la stessa casella
+	maxServers = 4                // server controllati per ogni dominio
+	ownerMe    = "me"
+	ownerProv  = "provider"
 )
 
 var errNotFound = errors.New("not found")
@@ -40,6 +42,9 @@ type Box struct {
 	Email     string             `json:"email"`
 	Domain    string             `json:"domain"`
 	IP        string             `json:"ip"`
+	Auto      bool               `json:"auto"`     // server trovati dal programma e cercati di nuovo a ogni controllo
+	More      []string           `json:"more"`     // altri server che spediscono per il dominio
+	Services  []string           `json:"services"` // servizi di posta autorizzati dal dominio
 	Owner     string             `json:"owner"`    // me | provider: chi gestisce il server
 	Selector  string             `json:"selector"` // nome della firma DKIM, se si conosce
 	LastCheck int64              `json:"lastCheck"`
@@ -53,6 +58,15 @@ type Box struct {
 }
 
 func (b *Box) addr() netip.Addr { a, _ := netip.ParseAddr(b.IP); return a }
+
+func (b *Box) servers() (out []netip.Addr) {
+	for _, s := range append([]string{b.IP}, b.More...) {
+		if a, err := netip.ParseAddr(s); err == nil {
+			out = append(out, a)
+		}
+	}
+	return
+}
 
 func (b *Box) findings() []motore.Finding {
 	var out []motore.Finding
@@ -114,6 +128,7 @@ type Manager struct {
 	events  []Event
 	busy    map[string]bool
 	dns     motore.Resolver
+	mail    *mailBox
 	desktop func(title, text string)
 	ctx     context.Context
 	stop    context.CancelFunc
@@ -123,7 +138,7 @@ type Manager struct {
 
 func newManager(c Config, path string, h *hub) *Manager {
 	ctx, stop := context.WithCancel(context.Background())
-	m := &Manager{cfg: c, path: path, hub: h, busy: map[string]bool{}, dns: net.DefaultResolver, desktop: func(string, string) {}, ctx: ctx, stop: stop, now: time.Now}
+	m := &Manager{cfg: c, path: path, hub: h, busy: map[string]bool{}, mail: newMailBox(), dns: net.DefaultResolver, desktop: func(string, string) {}, ctx: ctx, stop: stop, now: time.Now}
 	m.events = readEvents()
 	return m
 }
@@ -237,10 +252,14 @@ func (m *Manager) upsert(in Box) (string, error) {
 	} else if m.busy[b.ID] {
 		return "", errors.New(T("e_busy"))
 	} else if b.IP != ip || b.Domain != domain {
+		b.Auto, b.More, b.Services = false, nil, nil
 		// Un altro server o un altro dominio: i risultati di prima non valgono più.
 		b.Results, b.Causes, b.LastCheck, b.FixedAt, b.Requests, b.Since = nil, nil, 0, 0, map[string]Request{}, map[string]int64{}
 	}
 	b.Email, b.Domain, b.IP, b.Owner, b.Selector = email, domain, ip, in.Owner, sel
+	if ip == "" {
+		b.Auto = true
+	}
 	m.save()
 	return b.ID, nil
 }
@@ -336,6 +355,9 @@ func (m *Manager) letter(id, finding, note string) (map[string]string, error) {
 	}
 	who := b.actor(f)
 	what := b.IP
+	if f.IP != "" {
+		what = f.IP
+	}
 	if f.Domain {
 		what = motore.BaseDomain(b.Domain)
 	}
@@ -357,7 +379,7 @@ func (m *Manager) letter(id, finding, note string) (map[string]string, error) {
 	done := []string{TL("en", "rq_pass"), TL("en", "rq_av"), TL("en", "rq_news")}
 	good := []string{}
 	for _, c := range b.Causes {
-		if c.State == motore.OK && c.ID != "ptr" {
+		if c.State == motore.OK && c.ID != "ptr" && c.ID != "mx" {
 			good = append(good, strings.ToUpper(c.ID))
 		}
 	}
@@ -416,7 +438,10 @@ func (m *Manager) run(id string) {
 	in, set := *b, m.cfg.Settings
 	m.mu.Unlock()
 
-	res := motore.CheckLists(m.ctx, m.dns, activeLists(set), in.addr(), in.Domain)
+	if in.Auto {
+		m.locate(&in)
+	}
+	res := motore.CheckLists(m.ctx, m.dns, activeLists(set), in.servers(), in.Domain)
 	var causes []motore.Cause
 	// Senza rete ogni nome sembra inesistente: le cause si guardano solo se la rete c'è.
 	if online(res) {
@@ -433,6 +458,9 @@ func (m *Manager) run(id string) {
 	if b == nil {
 		return
 	}
+	if in.Auto && b.Auto && b.Domain == in.Domain {
+		b.IP, b.More, b.Services = in.IP, in.More, in.Services
+	}
 	added, gone := m.merge(b, res, causes)
 	m.save()
 	m.push()
@@ -446,13 +474,35 @@ func (m *Manager) run(id string) {
 	}
 }
 
+// locate cerca di nuovo i server del dominio nei dati pubblici. Se la rete non risponde restano quelli di prima.
+func (m *Manager) locate(b *Box) {
+	f, err := motore.FromDNS(m.ctx, m.dns, b.Domain)
+	if err != nil || len(f.Servers)+len(f.Providers) == 0 {
+		return
+	}
+	ips := []string{}
+	for _, s := range f.Servers {
+		if s.IP == b.IP {
+			ips = append([]string{s.IP}, ips...) // il principale resta lo stesso anche se il DNS cambia l'ordine
+		} else {
+			ips = append(ips, s.IP)
+		}
+	}
+	b.IP, b.More, b.Services = "", nil, f.Providers
+	if len(ips) > 0 {
+		b.IP, b.More = ips[0], ips[1:min(maxServers, len(ips))]
+	}
+}
+
+func resKey(r *motore.Result) string { return r.List + " " + r.IP }
+
 // merge unisce i risultati nuovi a quelli di prima e restituisce i nomi delle liste in cui è entrata e da cui è uscita.
 // Se una lista non risponde resta valido ciò che si sapeva: non rispondere non vuol dire essere fuori.
 func (m *Manager) merge(b *Box, res []motore.Result, causes []motore.Cause) (added, gone []string) {
 	old := map[string]motore.Finding{}
 	oldRes := map[string]motore.Result{}
 	for _, r := range b.Results {
-		oldRes[r.List] = r
+		oldRes[resKey(&r)] = r
 		for _, f := range r.Findings {
 			old[f.ID] = f
 		}
@@ -466,10 +516,10 @@ func (m *Manager) merge(b *Box, res []motore.Result, causes []motore.Cause) (add
 	for i := range res {
 		r := &res[i]
 		if r.State == motore.Unknown {
-			r.Findings = oldRes[r.List].Findings
+			r.Findings = oldRes[resKey(r)].Findings
 			continue
 		}
-		for _, f := range oldRes[r.List].Findings {
+		for _, f := range oldRes[resKey(r)].Findings {
 			checked[f.ID] = true
 		}
 		for _, f := range r.Findings {
@@ -580,6 +630,7 @@ type boxView struct {
 	Findings []findingView `json:"findings"`
 	Missing  []string      `json:"missing"`
 	Next     int64         `json:"next"`
+	Big      bool          `json:"big"` // casella di un servizio per tutti: server e dominio non sono dell'utente
 }
 
 // views si chiama con m.mu bloccato.
@@ -597,7 +648,8 @@ func (m *Manager) views() []boxView {
 		if b.Results == nil {
 			b.Results = []motore.Result{}
 		}
-		v := boxView{Box: &b, Busy: m.busy[b.ID], Findings: []findingView{}, Missing: b.missing(), Next: next}
+		_, big := posta.ByDomain(b.Domain)
+		v := boxView{Box: &b, Busy: m.busy[b.ID], Findings: []findingView{}, Missing: b.missing(), Next: next, Big: big}
 		for _, r := range b.Results {
 			for _, f := range r.Findings {
 				x := findingView{Finding: f, List: r.List, Actor: b.actor(&f), Since: b.Since[f.ID], Stale: r.State == motore.Unknown}
@@ -641,7 +693,7 @@ func (m *Manager) boxesCSV(w io.Writer) {
 			for _, f := range r.Findings {
 				fs = append(fs, f.Name)
 			}
-			c.Write([]string{csvSafe(b.Email), b.IP, at, n, T("rs_"+r.State) + strings.TrimSuffix(fmt.Sprintf(" (%s)", strings.Join(fs, ", ")), " ()")})
+			c.Write([]string{csvSafe(b.Email), r.IP, at, n, T("rs_"+r.State) + strings.TrimSuffix(fmt.Sprintf(" (%s)", strings.Join(fs, ", ")), " ()")})
 		}
 	}
 	c.Flush()

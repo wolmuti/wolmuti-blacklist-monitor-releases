@@ -53,7 +53,7 @@ const rev = "25.113.0.203."
 
 func one(t *testing.T, d *dnsFinto, id string) Result {
 	t.Helper()
-	for _, r := range CheckLists(context.Background(), d, Lists, srv, "posta.example.com") {
+	for _, r := range CheckLists(context.Background(), d, Lists, []netip.Addr{srv}, "posta.example.com") {
 		if r.List == id {
 			return r
 		}
@@ -78,7 +78,7 @@ func TestDroneBL(t *testing.T) {
 
 func TestListe(t *testing.T) {
 	d := finto()
-	for _, r := range CheckLists(context.Background(), d, Lists, srv, "posta.example.com") {
+	for _, r := range CheckLists(context.Background(), d, Lists, []netip.Addr{srv}, "posta.example.com") {
 		if r.State != Free {
 			t.Errorf("%s: %+v, attesa libera", r.List, r)
 		}
@@ -102,6 +102,25 @@ func TestListe(t *testing.T) {
 	d.a["example.com.dbl.spamhaus.org"] = []string{"127.0.1.4"}
 	if r := one(t, d, "spamhaus-dbl"); r.State != Listed || !r.Findings[0].Domain {
 		t.Errorf("%+v", r)
+	}
+}
+
+// Un dominio può spedire da più server: si guardano tutti e le presenze non si confondono.
+func TestPiuServer(t *testing.T) {
+	d := finto()
+	d.a["7.100.51.198.psbl.surriel.com"] = []string{"127.0.0.2"}
+	d.a["example.com.multi.uribl.com"] = []string{"127.0.0.8"} // elenco rosso: non è spam certo
+	n := 0
+	for _, r := range CheckLists(context.Background(), d, Lists, []netip.Addr{srv, netip.MustParseAddr("198.51.100.7")}, "example.com") {
+		if r.State == Listed {
+			n++
+			if f := r.Findings[0]; f.ID != "psbl@198.51.100.7" || f.IP != "198.51.100.7" || r.IP != f.IP {
+				t.Errorf("%+v", r)
+			}
+		}
+	}
+	if n != 1 {
+		t.Error("presenze:", n)
 	}
 }
 
@@ -166,6 +185,14 @@ func TestCause(t *testing.T) {
 	for rec, want := range map[string][2]string{"v=DMARC1; p=none": {Warn, "dmarc_watch"}, "v=DMARC1; p=reject": {OK, "dmarc_ok"}, "v=DMARC1; p=boh": {Bad, "dmarc_wrong"}, "!": {Unknown, "dns"}} {
 		d.t["_dmarc.example.com"] = []string{rec}
 		chk("dmarc", want[0], want[1])
+	}
+	d.a["srv.example.com"] = []string{"203.0.113.25"}
+	chk("mx", OK, "mx_ok")
+	d.m["example.com"] = []*net.MX{{Host: "."}}
+	chk("mx", Bad, "mx_none")
+	d.t["corta._domainkey.example.com"] = []string{"v=DKIM1; p=MFwwDQYJKoZIhvcNAQEBBQADSwAwSAJBAL5DTQ+EkuGc2HMhL7/7ySvwuFLiWYk4sQLg1yTGKxLK9e8XgRExMTKTvmfHwxnUvCPAYeKtcXsLfYp8qdJkVn8CAwEAAQ=="}
+	if c := dkimCause(context.Background(), d, "example.com", "corta"); c.Code != "dkim_weak" {
+		t.Error("chiave corta:", c)
 	}
 	d.t["mail._domainkey.example.com"] = []string{"v=DKIM1; k=rsa; p=TUlJQg=="}
 	chk("dkim", OK, "dkim_ok")

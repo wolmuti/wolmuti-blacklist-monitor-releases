@@ -149,7 +149,7 @@ func (a *App) handler() http.Handler {
 	mux := http.NewServeMux()
 	j := func(pat string, h handler) {
 		mux.HandleFunc(pat, func(w http.ResponseWriter, r *http.Request) {
-			r.Body = http.MaxBytesReader(w, r.Body, 12<<20)
+			r.Body = http.MaxBytesReader(w, r.Body, 32<<20)
 			v, err := h(w, r)
 			if err != nil {
 				code := 400
@@ -204,6 +204,34 @@ func (a *App) handler() http.Handler {
 			return a.m.letter(id, b.Finding, b.Note)
 		case "sent":
 			return okReply, a.m.sent(id, b.Finding, b.Note, b.On)
+		}
+		return nil, errNotFound
+	})
+	j("POST /api/mail/{do}", func(w http.ResponseWriter, r *http.Request) (any, error) {
+		var b struct {
+			connectIn
+			UIDs  []uint32
+			To    string
+			Files []emlFile
+		}
+		if err := body(r, &b); err != nil {
+			return nil, err
+		}
+		switch r.PathValue("do") {
+		case "connect":
+			return a.m.connect(r.Context(), b.connectIn)
+		case "scan":
+			return okReply, a.m.scan(b.Email, b.Days)
+		case "move":
+			return okReply, a.m.move(b.Email, b.UIDs, b.To)
+		case "undo":
+			return okReply, a.m.restore(b.Email)
+		case "trust":
+			return okReply, a.m.trust(b.Email)
+		case "forget":
+			return okReply, a.m.forget(b.Email)
+		case "open":
+			return a.m.openMails(r.Context(), b.Files)
 		}
 		return nil, errNotFound
 	})
@@ -379,7 +407,7 @@ func (a *App) state() any {
 		ev = ev[len(ev)-500:]
 	}
 	b, err := json.Marshal(map[string]any{"version": version, "lang": curLang(), "terms": m.cfg.Terms, "accepted": m.cfg.Terms >= termsVersion, "license": license(curLang()),
-		"boxes": m.views(), "events": append([]Event{}, ev...), "settings": m.cfg.Settings, "lists": listViews(m.cfg.Settings), "maxBoxes": maxBoxes, "dataDir": dataDir, "portable": portable, "update": upd})
+		"boxes": m.views(), "mail": m.mailViews(), "maxMails": maxMails, "canSave": keyStore.ready(), "events": append([]Event{}, ev...), "settings": m.cfg.Settings, "lists": listViews(m.cfg.Settings), "maxBoxes": maxBoxes, "dataDir": dataDir, "portable": portable, "update": upd})
 	if err != nil {
 		logf("stato: %v", err)
 	}

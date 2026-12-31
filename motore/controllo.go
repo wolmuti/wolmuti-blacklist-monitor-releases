@@ -35,6 +35,7 @@ const (
 
 type Result struct {
 	List     string    `json:"list"`
+	IP       string    `json:"ip,omitempty"` // vuoto per le liste di domini
 	State    string    `json:"state"`
 	Why      string    `json:"why,omitempty"`
 	Findings []Finding `json:"findings,omitempty"`
@@ -89,6 +90,9 @@ func ask(ctx context.Context, r Resolver, l *List, name string) (fs []Finding, w
 			if f, ok = l.codes(a); !ok {
 				return nil, WhySilent
 			}
+			if f.ID == "" {
+				continue // presente, ma con un codice che non vuol dire spam
+			}
 		}
 		f.Domain = l.Domain
 		if !seen[f.ID] {
@@ -141,26 +145,48 @@ func clip(s string, n int) string {
 	return s
 }
 
-// CheckLists controlla un server e un dominio in tutte le liste indicate, poche alla volta. ip può mancare.
-func CheckLists(ctx context.Context, r Resolver, ls []List, ip netip.Addr, domain string) []Result {
-	var todo []*List
+// CheckLists controlla i server e il dominio in tutte le liste indicate, poche alla volta. I server possono mancare.
+// Il primo server è quello principale: le sue presenze hanno il nome semplice della lista.
+func CheckLists(ctx context.Context, r Resolver, ls []List, ips []netip.Addr, domain string) []Result {
+	type job struct {
+		l    *List
+		ip   netip.Addr
+		main bool
+	}
+	var todo []job
 	for i := range ls {
-		if l := &ls[i]; l.Domain && domain != "" || !l.Domain && ip.Is4() {
-			todo = append(todo, l)
+		if ls[i].Domain {
+			if domain != "" {
+				todo = append(todo, job{l: &ls[i]})
+			}
+			continue
+		}
+		for n, ip := range ips {
+			if ip.Is4() {
+				todo = append(todo, job{&ls[i], ip, n == 0})
+			}
 		}
 	}
 	out := make([]Result, len(todo))
-	sem := make(chan struct{}, 4)
+	sem := make(chan struct{}, 8)
 	var wg sync.WaitGroup
-	for i, l := range todo {
+	for i, j := range todo {
 		wg.Go(func() {
 			sem <- struct{}{}
 			defer func() { <-sem }()
-			name := BaseDomain(domain)
-			if !l.Domain {
-				name = reverse(ip)
+			if j.l.Domain {
+				out[i] = CheckList(ctx, r, j.l, BaseDomain(domain))
+				return
 			}
-			out[i] = CheckList(ctx, r, l, name)
+			q := CheckList(ctx, r, j.l, reverse(j.ip))
+			q.IP = j.ip.String()
+			for k := range q.Findings {
+				q.Findings[k].IP = q.IP
+				if !j.main {
+					q.Findings[k].ID += "@" + q.IP
+				}
+			}
+			out[i] = q
 		})
 	}
 	wg.Wait()

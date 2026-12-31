@@ -177,18 +177,24 @@ func FromMessage(ctx context.Context, r Resolver, raw []byte, domain string) (Fo
 			}
 		}
 	}
-	ip := func(s string) (netip.Addr, bool) { a, e := netip.ParseAddr(s); return a, e == nil && Public(a) }
-	put := func(a netip.Addr) (Found, error) {
-		f.Servers = append(f.Servers, Server{IP: a.String(), From: "eml"})
-		names(ctx, r, &f)
-		return f, nil
+	a, ok := LastHop(h)
+	if !ok {
+		return f, ErrNoHop
 	}
+	f.Servers = append(f.Servers, Server{IP: a.String(), From: "eml"})
+	names(ctx, r, &f)
+	return f, nil
+}
+
+// LastHop: il server che ha consegnato l'email a chi l'ha ricevuta.
+func LastHop(h mail.Header) (netip.Addr, bool) {
+	ip := func(s string) (netip.Addr, bool) { a, e := netip.ParseAddr(s); return a, e == nil && Public(a) }
 	// Chi ha ricevuto l'email scrive qui l'indirizzo che gli ha parlato davvero.
 	for _, k := range []string{"Received-Spf", "Authentication-Results", "Arc-Authentication-Results"} {
 		for _, s := range h[k] {
 			if x := reClient.FindStringSubmatch(s); x != nil {
 				if a, ok := ip(x[1]); ok {
-					return put(a)
+					return a, true
 				}
 			}
 		}
@@ -206,9 +212,9 @@ func FromMessage(ctx context.Context, r Resolver, raw []byte, domain string) (Fo
 		sort.SliceStable(l, func(i, j int) bool { return strings.Contains(s, "["+l[i]+"]") && !strings.Contains(s, "["+l[j]+"]") })
 		for _, x := range l {
 			if a, ok := ip(x); ok {
-				return put(a)
+				return a, true
 			}
 		}
 	}
-	return f, ErrNoHop
+	return netip.Addr{}, false
 }

@@ -10,6 +10,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -36,6 +37,9 @@ type Config struct {
 	LastDaily   string   `json:"lastDaily"`
 	Settings    Settings `json:"settings"`
 	Boxes       []*Box   `json:"boxes"`
+
+	Mail []*MailAccount `json:"mail"` // caselle collegate, senza password
+	Safe []string       `json:"safe"` // mittenti di cui l'utente si fida
 }
 
 const defaultCheckAt = "09:00"
@@ -97,6 +101,7 @@ func loadConfig(path string) (Config, error) {
 		boxes = append(boxes, b)
 	}
 	c.Boxes = boxes
+	c.Mail = slices.DeleteFunc(c.Mail, func(a *MailAccount) bool { return a == nil || a.Email == "" || a.Host == "" })
 	return c, nil
 }
 
@@ -104,13 +109,18 @@ func loadConfig(path string) (Config, error) {
 func wipeData() {
 	setAutostart(false)
 	id := ""
-	if c, err := loadConfig(configPath()); err == nil && c.Settings.DailyStats {
-		id = c.InstallID
+	if c, err := loadConfig(configPath()); err == nil {
+		if c.Settings.DailyStats {
+			id = c.InstallID
+		}
+		for _, a := range c.Mail {
+			keyStore.del(keyID(a.Email))
+		}
 	}
 	if id != "" {
 		forgetStats(id)
 	}
-	names := []string{"finestra", "aggiornamento", "eventi.jsonl", "eventi.jsonl.1", logName, logName + ".1", "istanza.json"}
+	names := []string{"finestra", "aggiornamento", "eventi.jsonl", "eventi.jsonl.1", logName, logName + ".1", "istanza.json", "password.json"}
 	old, _ := filepath.Glob(configPath() + "*")
 	for _, p := range old {
 		os.Remove(p)

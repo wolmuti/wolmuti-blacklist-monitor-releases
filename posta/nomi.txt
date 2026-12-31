@@ -1,0 +1,49 @@
+# Nomi spesso imitati nelle truffe e i domini da cui scrivono davvero. Servono solo a riconoscere le imitazioni.
+# «=» davanti: conta solo se è tutto il nome del mittente, perché è anche una parola o un nome comune.
+# Un dominio uguale al nome (nome.it, nome.com) è sempre accettato.
+poste italiane|poste.it posteitaliane.it postepay.it
+postepay|poste.it posteitaliane.it
+bancoposta|poste.it posteitaliane.it
+intesa sanpaolo|intesasanpaolo.com
+unicredit|unicredit.it unicredit.eu unicreditgroup.eu
+bper|bper.it bpergroup.net gruppobper.it
+banco bpm|bancobpm.it
+nexi|nexi.it nexigroup.com
+agenzia delle entrate|agenziaentrate.gov.it agenziaentrate.it pec.agenziaentrate.it
+agenzia entrate|agenziaentrate.gov.it agenziaentrate.it
+=inps|inps.it inps.gov.it
+aruba|aruba.it staff.aruba.it arubapec.it
+bartolini|brt.it
+=dhl|dhl.com dhl.it
+dhl express|dhl.com dhl.it
+fedex|fedex.com
+=ups|ups.com
+paypal|paypal.com paypal.it
+amazon|amazon.com amazon.it amazon.co.uk amazon.de amazon.fr amazon.es amazonses.com
+netflix|netflix.com
+spotify|spotify.com
+=apple|apple.com icloud.com
+apple support|apple.com
+icloud|apple.com icloud.com
+microsoft|microsoft.com microsoftonline.com office.com office365.com outlook.com
+=google|google.com
+facebook|facebook.com facebookmail.com meta.com
+instagram|instagram.com facebookmail.com
+whatsapp|whatsapp.com
+linkedin|linkedin.com
+docusign|docusign.com docusign.net
+dropbox|dropbox.com dropboxmail.com
+coinbase|coinbase.com
+binance|binance.com
+metamask|metamask.io
+la banque postale|labanquepostale.fr
+credit agricole|credit-agricole.fr ca-paris.fr
+=ameli|ameli.fr assurance-maladie.fr
+assurance maladie|ameli.fr assurance-maladie.fr
+chronopost|chronopost.fr
+caixabank|caixabank.es caixabank.com
+bbva|bbva.es bbva.com
+agencia tributaria|agenciatributaria.gob.es correo.aeat.es
+autoridade tributaria|at.gov.pt portaldasfinancas.gov.pt
+ctt expresso|ctt.pt
+=ctt|ctt.pt

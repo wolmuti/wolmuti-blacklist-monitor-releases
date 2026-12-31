@@ -10,7 +10,7 @@ const N = (k, n, v) => T(k + (n === 1 ? "_1" : "_n"), { n: num(n), ...v });
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const E = (k, v) => esc(T(k, v));
 const P = {
-  home: "M4 11l8-7 8 7v9h-5v-6H9v6H4z", mail: "M3 5h18v14H3zM3 7l9 6 9-6", tool: "M14 6a4 4 0 0 0 5 5l-9 9-4-4 9-9zM5 19l1 0", send: "M4 12l16-8-6 16-3-6z", log: "M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6",
+  home: "M4 11l8-7 8 7v9h-5v-6H9v6H4z", mail: "M3 5h18v14H3zM3 7l9 6 9-6", log: "M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6",
   video: "M3 5h18v14H3zM10 9l5 3-5 3z", gear: "M4 7h10m4 0h2M4 17h2m4 0h10M16 5v4M8 15v4", chat: "M4 5h16v11H10l-5 4v-4H4z", power: "M12 3v9M6 6a8 8 0 1 0 12 0",
   plus: "M12 5v14M5 12h14", up: "M12 16V4M7 9l5-5 5 5M4 21h16", down: "M12 3v12M7 11l5 5 5-5M4 21h16", redo: "M20 11a8 8 0 1 0-2 6M20 5v6h-6", edit: "M4 20h4L19 9l-4-4L4 16z", trash: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13",
 };
@@ -44,8 +44,8 @@ const opts = (a, v) => a.map(([k, l]) => `<option value="${esc(k)}"${String(k) =
 const link = (u, t) => (/^https:\/\//.test(u) ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>` : esc(t));
 
 /* ---------- struttura ---------- */
-const NAV = [["home", "home"], ["boxes", "mail"], ["causes", "tool"], ["requests", "send"], ["log", "log"], ["guide", "video"], ["settings", "gear"], ["support", "chat"], ["quit", "power"]];
-const SUB = { add: "boxes", box: "boxes" }; // pagine che stanno sotto una voce del menu
+const NAV = [["home", "home"], ["mail", "mail"], ["log", "log"], ["guide", "video"], ["settings", "gear"], ["support", "chat"], ["quit", "power"]];
+const SUB = { edit: "home", box: "home" }; // pagine che stanno sotto una voce del menu
 const dark = () => document.documentElement.dataset.theme === "dark";
 const mark = () => "img/wolmuti-simbolo-" + (dark() ? "scuro" : "chiaro") + ".png";
 function shell() {
@@ -88,9 +88,10 @@ function closeModal() { $("#modal").innerHTML = ""; $("#app").inert = false; bac
 
 /* ---------- caselle: dati comuni alle pagine ---------- */
 const byId = (id) => S.boxes.find((b) => b.id === id);
-const cur = () => byId(sel) || S.boxes[0];
 const known = (b) => b.results.filter((r) => r.state !== "unknown").length;
-const srvText = (b) => (b.ip ? T("server", { ip: b.ip }) : T("no_server"));
+const listName = (id) => (S.lists.find((l) => l.id === id) || { name: id }).name;
+// Una lista può rispondere per più server: in elenco compare una volta sola.
+const listNames = (rs) => [...new Set(rs.map((r) => listName(r.list)))];
 // Stato di una casella in una riga: classe del colore, testo.
 function status(b) {
   if (b.busy) return ["nn", T("checking")];
@@ -101,127 +102,76 @@ function status(b) {
   return ["ok", T("clean")];
 }
 const stTag = (b) => { const [c, t] = status(b); return tag(c, esc(t)); };
-const offLists = () => S.lists.filter((l) => !l.on);
-const vuoto = () => card("", `<div class="vuoto"><h2>${E("empty_t")}</h2><p>${E("empty_x")}</p><div class="az"><button class="btn" data-a="add">${ic("plus")}${E("add_box")}</button></div></div>`);
-const chooser = (b) => (S.boxes.length > 1 ? `<label class="campo scelta">${E("box")}<select id="pick">${opts(S.boxes.map((x) => [x.id, x.email]), b.id)}</select></label>` : `<span class="t">${esc(b.email)}</span>`);
-const wirePick = () => { const p = $("#pick"); if (p) p.onchange = () => { sel = p.value; reqSel = null; PAG[page](); }; };
 
 /* ---------- inizio ---------- */
+let mailTyped = "";
 PAG.home = () => {
-  const L = S.boxes, bad = L.filter((b) => b.findings.length), tot = L.reduce((n, b) => n + b.findings.length, 0), next = L.length ? L[0].next : 0;
-  const top = `<div class="cima"><h1>${E("nav_home")} <span class="beta">BETA</span></h1>${L.length ? `<button class="btn" data-a="add">${ic("plus")}${E("add_box")}</button>` : ""}</div>`;
-  if (!L.length) { $("#main").innerHTML = `<div>${top}${vuoto()}${card(E("what_t"), `<p>${E("what_x")}</p>`)}</div>`; return; }
-  $("#main").innerHTML = `<div>${top}${bad.length ? box("er", N("home_bad", bad.length)) : L.every((b) => known(b)) ? box("ok", E("home_ok")) : box("av", E("home_wait"))}
-  <div class="tre"><div class="card"><b>${num(L.length)}</b><span>${N("s_boxes", L.length).replace(/^\d+ /, "")}</span></div><div class="card"><b>${num(tot)}</b><span>${E("s_lists")}</span></div><div class="card"><b>${next ? esc(hour(next)) : "–"}</b><span>${next ? E(midnight(next) === midnight(Date.now()) ? "s_today" : "s_tomorrow") : E("s_off")}</span></div></div>
-  ${card(E("your_boxes"), L.map((b) => riga(b)).join(""))}${offNote()}${card(E("what_t"), `<p>${E("what_x")}</p>`)}</div>`;
-};
-const riga = (b) => `<div class="riga"><div class="chi"><b>${esc(b.email)}</b><small class="b">${esc(srvText(b))}${b.lastCheck ? ", " + E("checked", { t: when(b.lastCheck) }) : ""}</small></div>${stTag(b)}<button class="btn s" data-a="open" data-id="${b.id}" aria-label="${E(b.findings.length ? "see_todo" : "details")}: ${esc(b.email)}">${E(b.findings.length ? "see_todo" : "details")}</button></div>`;
-// Le liste con condizioni restano spente finché l'utente non le conferma: va detto, altrimenti «libera» sembra dire di più.
-const offNote = () => { const o = offLists(); return o.length ? `<div class="card nota"><span class="chi">${E("off_note", { l: o.map((l) => l.name).join(", ") })}</span><button class="btn s" data-a="lists">${E("off_go")}</button></div>` : ""; };
-
-/* ---------- elenco delle caselle ---------- */
-PAG.boxes = () => {
-  if (!S.boxes.length) { $("#main").innerHTML = `<div>${testa("nav_boxes")}${vuoto()}</div>`; return; }
-  $("#main").innerHTML = `<div>${testa("nav_boxes", `<button class="btn" data-a="add">${ic("plus")}${E("add_box")}</button>`)}${card("", S.boxes.map((b) => riga(b)).join(""))}<div class="az"><a class="btn s" href="api/boxes.csv">${ic("down")}${E("export")}</a><small>${E("max_note", { m: S.maxBoxes })}</small></div></div>`;
-};
-
-/* ---------- risultato di una casella ---------- */
-const actTag = (f) => (f.actor === "auto" ? tag("av", E("st_wait")) : f.sent ? tag("ok", E("st_sent")) : f.actor === "provider" ? tag("av", E("st_provider")) : tag("av", E("st_todo")));
-const how = (f) => E("how_" + f.id.replace(/-/g, "_"));
-PAG.box = () => {
-  const b = byId(sel); if (!b) return go("boxes");
-  const free = b.results.filter((r) => r.state === "free"), unk = b.results.filter((r) => r.state === "unknown"), F = b.findings, nm = (id) => (S.lists.find((l) => l.id === id) || { name: id }).name;
-  const head = `<div class="cima"><h1 class="mail">${esc(b.email)}</h1><div class="az"><button class="btn s" data-a="check" data-id="${b.id}"${b.busy ? " disabled" : ""}>${ic("redo")}${E(b.busy ? "checking" : "recheck")}</button>${F.length ? `<button class="btn" data-nav="causes">${E("fix_causes")}</button>` : ""}</div></div>`;
-  let msg = "";
-  if (F.length) msg = box("er", N("res_bad", F.length) + " " + E("res_bad_x"));
-  else if (b.lastCheck && b.results.length && known(b)) msg = box("ok", E("res_ok", { t: when(b.lastCheck) }));
-  else if (b.lastCheck && !b.busy) msg = box("av", E(b.results.length ? "res_none" : "no_active"));
-  else if (b.busy) msg = `<div class="x nn" role="status">${E("checking_x")}</div>`;
-  const tab = F.length ? card(E("where_t"), `<div class="sc"><table><thead><tr><th>${E("list")}</th><th>${E("how_out")}</th><th>${E("who_acts")}</th><th>${E("state")}</th></tr></thead><tbody>${F.map((f) => `<tr><td><b>${esc(f.name)}</b><small class="b">${E(f.domain ? "is_domain" : "is_server")}, ${E("since", { t: when(f.since) })}</small></td><td class="largo">${how(f)}${f.stale ? `<small class="b">${E("stale")}</small>` : ""}</td><td class="largo">${E("act_" + f.actor)}</td><td>${actTag(f)}</td></tr>`).join("")}</tbody></table></div><div class="az"><button class="btn s" data-a="toreq">${E("go_requests")}</button></div>`) : "";
-  const oth = b.results.length ? card(E(F.length ? "others_t" : "lists_t"), `<div class="az">${free.length ? tag("ok", N("free", free.length)) : ""}${unk.length ? tag("av", N("silent", unk.length)) : ""}</div>${free.length ? `<p class="t">${esc(free.map((r) => nm(r.list)).join(", "))}</p>` : ""}${unk.map((r) => `<p class="t"><b>${esc(nm(r.list))}</b>: ${E("why_" + r.why)}</p>`).join("")}${unk.length ? `<p class="t">${E("unknown_x")}</p>` : ""}`) : "";
-  $("#main").innerHTML = `<div>${head}<p class="t">${esc(srvText(b))} · ${E("own_" + b.owner)}${b.lastCheck ? " · " + E("checked", { t: when(b.lastCheck) }) : ""}</p>${b.ip ? "" : box("av", E("no_server_x"))}${msg}${tab}${oth}${offNote()}<div class="az"><button class="btn s" data-a="edit">${ic("edit")}${E("edit")}</button><button class="btn r" data-a="del">${ic("trash")}${E("remove")}</button></div></div>`;
-};
-
-/* ---------- aggiungi o modifica ---------- */
-let form = null; // { id, email, ip, owner, selector, found }
-const newForm = (b) => { form = b ? { id: b.id, email: b.email, ip: b.ip, owner: b.owner, selector: b.selector, found: null } : { id: "", email: "", ip: "", owner: "", selector: "", found: null }; go("add"); };
-PAG.add = () => {
-  if (!form) form = { id: "", email: "", ip: "", owner: "", selector: "", found: null };
-  const f = form, ed = !!f.id, show = ed || f.found, F = f.found;
-  $("#main").innerHTML = `<div class="stretto">${testa(ed ? "edit_box" : "add_t")}
-  <form id="fa" novalidate>${card(E("which"), `<label class="campo">${E("email")}<input name="email" type="email" required value="${esc(f.email)}" placeholder="${E("ph_mail")}" autocomplete="off" spellcheck="false"></label><p class="t">${E("no_pass")}</p>`)}
-  ${card(E("find_t"), `<div class="due pari"><div class="opz"><h3>${E("find_eml")}</h3><p class="t">${E("find_eml_x")}</p><button type="button" class="btn s" data-a="pickeml">${ic("up")}${E("choose_eml")}</button><input type="file" id="eml" accept=".eml,.txt,message/rfc822" hidden></div><div class="opz"><h3>${E("find_dns")}</h3><p class="t">${E("find_dns_x")}</p><button type="button" class="btn s" data-a="finddns">${E("find_go")}</button></div></div><div id="fm" class="spazio"></div>`)}
-  ${show ? card(E("found_t"), `${F ? foundText(F) : ""}<div class="campi"><label class="campo">${E("ip_l")}<input name="ip" value="${esc(f.ip)}" placeholder="203.0.113.25" inputmode="decimal" autocomplete="off" spellcheck="false"></label><label class="campo">${E("owner_l")}<select name="owner">${opts([["me", T("own_me")], ["provider", T("own_provider")]], f.owner || "provider")}</select></label></div><p class="t">${E("owner_x")}</p><details><summary>${E("adv")}</summary><label class="campo">${E("sel_l")}<input name="selector" value="${esc(f.selector)}" placeholder="default" autocomplete="off" spellcheck="false"></label><p class="t">${E("sel_x")}</p></details>`) : ""}
-  <div id="fe"></div><div class="az">${show ? `<button class="btn">${E(ed ? "save_check" : "check_now")}</button>` : ""}<button type="button" class="btn s" data-a="canceladd">${E("cancel")}</button></div></form></div>`;
-  const e = $("#fa"); e.oninput = () => { for (const k of ["email", "ip", "owner", "selector"]) if (e[k]) form[k] = e[k].value; };
-  $$("[data-ip]").forEach((r) => (r.onchange = () => { form.ip = r.value; e.ip.value = r.value; }));
-  $("#eml").onchange = async (v) => { const x = v.target.files[0]; if (!x) return; v.target.value = ""; if (x.size > 8e6) return ($("#fm").innerHTML = box("er", E("file_big"))); const b = new Uint8Array(await x.arrayBuffer()); let s = ""; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768)); cerca(btoa(s) || "IA=="); };
-  e.onsubmit = async (v) => {
-    v.preventDefault(); if (!show) return cerca();
-    const b = $(".az:last-child .btn", e); b.disabled = true;
-    try { const r = await api("boxes", { id: form.id, email: form.email, ip: form.ip, owner: form.owner || "provider", selector: form.selector }); form = null; sel = r.id; await reload(); go("box"); } catch (x) { b.disabled = false; $("#fe").innerHTML = box("er", esc(x.message)); }
+  const L = S.boxes, bad = L.filter((b) => b.findings.length);
+  $("#main").innerHTML = `<div class="stretto"><div class="cima"><h1>${E("nav_home")} <span class="beta">BETA</span></h1></div>
+  ${L.length ? (bad.length ? box("er", N("home_bad", bad.length)) : L.every((b) => known(b)) ? box("ok", E("home_ok")) : box("av", E("home_wait"))) : ""}
+  <section class="card"><h2>${E(L.length ? "add_t" : "start_t")}</h2><form id="fh" class="linea" novalidate><input name="email" type="email" aria-label="${E("email")}" placeholder="${E("ph_mail")}" value="${esc(mailTyped)}" autocomplete="off" spellcheck="false"><button class="btn">${E("check_now")}</button></form><div id="fm"></div><p class="t">${E("start_x")}</p></section>
+  ${L.length ? card(E("your_boxes"), L.map(riga).join("") + `<p class="t">${L[0].next ? E("next_check", { t: when(L[0].next) }) : E("s_off")}</p>`) : ""}
+  <div class="card nota"><div class="chi"><h2>${E("mail_card_t")}</h2><p>${E("mail_card_x")}</p></div><button class="btn s" data-nav="mail">${ic("mail")}${E("mail_card_go")}</button></div>
+  ${L.length ? offNote() : ""}</div>`;
+  const f = $("#fh"); f.oninput = () => { mailTyped = f.email.value; };
+  f.onsubmit = async (e) => {
+    e.preventDefault(); const b = $(".btn", f); b.disabled = true;
+    try { const r = await api("boxes", { email: f.email.value }); mailTyped = ""; sel = r.id; await reload(); go("box"); } catch (x) { b.disabled = false; $("#fm").innerHTML = box("er", esc(x.message)); f.email.focus(); }
   };
 };
-const FROM = { eml: "from_eml", spf: "from_spf", mx: "from_mx" };
-function foundText(F) {
-  const n = F.servers.length;
-  let h = `<p>${E("dom_l")}: <b>${esc(F.domain)}</b></p>`;
-  if (n > 1) h += `<fieldset><legend>${N("servers", n)}</legend>${F.servers.map((s) => `<label class="c"><input type="radio" name="srv" data-ip value="${esc(s.ip)}"${s.ip === form.ip ? " checked" : ""}><span>${esc(s.ip)}${s.name ? " · " + esc(s.name) : ""}<small class="b">${E(FROM[s.from])}</small></span></label>`).join("")}</fieldset>`;
-  else if (n) h += `<p class="t">${E(FROM[F.servers[0].from])}${F.servers[0].name ? ": " + esc(F.servers[0].name) : ""}</p>`;
-  if (F.providers.length) h += box("av", E(n ? "prov_also" : "prov_only", { p: F.providers.join(", ") }));
-  else if (!n) h += box("av", E("none_found"));
-  return h + `<div class="spazio"></div>`;
-}
-async function cerca(data) {
-  const f = form, o = $("#fm"); $$("#fa button").forEach((b) => (b.disabled = true)); o.innerHTML = `<div class="x nn" role="status">${E("searching")}</div>`;
-  try {
-    const r = await api("find", { email: f.email, data }), s = r.found.servers;
-    if (form !== f) return;
-    // Un servizio condiviso o un solo indirizzo di ricezione non dicono che il server sia dell'utente: si propone il gestore.
-    Object.assign(f, { email: r.email, found: r.found, ip: s.length ? s[0].ip : "", selector: r.found.selector || f.selector, owner: s.length && s[0].from === "spf" && !r.found.providers.length ? "me" : "provider" });
-    if (page === "add") { PAG.add(); $("#fa [name=ip]").focus(); }
-  } catch (x) { if (form !== f || page !== "add") return; $$("#fa button").forEach((b) => (b.disabled = false)); o.innerHTML = box("er", esc(x.message)); }
-}
+const riga = (b) => { const t = E(b.findings.length ? "see_todo" : "details"); return `<div class="riga"><div class="chi"><b>${esc(b.email)}</b>${b.lastCheck ? `<small class="b">${E("checked", { t: when(b.lastCheck) })}</small>` : ""}</div>${stTag(b)}<button class="btn s" data-a="open" data-id="${b.id}" aria-label="${t}: ${esc(b.email)}">${t}</button></div>`; };
+// Le liste con condizioni restano spente finché l'utente non le conferma: va detto, altrimenti «libera» sembra dire di più.
+const offNote = () => { const o = S.lists.filter((l) => !l.on); return o.length ? `<div class="card nota"><span class="chi">${E("off_note", { l: o.map((l) => l.name).join(", ") })}</span><button class="btn s" data-a="lists">${E("off_go")}</button></div>` : ""; };
 
-/* ---------- cause ---------- */
+/* ---------- una casella: risultato e che cosa fare ---------- */
 const CONF = ["pass", "av", "news"];
-PAG.causes = () => {
-  const b = cur(); if (!b) { $("#main").innerHTML = `<div>${testa("nav_causes")}${vuoto()}</div>`; return; } sel = b.id;
+const how = (f) => E("how_" + f.id.split("@")[0].replace(/-/g, "_"));
+const actTag = (f, lock) => (f.sent ? tag("ok", E("st_sent")) : f.actor === "provider" ? tag("av", E("st_provider")) : lock ? tag("nn", E("st_locked")) : tag("av", E("st_ready")));
+const fName = (b, f) => esc(f.name) + `<small class="b">${esc(f.domain ? T("the_domain", { d: b.domain }) : T("server", { ip: f.ip || b.ip }))}, ${E("since", { t: when(f.since) })}${f.stale ? ". " + E("stale") : ""}</small>`;
+function causeRow(b, c) {
   const C = { ok: ["ok", "c_ok"], warn: ["av", "c_warn"], bad: ["er", "c_bad"], unknown: ["av", "c_unk"] };
-  const row = (c) => { const prov = c.id === "ptr" && b.owner === "provider" && c.state !== "ok", [k, t] = prov ? ["av", "c_prov"] : C[c.state]; return `<div class="riga alta"><div class="chi"><h3>${E("t_" + c.id)}</h3><p class="t">${E("cx_" + c.code, { ip: b.ip, d: b.domain, i: c.info || "" })}</p>${c.info && c.id !== "ptr" && c.id !== "dkim" ? `<code>${esc(c.info)}</code>` : ""}</div>${tag(k, E(t))}</div>`; };
-  const mis = b.missing.filter((k) => k !== "check"), chk = b.missing.includes("check");
-  $("#main").innerHTML = `<div>${testa("causes_t", `<div class="az">${chooser(b)}<button class="btn s" data-a="check" data-id="${b.id}"${b.busy ? " disabled" : ""}>${ic("redo")}${E(b.busy ? "checking" : "recheck")}</button></div>`)}<p class="t">${E("causes_x")}</p>
-  <div class="due pari"><div>${card(E("by_prog"), b.causes.length ? b.causes.map(row).join("") : `<p class="t">${E(b.busy ? "checking_x" : "causes_none")}</p>`)}</div>
-  <div>${card(E("by_you"), CONF.map((k) => `<label class="c"><input type="checkbox" data-conf="${k}"${b.confirm[k] ? " checked" : ""}><span><b>${E("k_" + k)}</b><small class="b">${E("k_" + k + "_x")}</small></span></label>`).join(""))}
-  ${card(E("dns_t"), `<p class="t">${E("dns_x")}</p><div class="az"><button class="btn s" data-nav="guide">${E("dns_go")}</button></div>`)}
-  ${card(E("requests_t"), `<p>${!b.findings.length ? E("rq_nothing") : chk ? E("rq_check") : mis.length ? N("rq_missing", mis.length, { l: mis.map((k) => T((CONF.includes(k) ? "k_" : "t_") + k)).join(", ") }) : E("rq_ready")}</p><div class="az"><button class="btn${b.missing.length ? " s" : ""}" data-nav="requests">${E("go_requests")}</button></div>`)}</div></div></div>`;
-  $$("[data-conf]").forEach((x) => (x.onchange = () => act(async () => { try { await api(`boxes/${b.id}/confirm`, { key: x.dataset.conf, on: x.checked }); } catch (e) { x.checked = !x.checked; throw e; } })));
-  wirePick();
-};
-
-/* ---------- richieste ---------- */
+  const prov = c.id === "ptr" && b.owner === "provider" && c.state !== "ok", [k, t] = prov ? ["av", "c_prov"] : C[c.state];
+  return `<div class="riga alta"><div class="chi"><h3>${E("t_" + c.id)}</h3><p class="t">${E("cx_" + c.code, { ip: b.ip, d: b.domain, i: c.info || "" })}</p>${c.info && ["spf", "dmarc"].includes(c.id) ? `<code>${esc(c.info)}</code>` : ""}</div>${tag(k, E(t))}</div>`;
+}
 let reqSel = null; const notes = {}; // testo scritto per ogni lista, tenuto finché la finestra è aperta
-PAG.requests = () => {
-  const b = cur(); if (!b) { $("#main").innerHTML = `<div>${testa("nav_requests")}${vuoto()}</div>`; return; } sel = b.id;
-  const F = b.findings, ask = F.filter((f) => f.actor !== "auto"), lock = b.missing.length > 0;
-  if (!F.some((f) => f.id === reqSel)) reqSel = (ask.find((f) => !f.sent) || F[0] || {}).id || null;
-  const f = F.find((x) => x.id === reqSel);
-  const st = (x) => (x.actor === "auto" ? tag("av", E("st_wait")) : x.sent ? tag("ok", E("st_sent")) : x.actor === "me" && lock ? tag("nn", E("st_locked")) : tag("av", E("st_ready")));
-  const top = !F.length ? box("ok", E(b.lastCheck ? "rq_nothing" : "rq_check")) : ask.some((x) => x.actor === "me") ? (lock ? box("av", E("rq_locked")) : box("ok", E("rq_open", { t: when(b.fixedAt) }))) : "";
-  $("#main").innerHTML = `<div>${testa("requests_t", chooser(b))}${top}${F.length ? `<div class="due inv"><div>${card(esc(b.email), F.map((x) => `<button class="voce" data-req="${x.id}"${x.id === reqSel ? ' aria-current="true"' : ""}><span class="chi"><b>${esc(x.name)}</b><small class="b">${x.sent ? E("sent_at", { t: when(x.sent.at) }) : E("act_" + x.actor)}</small></span>${st(x)}</button>`).join(""))}</div><div>${f ? reqForm(b, f, lock) : ""}</div></div>` : ""}</div>`;
-  $$("[data-req]").forEach((x) => (x.onclick = () => { reqSel = x.dataset.req; PAG.requests(); $(`[data-req="${reqSel}"]`).focus(); }));
-  wirePick(); wireReq(b, f);
+const step = (n, k, ok, x) => `<section class="card passo"><h2><span class="n${ok ? " ok" : ""}">${ok ? "✓" : n}</span>${E(k)}</h2>${x}</section>`;
+PAG.box = () => {
+  const b = byId(sel); if (!b) return go("home");
+  const F = b.findings, ask = F.filter((f) => f.actor !== "auto"), auto = F.filter((f) => f.actor === "auto"), lock = b.missing.length > 0, unk = b.results.filter((r) => r.state === "unknown"), free = b.results.filter((r) => r.state === "free");
+  let msg = "";
+  if (F.length) msg = box("er", N("res_bad", F.length) + " " + E("res_bad_x"));
+  else if (b.busy) msg = `<div class="x nn" role="status">${E("checking_x")}</div>`;
+  else if (b.lastCheck && b.results.length && known(b)) msg = box("ok", E("res_ok", { t: when(b.lastCheck) }));
+  else if (b.lastCheck) msg = box("av", E(b.results.length ? "res_none" : "no_active"));
+  const bad = b.causes.filter((c) => c.state !== "ok"), good = b.causes.filter((c) => c.state === "ok");
+  const goodBox = good.length ? `<details><summary>${N("good", good.length)}</summary>${good.map((c) => causeRow(b, c)).join("")}</details>` : "";
+  const dns = bad.some((c) => c.id !== "ptr") ? `<p class="t spazio">${E("dns_x")} <button class="testo" data-nav="guide">${E("dns_go")}</button></p>` : "";
+  let todo = "";
+  if (ask.length) {
+    if (!ask.some((f) => f.id === reqSel)) reqSel = (ask.find((f) => !f.sent) || ask[0]).id;
+    const own = ask.some((f) => !f.domain && f.exit !== "provider") || b.owner === "me" && ask.some((f) => !f.domain);
+    todo = step(1, "s1_t", !lock, `<p class="t">${E("s1_x")}</p>${bad.map((c) => causeRow(b, c)).join("")}${dns}<div class="spazio">${CONF.map((k) => `<label class="c"><input type="checkbox" data-conf="${k}"${b.confirm[k] ? " checked" : ""}><span><b>${E("k_" + k)}</b><small class="b">${E("k_" + k + "_x")}</small></span></label>`).join("")}</div>${goodBox}`)
+    + step(2, "s2_t", ask.every((f) => f.sent), `${own ? `<label class="campo scelta">${E("owner_l")}<select id="own">${opts([["provider", T("own_provider")], ["me", T("own_me")]], b.owner)}</select></label><p class="t">${E("owner_x")}</p>` : ""}${ask.map((f) => `<div class="richiesta"><button class="voce" data-req="${esc(f.id)}" aria-expanded="${f.id === reqSel}"><span class="chi"><b>${fName(b, f)}</b></span>${actTag(f, lock && f.actor === "me")}</button>${f.id === reqSel ? reqForm(b, f, lock) : ""}</div>`).join("")}`);
+  }
+  if (auto.length) todo += step(ask.length ? 3 : 1, "s3_t", false, `<p class="t">${E("auto_x")}</p>${auto.map((f) => `<div class="riga alta"><div class="chi"><b>${fName(b, f)}</b><p class="t">${how(f)}</p></div>${tag("av", E("st_wait"))}</div>`).join("")}`);
+  if (!ask.length && b.causes.length && !b.big) todo += card(E(bad.length ? "prevent_t" : "prevent_ok"), `${bad.map((c) => causeRow(b, c)).join("")}${dns}${goodBox}`);
+  const ips = [b.ip, ...(b.more || [])].filter(Boolean);
+  const oth = b.results.length ? card("", `<details${unk.length && !free.length ? " open" : ""}><summary>${E("lists_t")}: ${N("free", listNames(free).length)}${unk.length ? ", " + N("silent", listNames(unk).length) : ""}</summary>${free.length ? `<p class="t">${esc(listNames(free).join(", "))}</p>` : ""}${[...new Map(unk.map((r) => [r.list, r])).values()].map((r) => `<p class="t"><b>${esc(listName(r.list))}</b>: ${E("why_" + r.why)}</p>`).join("")}${unk.length ? `<p class="t">${E("unknown_x")}</p>` : ""}</details><details><summary>${E("servers_t")}: ${ips.length ? esc(ips.join(", ")) : E("no_server")}</summary><p class="t">${E(b.auto ? "servers_auto" : "servers_hand")}</p>${(b.services || []).length ? `<p class="t">${E("services_x", { p: b.services.join(", ") })}</p>` : ""}<div class="az"><button class="btn s" data-a="edit">${ic("edit")}${E("edit_server")}</button></div></details>`) : "";
+  $("#main").innerHTML = `<div class="stretto"><button class="testo" data-nav="home">← ${E("nav_home")}</button><div class="cima"><h1 class="mail">${esc(b.email)}</h1><button class="btn s" data-a="check" data-id="${b.id}"${b.busy ? " disabled" : ""}>${ic("redo")}${E(b.busy ? "checking" : "recheck")}</button></div>${msg}${b.big ? `<div class="card nota"><span class="chi">${E("big_x", { d: b.domain })}</span><button class="btn s" data-nav="mail">${E("mail_card_go")}</button></div>` : ""}${todo}${oth}${b.lastCheck ? offNote() : ""}<div class="az"><button class="btn r" data-a="del">${ic("trash")}${E("remove")}</button></div></div>`;
+  $$("[data-conf]").forEach((x) => (x.onchange = () => act(async () => { try { await api(`boxes/${b.id}/confirm`, { key: x.dataset.conf, on: x.checked }); } catch (e) { x.checked = !x.checked; throw e; } })));
+  $$("[data-req]").forEach((x) => (x.onclick = () => { reqSel = x.dataset.req; const y = $("#main").scrollTop; PAG.box(); $("#main").scrollTop = y; $(`[data-req="${CSS.escape(reqSel)}"]`).focus({ preventScroll: true }); }));
+  const o = $("#own"); if (o) o.onchange = () => act(async () => { await api("boxes", { id: b.id, email: b.email, ip: b.ip, selector: b.selector, owner: o.value }); await reload(); PAG.box(); });
+  wireReq(b, ask.find((f) => f.id === reqSel));
 };
 function reqForm(b, f, lock) {
-  const h = E("req_for", { l: f.name }), why = f.reason ? `<p class="t">${E("reason")}: ${esc(f.reason)}</p>` : "", site = `<p class="t">${link(f.url, T("official"))}</p>`;
-  if (f.actor === "auto") return card(h, `<p>${how(f)}</p>${why}<p class="t">${E("auto_x")}</p>${site}`);
-  if (f.actor === "me" && lock) return card(h, `<p>${how(f)}</p>${why}<div class="az"><button class="btn" data-nav="causes">${E("fix_causes")}</button></div>`);
+  const why = f.reason ? `<p class="t">${E("reason")}: ${esc(f.reason)}</p>` : "", top = `<p>${how(f)} ${link(f.url, T("official"))}</p>${why}`;
+  if (f.actor === "me" && lock) return `<div class="dentro">${top}${box("av", E("rq_locked"))}</div>`;
   const prov = f.actor === "provider", n = notes[b.id + f.id] ?? (f.sent ? f.sent.note : "");
-  return card(h, `<p>${how(f)}</p>${why}<form id="rf"><label class="campo">${E(prov ? "note_prov" : "note_l")}<textarea name="note" rows="4" maxlength="1500">${esc(n)}</textarea></label><p class="t">${E(prov ? "note_prov_x" : "note_x")}</p><div id="rt"></div>
-  ${prov ? "" : box("av", E("once"))}<div class="az"><button class="btn">${E(prov ? "copy_only" : "copy_open")}</button><button type="button" class="btn s" data-a="seereq">${E("see_text")}</button>${f.sent ? `<button type="button" class="btn s" data-a="unsent">${E("not_sent")}</button>` : `<button type="button" class="btn s" data-a="sent">${E("i_sent")}</button>`}</div></form>`);
+  return `<form id="rf" class="dentro">${top}<label class="campo">${E(prov ? "note_prov" : "note_l")}<textarea name="note" rows="3" maxlength="1500">${esc(n)}</textarea></label><p class="t">${E(prov ? "note_prov_x" : "note_x")}</p><div id="rt"></div>
+  ${prov ? "" : `<p class="t">${E("once")}</p>`}<div class="az"><button class="btn">${E(prov ? "copy_only" : "copy_open")}</button><button type="button" class="btn s" data-a="seereq">${E("see_text")}</button>${f.sent ? `<button type="button" class="btn s" data-a="unsent">${E("not_sent")}</button><small>${E("sent_at", { t: when(f.sent.at) })}</small>` : `<button type="button" class="btn s" data-a="sent">${E("i_sent")}</button>`}</div></form>`;
 }
 function wireReq(b, f) {
-  const e = $("#rf"); if (!e) return; const id = f.id, note = () => e.note.value;
+  const e = $("#rf"); if (!e || !f) return; const id = f.id, note = () => e.note.value;
   e.note.oninput = () => { notes[b.id + id] = note(); };
   const get = () => api(`boxes/${b.id}/letter`, { finding: id, note: note() });
   const show = (r, x) => { $("#rt").innerHTML = (x || "") + `<div class="lettera" tabindex="0">${esc(r.subject + "\n\n" + r.text)}</div>`; };
@@ -239,12 +189,107 @@ function wireReq(b, f) {
   };
 }
 
+/* ---------- server scelto a mano ---------- */
+let form = null; // { id, email, ip, owner, selector, found }
+PAG.edit = () => {
+  const f = form; if (!f) return go("home"); const F = f.found;
+  $("#main").innerHTML = `<div class="stretto">${testa("edit_server")}<form id="fa" novalidate>
+  ${card(E("find_eml"), `<p class="t">${E("find_eml_x")}</p><div class="az"><button type="button" class="btn s" data-a="pickeml">${ic("up")}${E("choose_eml")}</button></div><input type="file" id="eml" accept=".eml,.txt,message/rfc822" hidden><div id="fm">${F ? box("ok", E("from_eml") + ": " + esc(F.servers[0].ip)) : ""}</div>`)}
+  ${card(E("by_hand"), `<div class="campi"><label class="campo">${E("ip_l")}<input name="ip" value="${esc(f.ip)}" placeholder="203.0.113.25" inputmode="decimal" autocomplete="off" spellcheck="false"></label><label class="campo">${E("sel_l")}<input name="selector" value="${esc(f.selector)}" placeholder="default" autocomplete="off" spellcheck="false"></label></div><p class="t">${E("ip_x")} ${E("sel_x")}</p>`)}
+  <div id="fe"></div><div class="az"><button class="btn">${E("save_check")}</button><button type="button" class="btn s" data-a="canceledit">${E("cancel")}</button></div></form></div>`;
+  const e = $("#fa"); e.oninput = () => { for (const k of ["ip", "selector"]) form[k] = e[k].value; };
+  $("#eml").onchange = async (v) => {
+    const x = v.target.files[0]; if (!x) return; v.target.value = "";
+    try { const r = await api("find", { email: f.email, data: await b64(x) }); Object.assign(f, { found: r.found, ip: r.found.servers[0].ip, selector: r.found.selector || f.selector }); if (form === f && page === "edit") PAG.edit(); } catch (x) { $("#fm").innerHTML = box("er", esc(x.message)); }
+  };
+  e.onsubmit = async (v) => {
+    v.preventDefault(); const b = $(".az:last-child .btn", e); b.disabled = true;
+    try { await api("boxes", { id: f.id, email: f.email, ip: f.ip, owner: f.owner, selector: f.selector }); form = null; await reload(); go("box"); } catch (x) { b.disabled = false; $("#fe").innerHTML = box("er", esc(x.message)); }
+  };
+};
+// b64 legge l'inizio di un file: basta per giudicare un'email, anche con allegati grandi.
+async function b64(f) { const b = new Uint8Array(await f.slice(0, 1 << 20).arrayBuffer()); let s = ""; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768)); return btoa(s) || "IA=="; }
+
+/* ---------- trova lo spam ---------- */
+let mf = { email: "", password: "", host: "", askHost: false, remember: false, need: "", help: "", site: false, days: "30", open: false }, emls = null, mailMsg = "";
+const picks = {}; // messaggi scelti, per casella e per ricerca
+const DAYS = () => [["7", T("d_7")], ["30", T("d_30")], ["90", T("d_90")], ["365", T("d_365")]];
+const picked = (a) => { const k = a.email + a.last; if (!picks[k]) picks[k] = new Set(a.list.filter((m) => m.level === "spam").map((m) => m.uid)); return picks[k]; };
+const reasons = (l) => `<ul class="motivi">${l.map((r) => `<li>${E("r_" + r.code, { i: r.info || "" })}</li>`).join("")}</ul>`;
+PAG.mail = () => {
+  const L = S.mail, add = !L.length || mf.open;
+  $("#main").innerHTML = `<div class="stretto">${testa("nav_mail", add || L.length >= S.maxBoxes ? "" : `<button class="btn s" data-a="mailadd">${ic("plus")}${E("m_other")}</button>`)}
+  ${L.map(mailCard).join("")}${add ? connectCard(L.length > 0) : ""}
+  <section class="card" id="drop"><h2>${E("m_eml_t")}</h2><p>${E("m_eml_x")}</p><div class="az"><button class="btn s" data-a="pickmails">${ic("up")}${E("m_eml_go")}</button></div><input type="file" id="emls" accept=".eml,.txt,message/rfc822" multiple hidden><div id="er">${emls || ""}</div><details><summary>${E("m_eml_how")}</summary><p>${E("m_eml_how_x")}</p></details></section>
+  <p class="t">${E("m_privacy")}</p></div>`;
+  wireMail();
+};
+function connectCard(more) {
+  return `<section class="card"><h2>${E("m_con_t")}</h2><p>${E("m_con_x")}</p><form id="mc" autocomplete="off" novalidate class="spazio"><div class="campi"><label class="campo">${E("email")}<input name="email" type="email" value="${esc(mf.email)}" placeholder="${E("ph_mail")}" list="mie" autocomplete="off" spellcheck="false"></label><label class="campo">${E(mf.need === "app" ? "m_pass_app" : "m_pass")}<input name="password" type="password" value="${esc(mf.password)}" autocomplete="new-password"></label><label class="campo">${E("m_days")}<select name="days">${opts(DAYS(), mf.days)}</select></label></div><datalist id="mie">${S.boxes.map((b) => `<option value="${esc(b.email)}">`).join("")}</datalist>
+  ${mf.askHost ? `<label class="campo">${E("m_host")}<input name="host" value="${esc(mf.host)}" placeholder="imap.example.com" autocomplete="off" spellcheck="false"></label><p class="t">${E("m_host_x")}</p>` : ""}
+  ${mf.site ? box("av", E("m_site")) : mf.need === "app" ? box("av", E("m_app") + (mf.help ? " " + link(mf.help, T("m_app_how")) : "")) : ""}
+  ${S.canSave ? `<label class="c"><input type="checkbox" name="remember"${mf.remember ? " checked" : ""}><span>${E("m_remember")}<small class="b">${E("m_remember_x")}</small></span></label>` : ""}<div id="me">${mailMsg}</div><div class="az"><button class="btn"${mf.site ? " disabled" : ""}>${E("m_go")}</button>${more ? `<button type="button" class="btn s" data-a="mailcancel">${E("cancel")}</button>` : ""}</div></form></section>`;
+}
+function mailCard(a) {
+  const P = picked(a), n = a.list.filter((m) => P.has(m.uid)).length, sp = a.list.filter((m) => m.level === "spam"), du = a.list.filter((m) => m.level === "doubt");
+  const row = (m) => `<div class="riga alta"><label class="c chi"><input type="checkbox" data-uid="${m.uid}" data-mail="${esc(a.email)}"${P.has(m.uid) ? " checked" : ""}><span><b>${esc(m.subject || T("m_nosub"))}</b><small class="b">${esc(m.name && m.name !== m.from ? m.name + " <" + m.from + ">" : m.from)}${m.at ? ", " + when(m.at) : ""}</small>${reasons(m.reasons)}</span></label>${m.from ? `<button class="btn s" data-a="trust" data-from="${esc(m.from)}">${E("m_not")}</button>` : ""}</div>`;
+  let h = "";
+  if (a.err) h += box("er", esc(a.err));
+  if (a.busy) h += `<div class="x nn" role="status">${a.step === "move" ? E("m_moving") : a.total ? E("m_reading", { a: num(a.done), b: num(a.total) }) : E("m_opening")}</div>${a.total ? `<progress max="${a.total}" value="${a.done}" aria-label="${E("m_opening")}"></progress>` : ""}`;
+  else {
+    if (a.moved) h += `<div class="x ok nota" role="status"><span class="chi">${SEGNO.ok}${N(a.where === "junk" ? "m_junked" : "m_trashed", a.moved)}</span>${a.undo ? `<button class="btn s" data-a="mailundo" data-mail="${esc(a.email)}">${E("m_undo")}</button>` : ""}</div>`;
+    if (a.seen >= 0 && !a.list.length) h += a.moved ? "" : box("ok", N("m_none", a.seen));
+    else if (a.seen >= 0) h += `<p>${N("m_seen", a.seen)}</p>`;
+    if (a.seen >= S.maxMails) h += `<p class="t">${E("m_cap", { m: num(S.maxMails) })}</p>`;
+  }
+  if (!a.busy && a.list.length) h += `${sp.length ? `<h3 class="spazio">${N("m_spam", sp.length)}</h3>${sp.map(row).join("")}` : ""}${du.length ? `<h3 class="spazio">${N("m_doubt", du.length)}</h3><p class="t">${E("m_doubt_x")}</p>${du.map(row).join("")}` : ""}
+  <div class="az barra"><button class="btn r" data-a="mailmove" data-mail="${esc(a.email)}" data-to="trash"${n ? "" : " disabled"}>${ic("trash")}${E("m_trash", { n: num(n) })}</button>${a.junk ? `<button class="btn s" data-a="mailmove" data-mail="${esc(a.email)}" data-to="junk"${n ? "" : " disabled"}>${E("m_junk")}</button>` : ""}</div>`;
+  const search = a.busy ? "" : a.ready ? `<select data-days="${esc(a.email)}" aria-label="${E("m_days")}">${opts(DAYS(), mf.days)}</select><button class="btn${a.list.length ? " s" : ""}" data-a="mailscan" data-mail="${esc(a.email)}">${ic("redo")}${E("m_go")}</button>` : `<button class="btn" data-a="mailpass" data-mail="${esc(a.email)}">${E("m_enter")}</button>`;
+  return `<section class="card" aria-busy="${a.busy}"><div class="cima"><h2 class="mail">${esc(a.email)}</h2><div class="az">${search}<button class="btn s" data-a="mailforget" data-mail="${esc(a.email)}"${a.busy ? " disabled" : ""}>${E("m_forget")}</button></div></div>${h}</section>`;
+}
+function wireMail() {
+  $$("[data-uid]").forEach((x) => (x.onchange = () => { const a = S.mail.find((m) => m.email === x.dataset.mail), P = picked(a); if (x.checked) P.add(+x.dataset.uid); else P.delete(+x.dataset.uid); const n = a.list.filter((m) => P.has(m.uid)).length, c = x.closest(".card"); $$("[data-a=mailmove]", c).forEach((b) => { b.disabled = !n; if (b.dataset.to === "trash") b.innerHTML = ic("trash") + E("m_trash", { n: num(n) }); }); }));
+  $$("[data-days]").forEach((x) => (x.onchange = () => { mf.days = x.value; }));
+  $("#emls").onchange = (e) => { openMails([...e.target.files]); e.target.value = ""; };
+  const f = $("#mc"); if (!f) return;
+  f.oninput = () => { for (const k of ["email", "password", "days", "host"]) if (f[k]) mf[k] = f[k].value; if (f.remember) mf.remember = f.remember.checked; };
+  // Appena l'indirizzo è scritto si sa se serve una password per app o se quel servizio non lo permette.
+  f.email.onchange = async () => {
+    const email = mf.email.trim(); if (!/^\S+@\S+\.\S+$/.test(email)) return;
+    try { const r = await api("mail/connect", { email }); if (mf.email.trim() !== email || page !== "mail") return; const c = [mf.need, mf.site, mf.askHost].join(); Object.assign(mf, { need: r.need || "", help: r.help || "", site: r.ask === "site", askHost: r.ask === "host" }); if (c !== [mf.need, mf.site, mf.askHost].join()) { const on = document.activeElement && document.activeElement.name; PAG.mail(); const g = $("#mc"); if (on && g && g[on]) { g[on].focus(); } } } catch { /* si dirà alla conferma */ }
+  };
+  f.onsubmit = async (e) => { e.preventDefault(); await connect(mf.host); };
+}
+async function connect(host) {
+  const say = (h) => { mailMsg = h; const o = $("#me"); if (o) o.innerHTML = h; };
+  if (!mf.password) { say(box("er", E("m_e_pass"))); return $("#mc").password.focus(); }
+  $$("#mc button").forEach((b) => (b.disabled = true)); say(`<div class="x nn" role="status">${E("m_opening")}</div>`);
+  try {
+    const r = await api("mail/connect", { email: mf.email, password: mf.password, host: host || "", remember: mf.remember, days: +mf.days });
+    mailMsg = "";
+    if (r.ask === "confirm") { PAG.mail(); return confirmBox(T("m_host_q"), T("m_host_qx", { h: r.host, e: mf.email }), T("m_host_ok"), () => connect(r.host)); }
+    if (r.ask) { Object.assign(mf, { site: r.ask === "site", askHost: r.ask === "host" }); if (r.ask === "host") mailMsg = box("av", E("m_nohost")); return PAG.mail(); }
+    mf = { ...mf, email: "", password: "", host: "", askHost: false, need: "", help: "", site: false, open: false }; await reload(); if (page === "mail") PAG.mail();
+  } catch (x) { mailMsg = box("er", esc(x.message)); if (page === "mail") PAG.mail(); }
+}
+async function openMails(l) {
+  if (!l.length) return; const o = $("#er"); if (o) o.innerHTML = `<div class="x nn" role="status">${E("m_opening")}</div>`;
+  try {
+    const files = []; for (const f of l.slice(0, 21)) files.push({ name: f.name, data: await b64(f) });
+    const R = await api("mail/open", { files }), K = { spam: ["er", "lv_spam"], doubt: ["av", "lv_doubt"], clean: ["ok", "lv_clean"] };
+    emls = R.map((m) => (m.bad ? box("er", esc(m.file) + ": " + E("e_eml")) : `<div class="riga alta"><div class="chi"><b>${esc(m.subject || T("m_nosub"))}</b><small class="b">${esc(m.name && m.name !== m.from ? m.name + " <" + m.from + ">" : m.from)}</small>${m.level !== "clean" ? reasons(m.reasons) : ""}<p class="t">${E(K[m.level][1] + "_x")}</p></div>${tag(K[m.level][0], E(K[m.level][1]))}</div>`)).join("");
+  } catch (x) { emls = box("er", esc(x.message)); }
+  if (page === "mail") { const o = $("#er"); if (o) o.innerHTML = emls; }
+}
+// Le email si possono anche trascinare nella finestra.
+for (const t of ["dragover", "drop"]) document.addEventListener(t, (e) => { if (!e.dataTransfer || ![...e.dataTransfer.types].includes("Files")) return; e.preventDefault(); const d = $("#drop"); if (d) d.classList.toggle("sopra", t === "dragover"); if (t === "drop" && page === "mail" && !$("#modal .ov")) openMails([...e.dataTransfer.files]); });
+
 /* ---------- registro ---------- */
 let evFil = "";
-const EVF = { bad: ["listed", "offline"], good: ["gone", "fixed"], req: ["sent"] };
+const EVF = { bad: ["listed", "offline"], good: ["gone", "fixed"], req: ["sent"], mail: ["mail_trash", "mail_junk", "mail_back"] };
 const EVC = { listed: "er", offline: "av", gone: "ok", fixed: "ok" };
 PAG.log = () => {
-  $("#main").innerHTML = `<div>${testa("nav_log", `<label class="campo" style="width:230px"><select id="fil" aria-label="${E("show")}">${opts([["", T("f_all")], ["bad", T("f_bad")], ["good", T("f_good")], ["req", T("f_req")]], evFil)}</select></label>`)}
+  $("#main").innerHTML = `<div>${testa("nav_log", `<label class="campo" style="width:230px"><select id="fil" aria-label="${E("show")}">${opts([["", T("f_all")], ["bad", T("f_bad")], ["good", T("f_good")], ["req", T("f_req")], ["mail", T("f_mail")]], evFil)}</select></label>`)}
   <section class="card"><div class="sc"><table><thead><tr><th>${E("ev_when")}</th><th>${E("box")}</th><th>${E("event")}</th><th>${E("list")}</th></tr></thead><tbody id="evs"></tbody></table></div><div class="az"><a class="btn s" href="api/events.csv">${ic("down")}${E("export_events")}</a></div></section></div>`;
   $("#fil").onchange = (e) => { evFil = e.target.value; drawEvents(); }; drawEvents();
 };
@@ -256,7 +301,7 @@ const playable = (v) => v.url[lang] || v.url.en || "";
 const videoBox = (v) => (playable(v) ? `<a class="video" href="${esc(playable(v))}" target="_blank" rel="noopener"><span class="play"></span><b class="m">${E(v.k)}</b><small>${E("video_play")}</small></a>` : `<div class="video"><b class="m">${E(v.k)}</b><span>${E("video_soon")}</span><small>${E("video_soon_x")}</small></div>`);
 PAG.guide = () => {
   const altri = VIDEO.slice(1).map((v) => `<div class="riga"><span class="chi">${playable(v) ? `<a href="${esc(playable(v))}" target="_blank" rel="noopener">${E(v.k)}</a>` : E(v.k)}</span>${playable(v) ? "" : tag("nn", E("video_soon"))}</div>`).join("");
-  $("#main").innerHTML = `<div>${testa("nav_guide")}<div class="due"><div>${videoBox(VIDEO[0])}<div class="az"><a class="btn" href="api/manual" target="_blank" rel="noopener">${E("open_manual")}</a></div>${card(E("faq"), [1, 2, 3, 4, 5, 6, 7].map((i) => `<details><summary>${E(`q${i}`)}</summary><p>${E(`a${i}`)}</p></details>`).join(""))}</div>
+  $("#main").innerHTML = `<div>${testa("nav_guide")}<div class="due"><div>${videoBox(VIDEO[0])}<div class="az"><a class="btn" href="api/manual" target="_blank" rel="noopener">${E("open_manual")}</a></div>${card(E("faq"), [1, 2, 3, 4, 5, 6, 7, 8].map((i) => `<details><summary>${E(`q${i}`)}</summary><p>${E(`a${i}`)}</p></details>`).join(""))}</div>
   <div>${card(E("first_steps"), `<ol class="passi"><li>${E("step1")}</li><li>${E("step2")}</li><li>${E("step3")}</li></ol><div class="az"><button class="btn s" data-a="add">${E("step_go")}</button></div>`)}${card(E("other_videos"), altri)}${card(E("no_answer"), `<button class="btn s" data-nav="support">${ic("chat")}${E("write_us")}</button>`)}</div></div></div>`;
 };
 
@@ -269,7 +314,7 @@ PAG.settings = () => {
   <section class="card" id="lists" tabindex="-1"><h2>${E("lists_set")}</h2>${S.lists.filter((l) => !l.consent).map(li).join("")}<h3 class="spazio">${E("lists_cond")}</h3><p class="t">${E("lists_cond_x")}</p>${S.lists.filter((l) => l.consent).map(li).join("")}</section>
   ${card(E("data"), `<p class="t">${E("data_in")} <code>${esc(S.dataDir)}</code></p><div class="az"><a class="btn s" href="api/boxes.csv">${ic("down")}${E("export")}</a><button class="btn r" data-a="wipe">${ic("trash")}${E("wipe")}</button></div>`)}
   ${card(E("updates"), `<div class="riga" style="padding:0"><div class="chi">${E("version")} ${esc(S.version)}, ${E(S.portable ? "portable" : "installed")}</div><button class="btn s" data-a="upd-check">${E("upd_check")}</button></div><div id="um"></div>`)}
-  ${card(E("privacy"), ck("installStats", "set_install") + ck("dailyStats", "set_daily") + `<p class="t">${E("privacy_x")}</p><p class="t">${E("privacy_dns")}</p>`)}</div>`;
+  ${card(E("privacy"), ck("installStats", "set_install") + ck("dailyStats", "set_daily") + `<p class="t">${E("privacy_x")}</p><p class="t">${E("privacy_dns")}</p><p class="t">${E("privacy_mail")}</p>`)}</div>`;
   $$("[data-set]").forEach((e) => (e.onchange = async () => { const k = e.dataset.set, v = e.type === "checkbox" ? e.checked : e.value; if (k === "lang") return setLang(v); if (!(await save({ [k]: v }))) return PAG.settings(); if (k === "theme") theme(); }));
   $$("[data-list]").forEach((e) => (e.onchange = async () => { const r = await act(() => api("lists", { id: e.dataset.list, on: e.checked })); if (r) S.lists = r.lists; else e.checked = !e.checked; }));
 };
@@ -294,18 +339,25 @@ function firstRun() {
   <div class="az destra"><button type="button" class="btn s" data-a="refuse">${E("terms_no")}</button><button class="btn">${E("terms_yes")}</button></div></form>`, "first");
   const f = $("#lic"); f.c.checked = old && S.settings.dailyStats;
   $("#llang").onchange = async (e) => { await save({ lang: e.target.value }); await reload(); shell(); go("home"); firstRun(); };
-  f.onsubmit = (e) => { e.preventDefault(); act(async () => { await api("license", { daily: f.c.checked }); await reload(); closeModal(); go(old ? "home" : "guide"); }); };
+  f.onsubmit = (e) => { e.preventDefault(); act(async () => { await api("license", { daily: f.c.checked }); await reload(); closeModal(); go("home"); }); };
 }
 
 /* ---------- azioni ---------- */
 const report = async () => { if (fb.messaggio.trim().length < 5) throw new Error(T("fb_first")); return api("feedback/text", fb); };
 const A = {
-  close: closeModal, add: () => newForm(), edit: () => newForm(byId(sel)), canceladd: () => { const id = form && form.id; form = null; go(id ? "box" : S.boxes.length ? "boxes" : "home"); },
-  open: (b) => { sel = b.dataset.id; go("box"); }, toreq: () => { reqSel = null; go("requests"); },
+  close: closeModal, add: () => { go("home"); $("#fh input").focus(); }, edit: () => { const b = byId(sel); form = { id: b.id, email: b.email, ip: b.ip, owner: b.owner, selector: b.selector, found: null }; go("edit"); }, canceledit: () => { form = null; go("box"); },
+  open: (b) => { sel = b.dataset.id; reqSel = null; go("box"); },
   check: (b) => act(() => api(`boxes/${b.dataset.id}/check`, {})),
-  del: () => { const x = byId(sel); confirmBox(T("remove_one", { n: x.email }), T("remove_x"), T("remove"), () => act(async () => { await api("boxes/" + x.id, {}, "DELETE"); sel = null; await reload(); go("boxes"); }), true); },
+  del: () => { const x = byId(sel); confirmBox(T("remove_one", { n: x.email }), T("remove_x"), T("remove"), () => act(async () => { await api("boxes/" + x.id, {}, "DELETE"); sel = null; await reload(); go("home"); }), true); },
   lists: () => { go("settings"); $("#lists").scrollIntoView(); $("#lists").focus({ preventScroll: true }); },
-  pickeml: () => { if (!$("#fa").email.value.trim()) { $("#fm").innerHTML = box("er", E("e_email")); return $("#fa").email.focus(); } $("#eml").click(); }, finddns: () => cerca(),
+  pickeml: () => $("#eml").click(), pickmails: () => $("#emls").click(),
+  mailadd: () => { mf.open = true; PAG.mail(); $("#mc input").focus(); }, mailcancel: () => { mf.open = false; mailMsg = ""; PAG.mail(); },
+  mailpass: (b) => { Object.assign(mf, { open: true, email: b.dataset.mail, host: S.mail.find((a) => a.email === b.dataset.mail).host }); PAG.mail(); $("#mc").password.focus(); },
+  mailscan: (b) => act(() => api("mail/scan", { email: b.dataset.mail, days: +mf.days })),
+  mailmove: (b) => { const a = S.mail.find((x) => x.email === b.dataset.mail), uids = a.list.filter((m) => picked(a).has(m.uid)).map((m) => m.uid), junk = b.dataset.to === "junk"; confirmBox(N(junk ? "m_junk_q" : "m_trash_q", uids.length), T(junk ? "m_junk_x" : "m_trash_x"), T(junk ? "m_junk" : "m_trash_ok"), () => act(() => api("mail/move", { email: a.email, uids, to: b.dataset.to })), !junk); },
+  mailundo: (b) => act(() => api("mail/undo", { email: b.dataset.mail })),
+  mailforget: (b) => confirmBox(T("m_forget_q", { n: b.dataset.mail }), T("m_forget_x"), T("m_forget"), () => act(() => api("mail/forget", { email: b.dataset.mail }))),
+  trust: (b) => confirmBox(T("m_not_q"), T("m_not_x", { n: b.dataset.from }), T("m_not"), () => act(() => api("mail/trust", { email: b.dataset.from }))),
   "t-desktop": () => act(() => api("test/desktop", {})),
   applog: () => act(async () => { const r = await api("applog"); testo("errlog", r.text || T("errlog_none")); }), news: () => testo("news", D.news_text), license: () => testo("license", S.license),
   parts: () => act(async () => testo("parts", await (await fetch("api/thirdparty")).text())),
@@ -334,9 +386,9 @@ async function reload() { S = await api("state"); if (lang !== S.lang || !D.menu
 function badge() { const n = S.boxes.filter((b) => b.findings.length).length, c = $("#cnt"); if (!c) return; c.hidden = !n; c.textContent = n; c.title = N("home_bad", n); }
 // Ridisegna solo le pagine che mostrano le caselle, e mai mentre l'utente scrive.
 function redraw() {
-  badge(); if (!["home", "boxes", "box", "causes", "requests"].includes(page)) return;
-  const a = document.activeElement, m = $("#main"), y = m.scrollTop, k = a && ["data-conf", "data-req", "data-a", "id"].map((n) => a.getAttribute && a.getAttribute(n) && `[${n}="${CSS.escape(a.getAttribute(n))}"]`).find(Boolean);
-  if (a && a.tagName === "TEXTAREA") return;
+  badge(); if (!["home", "box", "mail"].includes(page) || $("#modal .ov")) return;
+  const a = document.activeElement, m = $("#main"), y = m.scrollTop, k = a && ["data-conf", "data-req", "data-uid", "data-a", "id"].map((n) => a.getAttribute && a.getAttribute(n) && `[${n}="${CSS.escape(a.getAttribute(n))}"]`).find(Boolean);
+  if (a && m.contains(a) && (a.tagName === "TEXTAREA" || a.tagName === "SELECT" || a.tagName === "INPUT" && a.type !== "checkbox")) return;
   PAG[page](); m.scrollTop = y; if (k && m.isConnected) { const e = $(k, m); e && e.focus({ preventScroll: true }); }
 }
 function stream() {
@@ -344,7 +396,8 @@ function stream() {
   s.onopen = async () => { if (lost) { lost = false; const v = S.version; await act(reload); if (S.version !== v) return location.reload(); updBar(); if (!$("#modal .ov")) redraw(); } };
   s.onerror = () => { lost = true; };
   s.addEventListener("boxes", (e) => { S.boxes = JSON.parse(e.data); redraw(); });
+  s.addEventListener("mail", (e) => { S.mail = JSON.parse(e.data); if (page === "mail") redraw(); });
   s.addEventListener("event", (e) => { S.events.push(JSON.parse(e.data)); if (page === "log") drawEvents(); });
-  s.addEventListener("update", (e) => { S.update = JSON.parse(e.data); updBar(); if (S.update.error) toast(S.update.error, "er"); }); s.addEventListener("toast", (e) => toast(JSON.parse(e.data)));
+  s.addEventListener("update", (e) => { S.update = JSON.parse(e.data); updBar(); if (S.update.error) toast(S.update.error, "er"); }); s.addEventListener("toast", (e) => toast(JSON.parse(e.data))); s.addEventListener("done", (e) => toast(JSON.parse(e.data), "ok"));
 }
 (async () => { try { await reload(); } catch (e) { $("#app").innerHTML = `<div class="vuoto"><h1>Wolmuti Blacklist Monitor</h1>${esc(e.message)}</div>`; return; } theme(); shell(); badge(); go("home"); mq.addEventListener("change", theme); if (!S.accepted) firstRun(); stream(); })();

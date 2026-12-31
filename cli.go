@@ -15,10 +15,10 @@ import (
 // cli: controllo da riga di comando, es. "wbm 203.0.113.25" oppure "wbm example.com".
 // Esce con 0 se è libero, 1 se è in lista, 2 se il dato è sbagliato, 3 se nessuna lista ha risposto.
 func cli(args []string) int {
-	var ip netip.Addr
+	var ips []netip.Addr
 	domain := ""
 	if a, err := netip.ParseAddr(args[0]); err == nil && a.Is4() {
-		ip = a
+		ips = append(ips, a)
 	} else if _, d, err := motore.SplitEmail(args[0]); err == nil {
 		domain = d
 	} else if d, err := motore.CleanDomain(args[0]); err == nil {
@@ -35,7 +35,7 @@ func cli(args []string) int {
 		cfg = c
 		langSetting.Store(c.Settings.Lang)
 	}
-	res := motore.CheckLists(ctx, net.DefaultResolver, activeLists(cfg.Settings), ip, domain)
+	res := motore.CheckLists(ctx, net.DefaultResolver, activeLists(cfg.Settings), ips, domain)
 	if len(res) == 0 {
 		fmt.Println(T("cli_nolists"))
 		return 3

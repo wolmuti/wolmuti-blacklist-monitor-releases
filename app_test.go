@@ -14,6 +14,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -57,16 +58,22 @@ func (d *dnsFinto) LookupAddr(_ context.Context, n string) ([]string, error) {
 	return d.get("ptr " + n)
 }
 func (d *dnsFinto) LookupMX(_ context.Context, n string) ([]*net.MX, error) {
-	_, err := d.get("mx " + n)
-	return nil, err
+	v, err := d.get("mx " + n)
+	if err != nil {
+		return nil, err
+	}
+	return []*net.MX{{Host: v[0]}}, nil
 }
 
 func finto() *dnsFinto {
-	d := &dnsFinto{a: map[string]string{"srv.example.com": "203.0.113.25", "ptr 203.0.113.25": "srv.example.com.", "txt example.com": "v=spf1 ip4:203.0.113.25 -all", "txt _dmarc.example.com": "v=DMARC1; p=reject", "txt mail._domainkey.example.com": "v=DKIM1; p=TUlJQg=="}}
+	d := &dnsFinto{a: map[string]string{"srv.example.com": "203.0.113.25", "ptr 203.0.113.25": "srv.example.com.", "mx example.com": "srv.example.com.", "txt example.com": "v=spf1 ip4:203.0.113.25 -all", "txt _dmarc.example.com": "v=DMARC1; p=reject", "txt mail._domainkey.example.com": "v=DKIM1; p=TUlJQg=="}}
 	for _, l := range motore.Lists {
 		if !l.Domain {
 			d.a["2.0.0.127."+l.Zone] = "127.0.0.2"
 			d.a["3.0.0.127."+l.Zone] = "127.0.0.3" // voce di prova di DroneBL
+		}
+		if l.ID == "nordspam-dbl" {
+			d.a["test."+l.Zone] = "127.0.0.2"
 		}
 	}
 	return d
@@ -87,7 +94,7 @@ func setup(t *testing.T) *Manager {
 var reHold = regexp.MustCompile(`\{\w+\}`)
 
 // Chiavi composte nel codice: «how_» più il nome della lista e così via.
-var rePrefix = regexp.MustCompile(`^(st|ev|nav|how|cx|t|k|act|own|why|rs|use)_`)
+var rePrefix = regexp.MustCompile(`^(st|ev|nav|how|cx|t|k|act|own|why|rs|use|r|lv|ev)_`)
 
 const zona = "25.113.0.203."
 
@@ -413,7 +420,7 @@ func TestAPIGuard(t *testing.T) {
 	if c, b := do("POST", "/api/settings", `{"lists":{"spamhaus":true}}`, ok); c != 200 || strings.Contains(b, `"spamhaus":true`) {
 		t.Fatal("lista con condizioni attivata senza conferma: ", c, b)
 	}
-	if c, b := do("POST", "/api/lists", `{"id":"spamhaus","on":true}`, ok); c != 200 || !enabled(m.settings(), &motore.Lists[5]) {
+	if c, b := do("POST", "/api/lists", `{"id":"spamhaus","on":true}`, ok); c != 200 || !enabled(m.settings(), &motore.Lists[slices.IndexFunc(motore.Lists, func(l motore.List) bool { return l.ID == "spamhaus" })]) {
 		t.Fatal(c, b)
 	}
 	eml := "From: info@example.com\r\nReceived: from x ([203.0.113.25]) by mx.example.net; x\r\n\r\nciao"
@@ -493,9 +500,15 @@ func TestTranslations(t *testing.T) {
 		}
 	}
 	b, _ := os.ReadFile("motore/cause.go")
-	for _, m := range regexp.MustCompile(`"((?:spf|dkim|dmarc|ptr)_[a-z]+)"`).FindAllStringSubmatch(string(b), -1) {
+	for _, m := range regexp.MustCompile(`"((?:spf|dkim|dmarc|ptr|mx)_[a-z]+)"`).FindAllStringSubmatch(string(b), -1) {
 		if it["cx_"+m[1]] == "" {
 			t.Errorf("manca cx_%s", m[1])
+		}
+	}
+	b, _ = os.ReadFile("posta/analisi.go")
+	for _, m := range regexp.MustCompile(`(?:add|once)\([^"\n]+, "([a-z]+)"`).FindAllStringSubmatch(string(b), -1) {
+		if it["r_"+m[1]] == "" {
+			t.Errorf("manca r_%s", m[1])
 		}
 	}
 	for _, l := range langs {

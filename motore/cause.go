@@ -2,6 +2,8 @@ package motore
 
 import (
 	"context"
+	"crypto/rsa"
+	"crypto/x509"
 	"encoding/base64"
 	"errors"
 	"net"
@@ -19,7 +21,7 @@ const (
 
 // Cause è il risultato di un controllo. Code dice che cosa si è visto: il testo lo sceglie chi mostra il risultato.
 type Cause struct {
-	ID    string `json:"id"` // spf, dkim, dmarc, ptr
+	ID    string `json:"id"` // spf, dkim, dmarc, mx, ptr
 	State string `json:"state"`
 	Code  string `json:"code"`
 	Info  string `json:"info,omitempty"` // il record o il nome trovato
@@ -30,7 +32,7 @@ var selectors = []string{"default", "mail", "dkim", "google", "selector1", "sele
 
 // Causes controlla come è configurata la posta del dominio. selector può mancare.
 func Causes(ctx context.Context, r Resolver, domain string, ip netip.Addr, selector string) []Cause {
-	out := []Cause{spfCause(ctx, r, domain, ip), dkimCause(ctx, r, domain, selector), dmarcCause(ctx, r, domain)}
+	out := []Cause{spfCause(ctx, r, domain, ip), dkimCause(ctx, r, domain, selector), dmarcCause(ctx, r, domain), mxCause(ctx, r, domain)}
 	if ip.IsValid() {
 		out = append(out, ptrCause(ctx, r, ip))
 	}
@@ -256,7 +258,12 @@ func dkimKey(ctx context.Context, r Resolver, d, sel string) (string, error) {
 	for _, s := range rs {
 		t := tagsOf(s)
 		if p, ok := t["p"]; ok {
-			if _, e := base64.StdEncoding.DecodeString(strings.Join(strings.Fields(p), "")); e == nil && p != "" {
+			if b, e := base64.StdEncoding.DecodeString(strings.Join(strings.Fields(p), "")); e == nil && p != "" {
+				if k, e := x509.ParsePKIXPublicKey(b); e == nil {
+					if k, ok := k.(*rsa.PublicKey); ok && k.N.BitLen() < 1024 {
+						return "weak", nil
+					}
+				}
 				return "ok", nil
 			}
 			return "", nil // chiave revocata o rovinata
@@ -273,11 +280,15 @@ func dkimCause(ctx context.Context, r Resolver, d, sel string) Cause {
 			return Cause{ID: "dkim", State: Unknown, Code: "dns"}
 		case k == "":
 			return Cause{ID: "dkim", State: Bad, Code: "dkim_none", Info: sel}
+		case k == "weak":
+			return Cause{ID: "dkim", State: Bad, Code: "dkim_weak", Info: sel}
 		}
 		return Cause{ID: "dkim", State: OK, Code: "dkim_ok", Info: sel}
 	}
 	for _, s := range selectors {
-		if k, err := dkimKey(ctx, r, d, s); err == nil && k != "" {
+		if k, err := dkimKey(ctx, r, d, s); err == nil && k == "weak" {
+			return Cause{ID: "dkim", State: Bad, Code: "dkim_weak", Info: s}
+		} else if err == nil && k != "" {
 			return Cause{ID: "dkim", State: OK, Code: "dkim_ok", Info: s}
 		} else if err != nil && !notFound(err) {
 			return Cause{ID: "dkim", State: Unknown, Code: "dns"}
@@ -314,6 +325,24 @@ func dmarcCause(ctx context.Context, r Resolver, d string) Cause {
 		return c
 	}
 	return Cause{ID: "dmarc", State: Bad, Code: "dmarc_none"}
+}
+
+// mxCause: un dominio che spedisce ma non può ricevere risposte sembra finto a molti filtri.
+func mxCause(ctx context.Context, r Resolver, d string) Cause {
+	ms, err := mx(ctx, r, d)
+	if err != nil && !notFound(err) {
+		return Cause{ID: "mx", State: Unknown, Code: "dns"}
+	}
+	for _, m := range ms {
+		if n := strings.TrimSuffix(m.Host, "."); n != "" {
+			if as, e := r.LookupHost(ctx, n+"."); e == nil && len(as) > 0 {
+				return Cause{ID: "mx", State: OK, Code: "mx_ok", Info: n}
+			} else if e != nil && !notFound(e) {
+				return Cause{ID: "mx", State: Unknown, Code: "dns"}
+			}
+		}
+	}
+	return Cause{ID: "mx", State: Bad, Code: "mx_none"}
 }
 
 func ptrCause(ctx context.Context, r Resolver, ip netip.Addr) Cause {
