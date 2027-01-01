@@ -56,3 +56,4 @@ Le copie installate cercano questi nomi e queste chiavi: `packaging/chiavi-pubbl
 - Google, finché non verifica il programma, accetta 100 utenti in tutto: la password per app resta sempre disponibile.
 - Prima di pubblicare una versione con un ID: privacy del sito e del programma, manuali, demo.
 - Le prove usano `providerFinto`, mai i provider veri.
+- Per provare un accesso vero con Google: il pacchetto `prova-windows` nella pagina Actions del ramo `prove` (portatile, con il segreto, non firmato da wolmuti e senza aggiornamenti).
