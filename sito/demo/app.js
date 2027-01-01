@@ -212,18 +212,30 @@ async function b64(f) { const b = new Uint8Array(await f.slice(0, 1 << 20).array
 
 /* ---------- trova lo spam ---------- */
 let mf = { email: "", password: "", host: "", manual: false, port: "993", sec: "tls", user: "", remember: false, need: "", help: "", web: "", pw: false, site: false, days: "30", open: false }, emls = null, mailMsg = "";
+let mbox = "", mtab = "spam", run = null; // casella mostrata, scheda aperta, richieste in corso { a, b }
 const dove = {}; // cartella scelta per ogni casella, prima di cercare
-const FOLD = (a) => (a.folders && a.folders.length ? a.folders : [{ id: "INBOX", kind: "inbox" }]).map((f) => [f.id, f.kind === "inbox" ? T("m_inbox") : f.kind === "junk" ? T("m_spamdir") : f.name]);
-const picks = {}; // messaggi scelti, per casella e per ricerca
+const FOLD = (a) => [["*", T("w_both")], ...(a.folders && a.folders.length ? a.folders : [{ id: "INBOX", kind: "inbox" }]).map((f) => [f.id, f.kind === "inbox" ? T("m_inbox") : f.kind === "junk" ? T("m_spamdir") : f.name])];
 const DAYS = () => [["7", T("d_7")], ["30", T("d_30")], ["90", T("d_90")], ["365", T("d_365")]];
-const picked = (a) => { const k = a.email + a.last; if (!picks[k]) picks[k] = new Set(a.list.filter((m) => m.level === "spam").map((m) => m.uid)); return picks[k]; };
+const curMail = () => S.mail.find((m) => m.email === mbox) || S.mail[0];
+// Scelte dell'utente, valide fino alla ricerca successiva: i messaggi (già spuntato solo lo spam) e le liste (nessuna).
+const picks = {}, wpicks = {}, aperti = new Set();
+const pickOf = (o, a, first) => { const k = a.email + " " + a.last; return o[k] || (o[k] = new Set(first(a))); };
+const picked = (a) => pickOf(picks, a, () => a.list.filter((m) => m.level === "spam").map((m) => m.id));
+const wpicked = (a) => pickOf(wpicks, a, () => []);
+const chosen = (a) => a.list.filter((m) => picked(a).has(m.id)).map((m) => m.id);
+const wchosen = (a) => a.who.filter((w) => wpicked(a).has(w.key) && w.how).map((w) => w.key);
 const reasons = (l) => `<ul class="motivi">${l.map((r) => `<li>${E("r_" + r.code, { i: r.info || "" })}</li>`).join("")}</ul>`;
+// Il rischio si legge dal numero, dal segno e dalla parola: il colore da solo non basta.
+function rischio(n) { const [c, k] = n >= 80 ? ["er", "w_high"] : n >= 50 ? ["av", "w_mid"] : ["ok", "w_low"]; return `<span class="rischio ${c}" role="img" aria-label="${E("w_risk", { n })}, ${E(k)}" title="${E("w_risk_x")}"><b>${E("w_pc", { n })}</b><small>${SEGNO[c]}${E(k)}</small></span>`; }
+const SCH = ["spam", "who", "req"];
 PAG.mail = () => {
-  const L = S.mail, add = !L.length || mf.open;
-  $("#main").innerHTML = `<div class="stretto">${testa("nav_mail", add || L.length >= S.maxBoxes ? "" : `<button class="btn s" data-a="mailadd">${ic("plus")}${E("m_other")}</button>`)}
-  ${L.map(mailCard).join("")}${add ? connectCard(L.length > 0) : ""}
+  const a = curMail(), add = !a || mf.open, l = $("#elenco"), y = l && l.dataset.di === (a && a.email + mtab) ? l.scrollTop : 0;
+  $("#main").innerHTML = `<div class="stretto">${testa("nav_mail", add || S.mail.length >= S.maxBoxes ? "" : `<button class="btn s" data-a="mailadd">${ic("plus")}${E("m_other")}</button>`)}
+  ${add ? connectCard(!!a) : mailCard(a)}
   <section class="card" id="drop"><h2>${E("m_eml_t")}</h2><p>${E("m_eml_x")}</p><div class="az"><button class="btn s" data-a="pickmails">${ic("up")}${E("m_eml_go")}</button></div><input type="file" id="emls" accept=".eml,.txt,message/rfc822" multiple hidden><div id="er">${emls || ""}</div><details><summary>${E("m_eml_how")}</summary><p>${E("m_eml_how_x")}</p></details></section>
+  <section class="card"><h2>${E("w_tips_t")}</h2><p class="righe">${E("w_tips_x")}</p><p class="t">${E("w_leak")}</p><div class="az"><a class="btn s" href="https://haveibeenpwned.com/" target="_blank" rel="noopener noreferrer">${E("w_leak_go")}</a></div></section>
   <p class="t">${E("m_privacy")}</p></div>`;
+  if (y) $("#elenco") && ($("#elenco").scrollTop = y);
   wireMail();
 };
 const PROV = { google: "Google", microsoft: "Microsoft" };
@@ -236,24 +248,105 @@ function connectCard(more) {
   ${S.canSave ? `<label class="c"><input type="checkbox" name="remember"${mf.remember ? " checked" : ""}><span>${E(web ? "m_keep" : "m_remember")}<small class="b">${E(web ? "m_keep_x" : "m_remember_x")}</small></span></label>` : ""}<div id="me">${mailMsg}</div><div class="az"><button class="btn"${mf.site && !web && !man ? " disabled" : ""}>${web ? E("m_web_go", { p: PROV[mf.web] }) : E("m_go")}</button>${mf.web && mf.need === "app" && !man ? `<button type="button" class="btn s" data-a="mailpw">${web ? E("m_web_pw") : E("m_web_go", { p: PROV[mf.web] })}</button>` : ""}<button type="button" class="btn s" data-a="mailman">${E(man ? "m_auto" : "m_man")}</button>${more ? `<button type="button" class="btn s" data-a="mailcancel">${E("cancel")}</button>` : ""}</div></form></section>`;
 }
 function mailCard(a) {
-  const P = picked(a), n = a.list.filter((m) => P.has(m.uid)).length, sp = a.list.filter((m) => m.level === "spam"), du = a.list.filter((m) => m.level === "doubt");
-  const row = (m) => `<div class="riga alta"><label class="c chi"><input type="checkbox" data-uid="${m.uid}" data-mail="${esc(a.email)}"${P.has(m.uid) ? " checked" : ""}><span><b>${esc(m.subject || T("m_nosub"))}</b><small class="b">${esc(m.name && m.name !== m.from ? m.name + " <" + m.from + ">" : m.from)}${m.at ? ", " + when(m.at) : ""}</small>${reasons(m.reasons)}</span></label>${m.from ? `<button class="btn s" data-a="trust" data-from="${esc(m.from)}">${E("m_not")}</button>` : ""}</div>`;
+  const q = (n) => `data-a="${n}" data-mail="${esc(a.email)}"`, full = a.seen >= 0 && !a.busy;
   let h = "";
   if (a.err) h += box("er", esc(a.err));
   if (a.busy) h += `<div class="x nn" role="status">${a.step === "move" ? E("m_moving") : a.total ? E("m_reading", { a: num(a.done), b: num(a.total) }) : E("m_opening")}</div>${a.total ? `<progress max="${a.total}" value="${a.done}" aria-label="${E("m_opening")}"></progress>` : ""}`;
   else {
-    if (a.moved) h += `<div class="x ok nota" role="status"><span class="chi">${SEGNO.ok}${N(a.where === "junk" ? "m_junked" : "m_trashed", a.moved)}</span>${a.undo ? `<button class="btn s" data-a="mailundo" data-mail="${esc(a.email)}">${E("m_undo")}</button>` : ""}</div>`;
-    if (a.seen >= 0 && !a.list.length) h += a.moved ? "" : box("ok", N("m_none", a.seen));
-    else if (a.seen >= 0) h += `<p>${N("m_seen", a.seen)}</p>`;
-    if (a.seen >= S.maxMails) h += `<p class="t">${E("m_cap", { m: num(S.maxMails) })}</p>`;
+    if (a.moved) h += `<div class="x ok nota" role="status"><span class="chi">${SEGNO.ok}${N(a.where === "junk" ? "m_junked" : "m_trashed", a.moved)}</span>${a.undo ? `<button class="btn s" ${q("mailundo")}>${E("m_undo")}</button>` : ""}</div>`;
+    if (!full && !a.err) h += `<p class="spazio">${E("w_scan_first")}</p>`;
   }
-  if (!a.busy && a.list.length) h += `${sp.length ? `<h3 class="spazio">${N("m_spam", sp.length)}</h3>${sp.map(row).join("")}` : ""}${du.length ? `<h3 class="spazio">${N("m_doubt", du.length)}</h3><p class="t">${E("m_doubt_x")}</p>${du.map(row).join("")}` : ""}
-  <div class="az barra"><button class="btn r" data-a="mailmove" data-mail="${esc(a.email)}" data-to="trash"${n ? "" : " disabled"}>${ic("trash")}${E("m_trash", { n: num(n) })}</button>${a.junk ? `<button class="btn s" data-a="mailmove" data-mail="${esc(a.email)}" data-to="junk"${n ? "" : " disabled"}>${E("m_junk")}</button>` : ""}</div>`;
-  const search = a.busy ? "" : a.ready ? `<select data-folder="${esc(a.email)}" aria-label="${E("m_where")}" title="${E("m_where")}">${opts(FOLD(a), dove[a.email] || a.folder || "INBOX")}</select><select data-days="${esc(a.email)}" aria-label="${E("m_days")}">${opts(DAYS(), mf.days)}</select><button class="btn${a.list.length ? " s" : ""}" data-a="mailscan" data-mail="${esc(a.email)}">${ic("redo")}${E("m_go")}</button>` : `<button class="btn" data-a="mailpass" data-mail="${esc(a.email)}">${E(a.web ? "m_web_re" : "m_enter")}</button>`;
-  return `<section class="card" aria-busy="${a.busy}"><div class="cima"><h2 class="mail">${esc(a.email)}</h2><div class="az">${search}<button class="btn s" data-a="mailforget" data-mail="${esc(a.email)}"${a.busy ? " disabled" : ""}>${E("m_forget")}</button></div></div>${h}</section>`;
+  if (run) h += `<div class="x nn" role="status">${E("w_working", { a: num(run.a), b: num(run.b) })}</div><progress max="${run.b}" value="${run.a}" aria-label="${E("w_tab_req")}"></progress>`;
+  if (full || a.reqs.length && !a.busy) {
+    const cont = { spam: a.list.length, who: a.who.length, req: a.reqs.length };
+    h += `<div class="schede" role="tablist">${SCH.map((t) => `<button role="tab" id="t-${t}" data-tab="${t}" aria-selected="${t === mtab}" aria-controls="pan" tabindex="${t === mtab ? 0 : -1}">${E("w_tab_" + t)}${full || t === "req" ? ` <span class="num">${num(cont[t])}</span>` : ""}</button>`).join("")}</div><div id="pan" role="tabpanel" aria-labelledby="t-${mtab}">${mtab === "req" ? reqTab(a) : full ? (mtab === "who" ? whoTab : spamTab)(a) : ""}</div>`;
+  }
+  const search = a.ready ? `<label class="campo">${E("m_where")}<select data-folder="${esc(a.email)}"${a.busy ? " disabled" : ""}>${opts(FOLD(a), dove[a.email] || a.folder || "*")}</select></label><label class="campo">${E("m_days")}<select data-days="${esc(a.email)}"${a.busy ? " disabled" : ""}>${opts(DAYS(), mf.days)}</select></label>` : "";
+  const go = a.ready ? `<button class="btn${full ? " s" : ""}" ${q("mailscan")}${a.busy ? " disabled" : ""}>${ic("redo")}${E("m_go")}</button>` : `<button class="btn" ${q("mailpass")}${a.busy ? " disabled" : ""}>${E(a.web ? "m_web_re" : "m_enter")}</button>`;
+  return `<section class="card" aria-busy="${a.busy}"><div class="campi"><label class="campo">${E("w_box")}<select id="mbox">${opts(S.mail.map((m) => [m.email, m.email]), a.email)}</select></label>${search}</div><div class="az">${go}<button class="btn s" ${q("mailforget")}${a.busy ? " disabled" : ""}>${E("m_forget")}</button></div>${h}</section>`;
+}
+const capNote = (a) => (a.seen >= S.maxMails ? ` ${E("m_cap", { m: num(S.maxMails) })}` : "");
+const scorri = (a, label, h) => `<div class="elenco" id="elenco" data-di="${esc(a.email + mtab)}" tabindex="0" role="group" aria-label="${E(label)}">${h}</div>`;
+function spamTab(a) {
+  const P = picked(a), n = chosen(a).length, sp = a.list.filter((m) => m.level === "spam").length;
+  if (!a.list.length) return `<p>${N("m_none", a.seen)}${capNote(a)}</p>`;
+  const row = (m) => `<div class="riga alta"><label class="c chi"><input type="checkbox" data-uid="${m.id}"${P.has(m.id) ? " checked" : ""}>${rischio(m.risk)}<span><b>${esc(m.subject || T("m_nosub"))}</b><small class="b">${esc(m.name && m.name !== m.from ? m.name + " <" + m.from + ">" : m.from)}${m.at ? ", " + when(m.at) : ""}${m.dir === "junk" ? ", " + E("m_spamdir") : ""}</small>${reasons(m.reasons)}</span></label>${m.from ? `<button class="btn s" data-a="trust" data-from="${esc(m.from)}">${E("m_not")}</button>` : ""}</div>`;
+  const inbox = a.list.some((m) => P.has(m.id) && m.dir !== "junk");
+  return `<p>${N("m_seen", a.seen)} ${E("w_found", { a: num(sp), b: num(a.list.length - sp) })}${capNote(a)}</p><p class="t">${E("w_risk_x")} ${E("m_doubt_x")}</p><label class="c"><input type="checkbox" id="tutti"${n === a.list.length ? " checked" : ""}><span>${E("w_all")}</span></label>${scorri(a, "w_tab_spam", a.list.map(row).join(""))}
+  <div class="az"><button class="btn r" data-a="mailmove" data-to="trash"${n ? "" : " disabled"}>${ic("trash")}${E("m_trash", { n: num(n) })}</button>${a.junk ? `<button class="btn s" data-a="mailmove" data-to="junk"${inbox ? "" : " disabled"}>${E("m_junk")}</button>` : ""}</div>`;
+}
+// Ultima richiesta fatta a un mittente, e se dopo il tempo concesso scrive ancora.
+const reqOf = (a, k) => a.reqs.filter((r) => r.key === k).sort((x, y) => y.at - x.at)[0];
+const ancora = (a, w, r) => r && w && w.last > r.at + a.waited;
+function whoTab(a) {
+  if (!a.who.length) return `<p>${E("w_who_none")}</p>`;
+  const P = wpicked(a), n = wchosen(a).length, off = run ? " disabled" : "";
+  const row = (w) => {
+    const r = reqOf(a, w.key), no = ancora(a, w, r), k = `data-key="${esc(w.key)}"`, nome = w.name && w.name !== w.key ? w.name : w.key;
+    const info = [E(w.kind === "news" ? "w_news" : "w_service"), w.count ? N("w_count", w.count) : "", w.last ? E("w_last", { t: when(w.last) }) : ""].filter(Boolean).join(", ");
+    return `<div class="riga alta"><div class="chi"><div class="testa">${w.how ? `<input type="checkbox" data-who="${esc(w.key)}" aria-label="${esc(nome)}"${P.has(w.key) ? " checked" : ""}>` : ""}${rischio(w.risk)}<div><b>${esc(nome)}</b><small class="b">${nome !== w.key ? esc(w.key) + ". " : ""}${info}</small>${w.signup ? `<small class="b">${E("w_signup", { s: w.signup, t: dt(w.since) })}</small>` : ""}${w.tag ? `<small class="b">${E("w_tag", { t: w.tag })}</small>` : ""}${w.how ? "" : `<small class="b">${E("w_noway")}</small>`}</div></div>
+    ${r ? `<p class="stato">${no ? tag("er", E("w_again")) : tag("ok", E("w_sent", { t: dt(r.at) }))}${no ? ` <small>${E("w_again_x")}</small>` : ""}</p>` : ""}${w.blocked ? `<p class="stato">${tag("nn", E("w_blocked"))}</p>` : ""}
+    <details data-det="${esc(w.key)}"${aperti.has(w.key) ? " open" : ""}><summary>${E("w_more")}</summary><div class="az"><button class="btn s" data-a="werase" ${k}>${E("w_erase")}</button><button class="btn s" data-a="wblock" ${k}>${E(w.blocked ? "w_unblock" : "w_block")}</button>${w.count ? `<button class="btn s" data-a="wtrash" ${k}>${ic("trash")}${E("w_trash", { n: num(w.count) })}</button>` : ""}</div>${w.mails.map((m) => `<div class="riga piccola">${rischio(m.risk)}<span class="chi">${esc(m.subject || T("m_nosub"))}<small class="b">${m.at ? when(m.at) : ""}</small></span></div>`).join("")}</details></div>${w.how ? `<button class="btn s" data-a="wout" ${k}${off}>${E("w_out")}</button>` : ""}</div>`;
+  };
+  const can = a.who.filter((w) => w.how).length;
+  return `<p>${E("w_who_x")}</p>${can ? `<label class="c"><input type="checkbox" id="tutte"${n === can ? " checked" : ""}><span>${E("w_all")}</span></label>` : ""}${scorri(a, "w_tab_who", a.who.map(row).join(""))}${can ? `<div class="az"><button class="btn" data-a="wouts"${n && !run ? "" : " disabled"}>${E("w_out_n", { n: num(n) })}</button></div>` : ""}`;
+}
+function reqTab(a) {
+  if (!a.reqs.length) return `<p>${E("w_req_none")}</p>`;
+  const st = (r) => { const w = a.who.find((x) => x.key === r.key); return ancora(a, w, r) ? tag("er", E("w_s_again")) : a.seen >= 0 && a.last > r.at + a.waited && ["*", "INBOX"].includes(a.folder || "*") ? tag("ok", E("w_s_quiet")) : tag("nn", E("w_s_wait")); };
+  return `<p class="t">${E("w_req_x")}</p>${scorri(a, "w_tab_req", `<table><thead><tr><th>${E("w_col_who")}</th><th>${E("w_col_what")}</th><th>${E("w_col_when")}</th><th>${E("w_col_state")}</th></tr></thead><tbody>${[...a.reqs].sort((x, y) => y.at - x.at).map((r) => `<tr><td class="largo">${esc(r.name || r.key)}${r.name && r.name !== r.key ? `<small class="b">${esc(r.key)}</small>` : ""}</td><td class="largo">${E("w_t_" + r.type)}<small class="b">${E("w_h_" + r.how)}</small></td><td>${dt(r.at)}</td><td>${st(r)}</td></tr>`).join("")}</tbody></table>`)}`;
+}
+// Chiede alle liste scelte di togliere l'utente, una alla volta. Ciò che il programma non può fare da solo lo mostra alla fine.
+function rimuovimi(a, keys) {
+  if (!keys.length || run) return;
+  confirmBox(keys.length === 1 ? T("w_out_q_1", { n: 1 }) : N("w_out_q", keys.length), T("w_out_x"), T("w_out"), async () => {
+    const todo = [], ko = [], name = (k) => { const w = a.who.find((x) => x.key === k); return (w && w.name) || k; }; let ok = 0;
+    run = { a: 0, b: keys.length };
+    for (const k of keys) {
+      run.a++; if (page === "mail" && !$("#modal .ov")) redraw();
+      try { const r = await api("mail/unsub", { email: a.email, key: k }); if (r.open) todo.push({ k, how: r.how, open: r.open, name: name(k) }); else ok++; wpicked(a).delete(k); } catch (e) { ko.push(name(k) + ": " + e.message); }
+    }
+    run = null; if (page === "mail") PAG.mail();
+    if (!todo.length && !ko.length) return toast(ok === 1 ? T("w_out_ok", { n: name(keys[0]) }) : T("w_some", { n: num(ok) }), "ok");
+    if ($("#modal .ov")) return toast(T("w_rest_x")); // l'utente sta facendo altro: trova tutto ancora nell'elenco
+    finisci(a, todo, (ok ? box("ok", ok === 1 && keys.length === 1 ? E("w_out_ok", { n: name(keys[0]) }) : E("w_some", { n: num(ok) })) : "") + ko.map((t) => box("er", esc(t))).join(""));
+  });
+}
+const sicuro = (u) => /^(https:\/\/|mailto:)/i.test(u);
+function finisci(a, todo, sopra, tipo = "unsub") {
+  const one = todo.length === 1 && !sopra, t = todo[0];
+  const host = (u) => { try { return new URL(u).hostname; } catch { return ""; } };
+  modal(`<h1>${E(!one ? "w_rest_t" : t.how === "web" ? "w_web_t" : "w_mail_t")}</h1>${sopra}${todo.length ? `<p>${!one ? E("w_rest_x") : t.how === "web" ? E("w_web_x", { n: t.name }) : E("w_mail_x")}</p>` : ""}${todo.filter((x) => sicuro(x.open)).map((x, i) => `<div class="riga alta"><div class="chi"><b>${esc(x.name)}</b>${one ? "" : `<small class="b">${x.how === "web" ? E("w_web_x", { n: x.name }) : E("w_mail_x")}</small>`}<div class="az spazio"><a class="btn${one ? "" : " s"}" href="${esc(x.open)}" target="_blank" rel="noopener noreferrer">${x.how === "web" ? E("w_web_go", { h: host(x.open) }) : E("w_mail_go")}</a><button class="btn s" data-fatto="${i}">${E("w_web_done")}</button></div></div></div>`).join("")}<div class="az destra"><button class="btn s" data-a="close">${E("close")}</button></div>`);
+  $$("[data-fatto]").forEach((b) => (b.onclick = () => act(async () => { const x = todo[+b.dataset.fatto]; b.disabled = true; try { await api("mail/asked", { email: a.email, key: x.k, type: tipo, how: x.how }); } catch (e) { b.disabled = false; throw e; } b.textContent = SEGNO.ok + T("w_web_done"); if (todo.length === 1) { closeModal(); toast(T("w_out_ok", { n: x.name }), "ok"); } })));
+}
+// Richiesta di cancellazione: l'utente vede il testo, il destinatario e la lingua prima di inviarla.
+async function cancellami(a, w, l = lang, to) {
+  const t = await act(() => api("mail/letter", { email: a.email, key: w.key, lang: l })); if (!t) return;
+  modal(`<h1>${E("er_t")}</h1><p>${E("er_x")}</p><form id="ef" novalidate><div class="campi"><label class="campo">${E("er_to")}<input name="to" type="email" value="${esc(to ?? t.to)}" autocomplete="off" spellcheck="false"></label><label class="campo">${E("er_lang")}<select name="lang">${opts(LANGS, l)}</select></label></div>${t.to ? "" : `<p class="t">${E("er_to_x")}</p>`}<div class="lettera" tabindex="0">${esc(t.subject + "\n\n" + t.text)}</div><div id="ee"></div><div class="az"><button class="btn">${E(t.send ? "er_send" : "er_open")}</button><button type="button" class="btn s" id="ecopy">${E("er_copy")}</button><button type="button" class="btn s" data-a="close">${E("cancel")}</button></div></form>`);
+  const f = $("#ef");
+  f.lang.onchange = () => cancellami(a, w, f.lang.value, f.to.value);
+  $("#ecopy").onclick = async () => { const x = t.subject + "\n\n" + t.text; try { await navigator.clipboard.writeText(x); } catch { const r = document.createRange(); r.selectNodeContents($(".lettera", f)); getSelection().removeAllRanges(); getSelection().addRange(r); document.execCommand("copy"); } toast(T("er_copied"), "ok"); };
+  f.onsubmit = async (e) => {
+    e.preventDefault(); const b = $(".az .btn", f); b.disabled = true;
+    try { const r = await api("mail/erase", { email: a.email, key: w.key, to: f.to.value, lang: l }); closeModal(); if (r.open) finisci(a, [{ k: w.key, how: r.how, open: r.open, name: w.name || w.key }], "", "erase"); else toast(T("er_ok"), "ok"); } catch (x) { b.disabled = false; $("#ee").innerHTML = box("er", esc(x.message)); }
+  };
 }
 function wireMail() {
-  $$("[data-uid]").forEach((x) => (x.onchange = () => { const a = S.mail.find((m) => m.email === x.dataset.mail), P = picked(a); if (x.checked) P.add(+x.dataset.uid); else P.delete(+x.dataset.uid); const n = a.list.filter((m) => P.has(m.uid)).length, c = x.closest(".card"); $$("[data-a=mailmove]", c).forEach((b) => { b.disabled = !n; if (b.dataset.to === "trash") b.innerHTML = ic("trash") + E("m_trash", { n: num(n) }); }); }));
+  const a = curMail(), sel = $("#mbox");
+  if (sel) sel.onchange = () => { mbox = sel.value; PAG.mail(); $("#mbox").focus(); };
+  const tb = $$("[data-tab]"); tb.forEach((b, i) => { b.onclick = () => { mtab = b.dataset.tab; PAG.mail(); $("#t-" + mtab).focus(); }; b.onkeydown = (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); tb[(i + d + tb.length) % tb.length].click(); } }; });
+  const conta = () => { // i pulsanti seguono le spunte senza ridisegnare l'elenco
+    const P = picked(a), n = chosen(a).length, m = wchosen(a).length, t = $("#tutti"), w = $("#tutte"), o = $("[data-a=wouts]");
+    $$("[data-a=mailmove]").forEach((b) => { if (b.dataset.to === "trash") { b.disabled = !n; b.innerHTML = ic("trash") + E("m_trash", { n: num(n) }); } else b.disabled = !a.list.some((x) => P.has(x.id) && x.dir !== "junk"); });
+    if (t) t.checked = n === a.list.length; if (w) w.checked = m === a.who.filter((x) => x.how).length;
+    if (o) { o.disabled = !m || !!run; o.textContent = T("w_out_n", { n: num(m) }); }
+  };
+  const segna = (P, v, on) => (on ? P.add(v) : P.delete(v));
+  $$("[data-uid]").forEach((x) => (x.onchange = () => { segna(picked(a), +x.dataset.uid, x.checked); conta(); }));
+  $$("[data-who]").forEach((x) => (x.onchange = () => { segna(wpicked(a), x.dataset.who, x.checked); conta(); }));
+  if ($("#tutti")) $("#tutti").onchange = (e) => { $$("[data-uid]").forEach((x) => { x.checked = e.target.checked; segna(picked(a), +x.dataset.uid, x.checked); }); conta(); };
+  if ($("#tutte")) $("#tutte").onchange = (e) => { $$("[data-who]").forEach((x) => { x.checked = e.target.checked; segna(wpicked(a), x.dataset.who, x.checked); }); conta(); };
+  $$("[data-det]").forEach((x) => (x.ontoggle = () => segna(aperti, x.dataset.det, x.open)));
   $$("[data-folder]").forEach((x) => (x.onchange = () => { dove[x.dataset.folder] = x.value; }));
   $$("[data-days]").forEach((x) => (x.onchange = () => { mf.days = x.value; }));
   $("#emls").onchange = (e) => { openMails([...e.target.files]); e.target.value = ""; };
@@ -273,7 +366,7 @@ function wireMail() {
 async function enterWeb() {
   waiting = new AbortController(); const w = waiting, email = mf.email;
   mailMsg = `<div class="x nn nota" role="status"><span class="chi">${E("m_web_wait", { p: PROV[mf.web] })}</span><button type="button" class="btn s" data-a="webstop">${E("cancel")}</button></div>`; PAG.mail();
-  try { await api("mail/web", { email, remember: mf.remember, days: +mf.days }, "POST", w.signal); mailMsg = ""; clearForm(); await reload(); }
+  try { await api("mail/web", { email, remember: mf.remember, days: +mf.days }, "POST", w.signal); mailMsg = ""; mbox = email.trim().toLowerCase(); mtab = "spam"; clearForm(); await reload(); }
   catch (x) { mailMsg = w.signal.aborted ? "" : box("er", esc(x.message)); }
   waiting = null; if (page === "mail") PAG.mail();
 }
@@ -290,7 +383,7 @@ async function connect(host) {
     mailMsg = "";
     if (r.ask === "confirm") { PAG.mail(); return confirmBox(T("m_host_q"), T("m_host_qx", { h: r.host, e: mf.email }), T("m_host_ok"), () => connect(r.host)); }
     if (r.ask) { mf.site = r.ask === "site"; if (r.ask === "host") { mf.manual = true; mailMsg = box("av", E("m_nohost")); } return PAG.mail(); }
-    clearForm(); await reload(); if (page === "mail") PAG.mail();
+    mbox = r.email || mbox; mtab = "spam"; clearForm(); await reload(); if (page === "mail") PAG.mail();
   } catch (x) { mailMsg = box("er", esc(x.message)); if (page === "mail") PAG.mail(); }
 }
 async function openMails(l) {
@@ -298,7 +391,7 @@ async function openMails(l) {
   try {
     const files = []; for (const f of l.slice(0, 21)) files.push({ name: f.name, data: await b64(f) });
     const R = await api("mail/open", { files }), K = { spam: ["er", "lv_spam"], doubt: ["av", "lv_doubt"], clean: ["ok", "lv_clean"] };
-    emls = R.map((m) => (m.bad ? box("er", esc(m.file) + ": " + E("e_eml")) : `<div class="riga alta"><div class="chi"><b>${esc(m.subject || T("m_nosub"))}</b><small class="b">${esc(m.name && m.name !== m.from ? m.name + " <" + m.from + ">" : m.from)}</small>${m.level !== "clean" ? reasons(m.reasons) : ""}<p class="t">${E(K[m.level][1] + "_x")}</p></div>${tag(K[m.level][0], E(K[m.level][1]))}</div>`)).join("");
+    emls = R.map((m) => (m.bad ? box("er", esc(m.file) + ": " + E("e_eml")) : `<div class="riga alta">${rischio(m.risk)}<div class="chi"><b>${esc(m.subject || T("m_nosub"))}</b><small class="b">${esc(m.name && m.name !== m.from ? m.name + " <" + m.from + ">" : m.from)}</small>${m.level !== "clean" ? reasons(m.reasons) : ""}<p class="t">${E(K[m.level][1] + "_x")}</p></div>${tag(K[m.level][0], E(K[m.level][1]))}</div>`)).join("");
   } catch (x) { emls = box("er", esc(x.message)); }
   if (page === "mail") { const o = $("#er"); if (o) o.innerHTML = emls; }
 }
@@ -307,7 +400,7 @@ for (const t of ["dragover", "drop"]) document.addEventListener(t, (e) => { if (
 
 /* ---------- registro ---------- */
 let evFil = "";
-const EVF = { bad: ["listed", "offline"], good: ["gone", "fixed"], req: ["sent"], mail: ["mail_trash", "mail_junk", "mail_back"] };
+const EVF = { bad: ["listed", "offline"], good: ["gone", "fixed"], req: ["sent", "mail_unsub", "mail_erase"], mail: ["mail_trash", "mail_junk", "mail_back", "mail_block"] };
 const EVC = { listed: "er", offline: "av", gone: "ok", fixed: "ok" };
 PAG.log = () => {
   $("#main").innerHTML = `<div>${testa("nav_log", `<label class="campo" style="width:230px"><select id="fil" aria-label="${E("show")}">${opts([["", T("f_all")], ["bad", T("f_bad")], ["good", T("f_good")], ["req", T("f_req")], ["mail", T("f_mail")]], evFil)}</select></label>`)}
@@ -376,8 +469,12 @@ const A = {
   mailpass: (b) => { const a = S.mail.find((x) => x.email === b.dataset.mail); Object.assign(mf, { open: true, email: a.email, host: a.host, web: a.web || "", pw: false, manual: !!a.manual, port: String(a.port || 993), sec: a.starttls ? "starttls" : "tls", user: a.manual ? a.user : "" }); PAG.mail(); ($("#mc").password || $("#mc .btn")).focus(); },
   mailman: () => { mf.manual = !mf.manual; if (!mf.manual) mf.host = ""; mailMsg = ""; PAG.mail(); ($("#mc").host || $("#mc").email).focus(); if (!mf.manual && mf.email) $("#mc").email.onchange(); },
   mailpw: () => { mf.pw = !mf.pw; mailMsg = ""; PAG.mail(); if (mf.pw) $("#mc").password.focus(); }, webstop: () => waiting && waiting.abort(),
-  mailscan: (b) => act(() => api("mail/scan", { email: b.dataset.mail, days: +mf.days, folder: $$("[data-folder]").find((x) => x.dataset.folder === b.dataset.mail)?.value || "" }).then(() => { delete dove[b.dataset.mail]; })),
-  mailmove: (b) => { const a = S.mail.find((x) => x.email === b.dataset.mail), uids = a.list.filter((m) => picked(a).has(m.uid)).map((m) => m.uid), junk = b.dataset.to === "junk"; confirmBox(N(junk ? "m_junk_q" : "m_trash_q", uids.length), T(junk ? "m_junk_x" : "m_trash_x"), T(junk ? "m_junk" : "m_trash_ok"), () => act(() => api("mail/move", { email: a.email, uids, to: b.dataset.to })), !junk); },
+  mailscan: (b) => act(() => api("mail/scan", { email: b.dataset.mail, days: +mf.days, folder: $("[data-folder]")?.value || "" }).then(() => { delete dove[b.dataset.mail]; })),
+  mailmove: (b) => { const a = curMail(), ids = chosen(a), junk = b.dataset.to === "junk"; confirmBox(N(junk ? "m_junk_q" : "m_trash_q", ids.length), T(junk ? "m_junk_x" : "m_trash_x"), T(junk ? "m_junk" : "m_trash_ok"), () => act(() => api("mail/move", { email: a.email, ids, to: b.dataset.to })), !junk); },
+  wout: (b) => rimuovimi(curMail(), [b.dataset.key]), wouts: () => rimuovimi(curMail(), wchosen(curMail())),
+  werase: (b) => { const a = curMail(); return cancellami(a, a.who.find((w) => w.key === b.dataset.key)); },
+  wblock: (b) => { const a = curMail(), w = a.who.find((x) => x.key === b.dataset.key), go = () => act(() => api("mail/block", { email: a.email, key: w.key, on: !w.blocked })); if (w.blocked) return go(); confirmBox(T("w_block_q", { n: w.name || w.key }), T("w_block_x"), T("w_block"), go); },
+  wtrash: (b) => { const a = curMail(), w = a.who.find((x) => x.key === b.dataset.key); confirmBox(T("w_trash_q", { n: w.name || w.key, c: num(w.count) }), T("m_trash_x"), T("m_trash_ok"), () => act(() => api("mail/move", { email: a.email, ids: [], key: w.key, to: "trash" })), true); },
   mailundo: (b) => act(() => api("mail/undo", { email: b.dataset.mail })),
   mailforget: (b) => confirmBox(T("m_forget_q", { n: b.dataset.mail }), T("m_forget_x"), T("m_forget"), () => act(() => api("mail/forget", { email: b.dataset.mail }))),
   trust: (b) => confirmBox(T("m_not_q"), T("m_not_x", { n: b.dataset.from }), T("m_not"), () => act(() => api("mail/trust", { email: b.dataset.from }))),
@@ -410,7 +507,7 @@ function badge() { const n = S.boxes.filter((b) => b.findings.length).length, c 
 // Ridisegna solo le pagine che mostrano le caselle, e mai mentre l'utente scrive.
 function redraw() {
   badge(); if (!["home", "box", "mail"].includes(page) || $("#modal .ov")) return;
-  const a = document.activeElement, m = $("#main"), y = m.scrollTop, k = a && ["data-conf", "data-req", "data-uid", "data-a", "id"].map((n) => a.getAttribute && a.getAttribute(n) && `[${n}="${CSS.escape(a.getAttribute(n))}"]`).find(Boolean);
+  const a = document.activeElement, m = $("#main"), y = m.scrollTop, k = a && ["data-conf", "data-req", "data-uid", "data-who", "data-tab", "data-key", "id", "data-a"].map((n) => a.getAttribute && a.getAttribute(n) && `[${n}="${CSS.escape(a.getAttribute(n))}"]`).find(Boolean);
   if (a && m.contains(a) && (a.tagName === "TEXTAREA" || a.tagName === "SELECT" || a.tagName === "INPUT" && a.type !== "checkbox")) return;
   PAG[page](); m.scrollTop = y; if (k && m.isConnected) { const e = $(k, m); e && e.focus({ preventScroll: true }); }
 }

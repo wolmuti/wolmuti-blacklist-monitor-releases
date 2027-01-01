@@ -20,18 +20,15 @@
   const eventi = [["added", 72, ""], ["listed", 48, "UCEPROTECT 1"], ["listed", 24, "PSBL"]].map(([type, h, text]) => ({ t: now() - h * H, name: caselle[0].email, host: caselle[0].ip, type, text }));
   const manca = (b) => [...b.causes.filter((c) => c.state === "bad").map((c) => c.id), ...["pass", "av", "news"].filter((k) => !b.confirm[k])];
   const vista = () => caselle.map((b) => ({ ...b, missing: manca(b), next: set.auto ? ultimo + 24 * H : 0, results: attive().filter((l) => !l.domain).map((l) => ({ list: l.id, state: b.findings.some((f) => f.list === l.id) ? "listed" : "free" })) }));
-  // Trova lo spam: messaggi inventati, nella lingua scelta.
-  const OGGETTI = { it: ["Il tuo pacco è fermo: paga 1,99 €", "Fattura in allegato", "Offerta riservata a te", "pacco bloccato"], en: ["Your parcel is on hold: pay £1.99", "Invoice attached", "An offer just for you", "parcel on hold"], fr: ["Ton colis est bloqué : paie 1,99 €", "Facture en pièce jointe", "Une offre réservée pour toi", "colis bloqué"], pt: ["A tua encomenda está retida: paga 1,99 €", "Fatura em anexo", "Uma oferta só para ti", "encomenda retida"], es: ["Tu paquete está retenido: paga 1,99 €", "Factura adjunta", "Una oferta solo para ti", "paquete retenido"] };
+  // Trova lo spam: messaggi e liste inventati, nella lingua scelta (posta.json).
   let poste = [];
-  const perche = (code, info = "") => ({ code, info, points: 1 });
-  const messaggi = () => { const o = OGGETTI[set.lang]; return [
-    { uid: 1, level: "spam", from: "avvisi@consegne-rapide.example", name: "Express", subject: o[0], at: now() - 5 * H, reasons: [perche("fake", "consegne-rapide.example"), perche("words", o[3])] },
-    { uid: 2, level: "spam", from: "contabile@forniture.example", name: "", subject: o[1], at: now() - 30 * H, reasons: [perche("listed", "198.51.100.99 (SpamCop, PSBL)"), perche("file", "fattura.pdf.exe")] },
-    { uid: 3, level: "doubt", from: "news@negozio.example", name: "Shop", subject: o[2], at: now() - 50 * H, reasons: [perche("unsigned", "negozio.example"), perche("notme")] }]; };
+  const X = (k) => DATI.posta.testi[set.lang][k] || "";
+  const messaggi = () => DATI.posta.list.map((m) => ({ ...m, subject: X(m.subject), at: now() - m.h * H, reasons: m.reasons.map(([code, i]) => ({ code, points: 1, info: i[0] === "@" ? X(i.slice(1)) : i })) }));
+  const chi = () => DATI.posta.who.map((w) => ({ ...w, last: now() - w.last * H, signup: X(w.signup), since: now() - w.since * H, mails: w.mails.map(([id, k, h, risk]) => ({ id, subject: X(k), at: now() - h * H, risk })) }));
   const posta = () => manda("mail", poste);
-  const cercaSpam = (a) => { Object.assign(a, { busy: true, step: "read", done: 0, total: 214, moved: 0, undo: 0 }); posta(); let n = 0; const g = setInterval(() => { a.done = Math.min(214, (n += 54)); if (a.done === 214) { clearInterval(g); Object.assign(a, { busy: false, seen: 214, last: now(), list: messaggi().filter((m) => !fidati.includes(m.from)) }); } posta(); }, 350); };
+  const cercaSpam = (a) => { Object.assign(a, { busy: true, step: "read", done: 0, total: 214, moved: 0, undo: 0 }); posta(); let n = 0; const g = setInterval(() => { a.done = Math.min(214, (n += 54)); if (a.done === 214) { clearInterval(g); Object.assign(a, { busy: false, seen: 214, last: now(), list: messaggi().filter((m) => !fidati.includes(m.from) && (a.folder === "*" || (a.folder === "Spam") === (m.dir === "junk"))), who: a.folder === "Spam" ? [] : chi() }); } posta(); }, 350); };
   const fidati = [];
-  const nuova = (email) => { let x = poste.find((p) => p.email === email); if (!x) { x = { email, host: "mail.example.com", saved: false, ready: true, list: [], err: "", where: "", junk: true, seen: -1, folder: "INBOX", folders: [{ id: "INBOX", name: "INBOX", kind: "inbox" }, { id: "Spam", name: "Spam", kind: "junk" }] }; poste.push(x); } return x; };
+  const nuova = (email) => { let x = poste.find((p) => p.email === email); if (!x) { x = { email, host: "mail.example.com", saved: false, ready: true, list: [], who: [], send: !/@(outlook|hotmail|live)\./.test(email), waited: 240 * H, reqs: DATI.posta.reqs.map((r) => ({ ...r, at: now() - r.h * H })), err: "", where: "", junk: true, seen: -1, folder: "*", folders: [{ id: "INBOX", name: "INBOX", kind: "inbox" }, { id: "Spam", name: "Spam", kind: "junk" }] }; poste.push(x); } return x; };
   const provaPosta = (fai, b) => {
     const email = (b.email || "").trim().toLowerCase(), a = poste.find((x) => x.email === email);
     if (fai === "open") return b.files.map((f) => ({ file: f.name, ...messaggi()[1] }));
@@ -46,10 +43,17 @@
     if (fai === "web") return new Promise((f) => setTimeout(() => { const x = nuova(email); x.web = /@g/.test(email) ? "google" : "microsoft"; cercaSpam(x); f({ email }); }, 1500)); // nella demo non si apre nessuna pagina
     if (fai === "trust") { fidati.push(email); poste.forEach((x) => { x.list = x.list.filter((m) => m.from !== email); }); posta(); return {}; }
     if (!a) return {};
-    if (fai === "scan") { a.folder = b.folder || a.folder; a.junk = a.folder !== "Spam"; cercaSpam(a); }
+    if (fai === "scan") { a.folder = b.folder || a.folder; cercaSpam(a); }
     if (fai === "forget") { poste = poste.filter((x) => x !== a); posta(); }
-    if (fai === "move") { a.via = a.list; a.list = a.list.filter((m) => !b.uids.includes(m.uid)); Object.assign(a, { moved: b.uids.length, undo: b.uids.length, where: b.to }); evento({ email, ip: "" }, "mail_" + b.to, T(set.lang, b.uids.length === 1 ? "m_mails_1" : "m_mails_n", { n: b.uids.length })); posta(); }
-    if (fai === "undo") { a.list = a.via; Object.assign(a, { moved: 0, undo: 0 }); evento({ email, ip: "" }, "mail_back"); posta(); }
+    const w = (a.who || []).find((x) => x.key === b.key), chiesto = (type, how) => { a.reqs = [...a.reqs.filter((r) => r.key !== b.key || r.type !== type), { key: w.key, name: w.name, type, how, at: now() }]; evento({ email, ip: "" }, "mail_" + type, w.key); posta(); };
+    if (fai === "move") { const n = w ? w.count : b.ids.length; a.via = [a.list, a.who]; if (w) a.who = a.who.map((x) => (x === w ? { ...x, count: 0, mails: [] } : x)); else a.list = a.list.filter((m) => !b.ids.includes(m.id)); Object.assign(a, { moved: n, undo: n, where: b.to }); evento({ email, ip: "" }, "mail_" + b.to, T(set.lang, n === 1 ? "m_mails_1" : "m_mails_n", { n })); posta(); }
+    if (fai === "undo") { [a.list, a.who] = a.via; Object.assign(a, { moved: 0, undo: 0 }); evento({ email, ip: "" }, "mail_back"); posta(); }
+    // Nella demo nessuna richiesta parte davvero.
+    if (fai === "unsub") { if (w.how === "web") return { open: `https://${w.host}/`, how: "web" }; if (w.how === "mail" && !a.send) return { open: `mailto:${w.host}?subject=unsubscribe`, how: "mail" }; return new Promise((f) => setTimeout(() => { chiesto("unsub", w.how); f({ ok: true }); }, 700)); }
+    if (fai === "asked") chiesto(b.type, b.how);
+    if (fai === "letter") return { to: w.contact, subject: T(b.lang, "er_subject"), text: T(b.lang, "er_text", { who: `${w.name} (${w.key})`, email, date: new Date().toISOString().slice(0, 10) }), send: a.send };
+    if (fai === "erase") { if (!/^\S+@\S+\.\S+$/.test(b.to || "")) no("er_e_to"); if (!a.send) return { open: `mailto:${b.to}`, how: "mail" }; chiesto("erase", "mail"); }
+    if (fai === "block") { a.who = a.who.map((x) => (x === w ? { ...x, blocked: b.on } : x)); posta(); }
     return {};
   };
   const ascolta = {};
@@ -63,7 +67,7 @@
   function rispondi(p, b, metodo) {
     const [a, id, fai] = p.split("/"), x = caselle.find((c) => c.id === id);
     if (a === "mail") return provaPosta(id, b);
-    if (p === "state") return { version: DATI.versione, lang: set.lang, terms: 1, accepted: true, license: DATI.licenze[set.lang], boxes: vista(), events: eventi, lists: DATI.liste, maxBoxes: 20, maxMails: 500, mail: poste, canSave: true, dataDir: "demo", portable: true, update: {}, settings: set };
+    if (p === "state") return { version: DATI.versione, lang: set.lang, terms: 1, accepted: true, license: DATI.licenze[set.lang], boxes: vista(), events: eventi, lists: DATI.liste, maxBoxes: 20, maxMails: 2000, mail: poste, canSave: true, dataDir: "demo", portable: true, update: {}, settings: set };
     if (p === "find") { if (!/^\S+@\S+\.\S+$/.test(b.email || "")) no("e_email"); return { email: b.email, found: { domain: b.email.split("@")[1], servers: [{ ip: "203.0.113.80", name: "", from: b.data ? "eml" : "spf" }], providers: [], selector: "mail" } }; }
     if (p === "boxes") {
       if (!/^\S+@\S+\.\S+$/.test(b.email || "")) no("e_email");
