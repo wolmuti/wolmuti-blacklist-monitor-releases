@@ -2,23 +2,23 @@
  "voce": {
   "nome": "Wolmuti Blacklist Monitor",
   "nome_en": "Wolmuti Blacklist Monitor",
-  "versione": "0.1.0-beta.2",
-  "data": "2026-12-31",
+  "versione": "0.2.0-beta.1",
+  "data": "2027-01-01",
   "repo": "wolmuti/wolmuti-blacklist-monitor-releases",
-  "tag": "v0.1.0-beta.2",
+  "tag": "v0.2.0-beta.1",
   "pagina": "https://wolmuti.com/it/wolmuti-blacklist-monitor/",
   "youtube_it": "",
   "youtube_en": "",
   "demo": true,
-  "descrizione_it": "Le tue email finiscono nello spam? Il programma trova il server che le spedisce, controlla ogni giorno le liste spam, ti dice che cosa sistemare e prepara le richieste di rimozione. Le invii tu, con un clic per copiare il testo.",
-  "descrizione_en": "Do your emails end up in spam? The program finds the server that sends them, checks the spam lists every day, tells you what to fix and prepares the removal requests. You send them yourself, with one click to copy the text.",
-  "descrizione_fr": "Tes e-mails finissent dans le spam ? Le programme trouve le serveur qui les envoie, contrôle chaque jour les listes de spam, te dit quoi corriger et prépare les demandes de retrait. C’est toi qui les envoies, avec un clic pour copier le texte.",
-  "descrizione_pt": "Os teus emails acabam no spam? O programa encontra o servidor que os envia, verifica todos os dias as listas de spam, diz-te o que resolver e prepara os pedidos de remoção. És tu que os envias, com um clique para copiar o texto.",
-  "descrizione_es": "¿Tus correos acaban en spam? El programa encuentra el servidor que los envía, comprueba cada día las listas de spam, te dice qué arreglar y prepara las solicitudes de retirada. Las envías tú, con un clic para copiar el texto.",
+  "descrizione_it": "Le tue email finiscono nello spam? Scrivi il tuo indirizzo: il programma controlla ogni giorno le liste spam, ti dice che cosa sistemare e prepara le richieste di rimozione. Ne ricevi troppo? Collega la casella o apri un’email salvata: trova lo spam, spiega perché e lo sposta nel cestino dopo la tua conferma.",
+  "descrizione_en": "Do your emails end up in spam? Type your address: the program checks the spam lists every day, tells you what to fix and prepares the removal requests. Do you receive too much? Connect the mailbox or open a saved email: it finds spam, explains why and moves it to the trash after you confirm.",
+  "descrizione_fr": "Tes e-mails finissent dans le spam ? Écris ton adresse : le programme contrôle chaque jour les listes de spam, te dit quoi corriger et prépare les demandes de retrait. Tu en reçois trop ? Connecte la boîte ou ouvre un e-mail enregistré : il trouve le spam, explique pourquoi et le met à la corbeille après ta confirmation.",
+  "descrizione_pt": "Os teus emails acabam no spam? Escreve o teu endereço: o programa verifica todos os dias as listas de spam, diz-te o que resolver e prepara os pedidos de remoção. Recebes demasiado? Liga a caixa ou abre um email guardado: encontra o spam, explica porquê e move-o para o lixo depois da tua confirmação.",
+  "descrizione_es": "¿Tus correos acaban en spam? Escribe tu dirección: el programa comprueba cada día las listas de spam, te dice qué arreglar y prepara las solicitudes de retirada. ¿Recibes demasiado? Conecta el buzón o abre un correo guardado: encuentra el spam, explica por qué y lo mueve a la papelera después de tu confirmación.",
   "file": [
    {
     "os": "windows",
-    "nome": "WolmutiBlacklistMonitor_0.1.0-beta.2_Windows_x64_Setup.exe",
+    "nome": "WolmutiBlacklistMonitor_0.2.0-beta.1_Windows_x64_Setup.exe",
     "it": "Windows 10/11 – processore Intel o AMD – programma da installare",
     "en": "Windows 10/11 – Intel or AMD processor – installer",
     "fr": "Windows 10/11 – processeur Intel ou AMD – programme à installer",
@@ -27,7 +27,7 @@
    },
    {
     "os": "windows",
-    "nome": "WolmutiBlacklistMonitor_0.1.0-beta.2_Windows_x64_Portable.zip",
+    "nome": "WolmutiBlacklistMonitor_0.2.0-beta.1_Windows_x64_Portable.zip",
     "it": "Windows 10/11 – processore Intel o AMD – portatile, si avvia senza installare",
     "en": "Windows 10/11 – Intel or AMD processor – portable, runs without installing",
     "fr": "Windows 10/11 – processeur Intel ou AMD – portable, sans installation",
@@ -36,7 +36,7 @@
    },
    {
     "os": "windows",
-    "nome": "WolmutiBlacklistMonitor_0.1.0-beta.2_Windows_arm64_Setup.exe",
+    "nome": "WolmutiBlacklistMonitor_0.2.0-beta.1_Windows_arm64_Setup.exe",
     "it": "Windows 10/11 – processore ARM – programma da installare",
     "en": "Windows 10/11 – ARM processor – installer",
     "fr": "Windows 10/11 – processeur ARM – programme à installer",
@@ -45,7 +45,7 @@
    },
    {
     "os": "windows",
-    "nome": "WolmutiBlacklistMonitor_0.1.0-beta.2_Windows_arm64_Portable.zip",
+    "nome": "WolmutiBlacklistMonitor_0.2.0-beta.1_Windows_arm64_Portable.zip",
     "it": "Windows 10/11 – processore ARM – portatile, si avvia senza installare",
     "en": "Windows 10/11 – ARM processor – portable, runs without installing",
     "fr": "Windows 10/11 – processeur ARM – portable, sans installation",
@@ -54,7 +54,7 @@
    },
    {
     "os": "macos",
-    "nome": "WolmutiBlacklistMonitor_0.1.0-beta.2_macOS_universal.zip",
+    "nome": "WolmutiBlacklistMonitor_0.2.0-beta.1_macOS_universal.zip",
     "it": "macOS 13 o successivo · app in .zip",
     "en": "macOS 13 or later · app in a .zip",
     "fr": "macOS 13 ou plus récent · app en .zip",
@@ -63,7 +63,7 @@
    },
    {
     "os": "linux",
-    "nome": "WolmutiBlacklistMonitor_0.1.0-beta.2_Linux_x64.deb",
+    "nome": "WolmutiBlacklistMonitor_0.2.0-beta.1_Linux_x64.deb",
     "it": "Ubuntu, Debian, Mint – processore Intel o AMD – .deb",
     "en": "Ubuntu, Debian, Mint – Intel or AMD processor – .deb",
     "fr": "Ubuntu, Debian, Mint – processeur Intel ou AMD – .deb",
@@ -72,7 +72,7 @@
    },
    {
     "os": "linux",
-    "nome": "WolmutiBlacklistMonitor_0.1.0-beta.2_Linux_x64.rpm",
+    "nome": "WolmutiBlacklistMonitor_0.2.0-beta.1_Linux_x64.rpm",
     "it": "Fedora, openSUSE – processore Intel o AMD – .rpm",
     "en": "Fedora, openSUSE – Intel or AMD processor – .rpm",
     "fr": "Fedora, openSUSE – processeur Intel ou AMD – .rpm",
@@ -81,7 +81,7 @@
    },
    {
     "os": "linux",
-    "nome": "WolmutiBlacklistMonitor_0.1.0-beta.2_Linux_x64_Portable.tar.gz",
+    "nome": "WolmutiBlacklistMonitor_0.2.0-beta.1_Linux_x64_Portable.tar.gz",
     "it": "Linux – processore Intel o AMD – portatile, si avvia senza installare",
     "en": "Linux – Intel or AMD processor – portable, runs without installing",
     "fr": "Linux – processeur Intel ou AMD – portable, sans installation",
@@ -90,7 +90,7 @@
    },
    {
     "os": "linux",
-    "nome": "WolmutiBlacklistMonitor_0.1.0-beta.2_Linux_arm64.deb",
+    "nome": "WolmutiBlacklistMonitor_0.2.0-beta.1_Linux_arm64.deb",
     "it": "Ubuntu, Debian, Mint – processore ARM – .deb",
     "en": "Ubuntu, Debian, Mint – ARM processor – .deb",
     "fr": "Ubuntu, Debian, Mint – processeur ARM – .deb",
@@ -99,7 +99,7 @@
    },
    {
     "os": "linux",
-    "nome": "WolmutiBlacklistMonitor_0.1.0-beta.2_Linux_arm64.rpm",
+    "nome": "WolmutiBlacklistMonitor_0.2.0-beta.1_Linux_arm64.rpm",
     "it": "Fedora, openSUSE – processore ARM – .rpm",
     "en": "Fedora, openSUSE – ARM processor – .rpm",
     "fr": "Fedora, openSUSE – processeur ARM – .rpm",
@@ -108,7 +108,7 @@
    },
    {
     "os": "linux",
-    "nome": "WolmutiBlacklistMonitor_0.1.0-beta.2_Linux_arm64_Portable.tar.gz",
+    "nome": "WolmutiBlacklistMonitor_0.2.0-beta.1_Linux_arm64_Portable.tar.gz",
     "it": "Linux – processore ARM – portatile, si avvia senza installare",
     "en": "Linux – ARM processor – portable, runs without installing",
     "fr": "Linux – processeur ARM – portable, sans installation",
@@ -117,7 +117,7 @@
    },
    {
     "os": "manuale",
-    "nome": "Wolmuti-Blacklist-Monitor-0.1.0-beta.2-IT.pdf",
+    "nome": "Wolmuti-Blacklist-Monitor-0.2.0-beta.1-IT.pdf",
     "it": "Manuale in italiano (PDF)",
     "en": "Manuale in italiano (PDF)",
     "fr": "Manuale in italiano (PDF)",
@@ -127,7 +127,7 @@
    },
    {
     "os": "manuale",
-    "nome": "Wolmuti-Blacklist-Monitor-0.1.0-beta.2-EN.pdf",
+    "nome": "Wolmuti-Blacklist-Monitor-0.2.0-beta.1-EN.pdf",
     "it": "Manual in English (PDF)",
     "en": "Manual in English (PDF)",
     "fr": "Manual in English (PDF)",
@@ -137,7 +137,7 @@
    },
    {
     "os": "manuale",
-    "nome": "Wolmuti-Blacklist-Monitor-0.1.0-beta.2-FR.pdf",
+    "nome": "Wolmuti-Blacklist-Monitor-0.2.0-beta.1-FR.pdf",
     "it": "Manuel en français (PDF)",
     "en": "Manuel en français (PDF)",
     "fr": "Manuel en français (PDF)",
@@ -147,7 +147,7 @@
    },
    {
     "os": "manuale",
-    "nome": "Wolmuti-Blacklist-Monitor-0.1.0-beta.2-PT.pdf",
+    "nome": "Wolmuti-Blacklist-Monitor-0.2.0-beta.1-PT.pdf",
     "it": "Manual em português (PDF)",
     "en": "Manual em português (PDF)",
     "fr": "Manual em português (PDF)",
@@ -157,7 +157,7 @@
    },
    {
     "os": "manuale",
-    "nome": "Wolmuti-Blacklist-Monitor-0.1.0-beta.2-ES.pdf",
+    "nome": "Wolmuti-Blacklist-Monitor-0.2.0-beta.1-ES.pdf",
     "it": "Manual en español (PDF)",
     "en": "Manual en español (PDF)",
     "fr": "Manual en español (PDF)",
@@ -167,7 +167,7 @@
    },
    {
     "os": "aggiornamento",
-    "nome": "WolmutiBlacklistMonitor_0.1.0-beta.2_update.json",
+    "nome": "WolmutiBlacklistMonitor_0.2.0-beta.1_update.json",
     "it": "Elenco firmato degli aggiornamenti",
     "en": "Signed update list",
     "fr": "Liste signée des mises à jour",
@@ -177,10 +177,10 @@
   ]
  },
  "desc": {
-  "it": "Controlla ogni giorno se la tua casella di posta è nelle liste spam e prepara le richieste di rimozione. Gratis per Windows, Mac e Linux.",
-  "en": "Checks every day whether your mailbox is on the spam lists and prepares the removal requests. Free for Windows, Mac and Linux.",
-  "fr": "Contrôle chaque jour si ta boîte mail est dans les listes de spam et prépare les demandes de retrait. Gratuit pour Windows, Mac et Linux.",
-  "pt": "Verifica todos os dias se a tua caixa de correio está nas listas de spam e prepara os pedidos de remoção. Grátis para Windows, Mac e Linux.",
-  "es": "Comprueba cada día si tu buzón está en las listas de spam y prepara las solicitudes de retirada. Gratis para Windows, Mac y Linux."
+  "it": "Controlla se la tua casella è nelle liste spam, prepara le richieste di rimozione e trova lo spam che ricevi. Gratis per Windows, Mac e Linux.",
+  "en": "Checks whether your mailbox is on the spam lists, prepares the removal requests and finds the spam you receive. Free for Windows, Mac and Linux.",
+  "fr": "Contrôle si ta boîte mail est dans les listes de spam, prépare les demandes de retrait et trouve le spam que tu reçois. Gratuit pour Windows, Mac et Linux.",
+  "pt": "Verifica se a tua caixa está nas listas de spam, prepara os pedidos de remoção e encontra o spam que recebes. Grátis para Windows, Mac e Linux.",
+  "es": "Comprueba si tu buzón está en las listas de spam, prepara las solicitudes de retirada y encuentra el spam que recibes. Gratis para Windows, Mac y Linux."
  }
 }

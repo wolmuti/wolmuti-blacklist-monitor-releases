@@ -9,8 +9,8 @@
   const set = { lang: lingue.includes(chiesta) ? chiesta : lingue.includes(browser) ? browser : "en", theme: "auto", auto: true, checkAt: "09:00", notify: true, background: true, autostart: true, installStats: true, dailyStats: false };
   const T = (l, k, v = {}) => (DATI.lingue[l][k] || k).replace(/\{(\w+)\}/g, (m, n) => v[n] ?? m);
   const attive = () => DATI.liste.filter((l) => l.on);
-  const trovata = (id, nome, exit, list, chi, giorni) => ({ id, name: nome, exit, list, actor: chi, url: "#", domain: false, since: ultimo - giorni * 24 * H, stale: false, sent: null });
-  const cause = (ok) => [{ id: "spf", state: "ok", code: "spf_ok", info: "v=spf1 ip4:203.0.113.25 -all" }, { id: "dkim", state: ok ? "ok" : "bad", code: ok ? "dkim_ok" : "dkim_none", info: "mail" }, { id: "dmarc", state: "warn", code: "dmarc_watch", info: "v=DMARC1; p=none" }, { id: "ptr", state: "ok", code: "ptr_ok", info: "mail.studiorossi.example" }];
+  const trovata = (id, nome, exit, list, chi, giorni) => ({ id, name: nome, exit, list, actor: chi, url: "#", domain: false, ip: "203.0.113.25", since: ultimo - giorni * 24 * H, stale: false, sent: null });
+  const cause = (ok) => [{ id: "spf", state: "ok", code: "spf_ok", info: "v=spf1 ip4:203.0.113.25 -all" }, { id: "dkim", state: ok ? "ok" : "bad", code: ok ? "dkim_ok" : "dkim_none", info: "mail" }, { id: "dmarc", state: "warn", code: "dmarc_watch", info: "v=DMARC1; p=none" }, { id: "mx", state: "ok", code: "mx_ok", info: "mail.studiorossi.example" }, { id: "ptr", state: "ok", code: "ptr_ok", info: "mail.studiorossi.example" }];
   const casella = (id, email, ip, owner, findings, ok) => ({ id, email, domain: email.split("@")[1], ip, owner, selector: "mail", lastCheck: ultimo, causes: cause(ok), confirm: {}, fixedAt: 0, busy: false, findings });
   let caselle = [
     casella("a", "info@studiorossi.example", "203.0.113.25", "me", [trovata("psbl", "PSBL", "form", "psbl", "me", 1), trovata("spamcop", "SpamCop", "auto", "spamcop", "auto", 0), trovata("uceprotect1", "UCEPROTECT 1", "auto", "uceprotect1", "auto", 2)], false),
@@ -20,6 +20,35 @@
   const eventi = [["added", 72, ""], ["listed", 48, "UCEPROTECT 1"], ["listed", 24, "PSBL"]].map(([type, h, text]) => ({ t: now() - h * H, name: caselle[0].email, host: caselle[0].ip, type, text }));
   const manca = (b) => [...b.causes.filter((c) => c.state === "bad").map((c) => c.id), ...["pass", "av", "news"].filter((k) => !b.confirm[k])];
   const vista = () => caselle.map((b) => ({ ...b, missing: manca(b), next: set.auto ? ultimo + 24 * H : 0, results: attive().filter((l) => !l.domain).map((l) => ({ list: l.id, state: b.findings.some((f) => f.list === l.id) ? "listed" : "free" })) }));
+  // Trova lo spam: messaggi inventati, nella lingua scelta.
+  const OGGETTI = { it: ["Il tuo pacco è fermo: paga 1,99 €", "Fattura in allegato", "Offerta riservata a te", "pacco bloccato"], en: ["Your parcel is on hold: pay £1.99", "Invoice attached", "An offer just for you", "parcel on hold"], fr: ["Ton colis est bloqué : paie 1,99 €", "Facture en pièce jointe", "Une offre réservée pour toi", "colis bloqué"], pt: ["A tua encomenda está retida: paga 1,99 €", "Fatura em anexo", "Uma oferta só para ti", "encomenda retida"], es: ["Tu paquete está retenido: paga 1,99 €", "Factura adjunta", "Una oferta solo para ti", "paquete retenido"] };
+  let poste = [];
+  const perche = (code, info = "") => ({ code, info, points: 1 });
+  const messaggi = () => { const o = OGGETTI[set.lang]; return [
+    { uid: 1, level: "spam", from: "avvisi@consegne-rapide.example", name: "Express", subject: o[0], at: now() - 5 * H, reasons: [perche("fake", "consegne-rapide.example"), perche("words", o[3])] },
+    { uid: 2, level: "spam", from: "contabile@forniture.example", name: "", subject: o[1], at: now() - 30 * H, reasons: [perche("listed", "198.51.100.99 (SpamCop, PSBL)"), perche("file", "fattura.pdf.exe")] },
+    { uid: 3, level: "doubt", from: "news@negozio.example", name: "Shop", subject: o[2], at: now() - 50 * H, reasons: [perche("unsigned", "negozio.example"), perche("notme")] }]; };
+  const posta = () => manda("mail", poste);
+  const cercaSpam = (a) => { Object.assign(a, { busy: true, step: "read", done: 0, total: 214, moved: 0, undo: 0 }); posta(); let n = 0; const g = setInterval(() => { a.done = Math.min(214, (n += 54)); if (a.done === 214) { clearInterval(g); Object.assign(a, { busy: false, seen: 214, last: now(), list: messaggi().filter((m) => !fidati.includes(m.from)) }); } posta(); }, 350); };
+  const fidati = [];
+  const provaPosta = (fai, b) => {
+    const email = (b.email || "").trim().toLowerCase(), a = poste.find((x) => x.email === email);
+    if (fai === "open") return b.files.map((f) => ({ file: f.name, ...messaggi()[1] }));
+    if (!/^\S+@\S+\.\S+$/.test(email)) no("e_email");
+    if (fai === "connect") {
+      if (/@(outlook|hotmail|live)\./.test(email)) return { ask: "site" };
+      if (!b.password) return { ask: "password", need: /@(gmail|yahoo|icloud)\./.test(email) ? "app" : "", help: "" };
+      let x = a; if (!x) { x = { email, host: "mail.example.com", saved: false, ready: true, list: [], err: "", where: "", junk: true, seen: -1 }; poste.push(x); }
+      cercaSpam(x); return { email };
+    }
+    if (fai === "trust") { fidati.push(email); poste.forEach((x) => { x.list = x.list.filter((m) => m.from !== email); }); posta(); return {}; }
+    if (!a) return {};
+    if (fai === "scan") cercaSpam(a);
+    if (fai === "forget") { poste = poste.filter((x) => x !== a); posta(); }
+    if (fai === "move") { a.via = a.list; a.list = a.list.filter((m) => !b.uids.includes(m.uid)); Object.assign(a, { moved: b.uids.length, undo: b.uids.length, where: b.to }); evento({ email, ip: "" }, "mail_" + b.to, T(set.lang, b.uids.length === 1 ? "m_mails_1" : "m_mails_n", { n: b.uids.length })); posta(); }
+    if (fai === "undo") { a.list = a.via; Object.assign(a, { moved: 0, undo: 0 }); evento({ email, ip: "" }, "mail_back"); posta(); }
+    return {};
+  };
   const ascolta = {};
   const manda = (tipo, dati) => (ascolta[tipo] || []).forEach((f) => f({ data: JSON.stringify(dati) }));
   const mostra = () => manda("boxes", vista());
@@ -30,14 +59,15 @@
 
   function rispondi(p, b, metodo) {
     const [a, id, fai] = p.split("/"), x = caselle.find((c) => c.id === id);
-    if (p === "state") return { version: DATI.versione, lang: set.lang, terms: 1, accepted: true, license: DATI.licenze[set.lang], boxes: vista(), events: eventi, lists: DATI.liste, maxBoxes: 20, dataDir: "demo", portable: true, update: {}, settings: set };
+    if (a === "mail") return provaPosta(id, b);
+    if (p === "state") return { version: DATI.versione, lang: set.lang, terms: 1, accepted: true, license: DATI.licenze[set.lang], boxes: vista(), events: eventi, lists: DATI.liste, maxBoxes: 20, maxMails: 500, mail: poste, canSave: true, dataDir: "demo", portable: true, update: {}, settings: set };
     if (p === "find") { if (!/^\S+@\S+\.\S+$/.test(b.email || "")) no("e_email"); return { email: b.email, found: { domain: b.email.split("@")[1], servers: [{ ip: "203.0.113.80", name: "", from: b.data ? "eml" : "spf" }], providers: [], selector: "mail" } }; }
     if (p === "boxes") {
       if (!/^\S+@\S+\.\S+$/.test(b.email || "")) no("e_email");
       if (caselle.some((c) => c.email === b.email && c.id !== b.id)) no("e_dup");
       let c = caselle.find((c) => c.id === b.id);
-      if (!c) { c = casella("n" + now(), b.email, b.ip, b.owner, [], true); c.lastCheck = 0; caselle.push(c); evento(c, "added"); }
-      Object.assign(c, { email: b.email, domain: b.email.split("@")[1], ip: b.ip, owner: b.owner }); controlla(c); return { id: c.id };
+      if (!c) { c = casella("n" + now(), b.email, b.ip || "203.0.113.80", b.owner || "provider", [], true); c.lastCheck = 0; c.auto = !b.ip; caselle.push(c); evento(c, "added"); }
+      Object.assign(c, { email: b.email, domain: b.email.split("@")[1], ip: b.ip || c.ip, owner: b.owner || c.owner }); controlla(c); return { id: c.id };
     }
     if (a === "boxes" && x) {
       const f = x.findings.find((f) => f.id === b.finding);
