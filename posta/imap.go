@@ -296,6 +296,37 @@ func (x *Client) Login(user, pass string) error {
 	return err
 }
 
+// LoginToken entra con un permesso dato dal provider (SASL XOAUTH2). Il permesso non compare mai negli errori.
+func (x *Client) LoginToken(user, token string) error {
+	if strings.ContainsAny(user+token, "\x01\r\n") || user == "" || token == "" {
+		return ErrLogin
+	}
+	x.tag++
+	t := "a" + strconv.Itoa(x.tag)
+	x.c.SetDeadline(time.Now().Add(stepTime))
+	fmt.Fprintf(x.c, "%s AUTHENTICATE XOAUTH2 %s\r\n", t, base64.StdEncoding.EncodeToString([]byte("user="+user+"\x01auth=Bearer "+token+"\x01\x01")))
+	for {
+		l, err := x.line()
+		switch {
+		case err != nil:
+			return err
+		case strings.HasPrefix(l, "+"): // il motivo del rifiuto: si risponde vuoto e arriva il NO
+			fmt.Fprint(x.c, "\r\n")
+			continue
+		case strings.HasPrefix(l, "*"):
+			continue
+		}
+		if _, ok := cutFold(l, t+" OK"); ok {
+			_, err = x.cmd("CAPABILITY", nil)
+			return err
+		}
+		if strings.Contains(strings.ToUpper(l), "[UNAVAILABLE]") {
+			return &NoErr{"AUTHENTICATE"}
+		}
+		return ErrLogin
+	}
+}
+
 // Folders sono le cartelle che servono; vuote se non si trovano.
 type Folders struct{ Trash, Junk, Sent string }
 

@@ -45,3 +45,13 @@ La versione si cambia in `main.go`, le novità in `web/lang/*.json` e `CHANGELOG
 ## Nomi che non si cambiano
 
 Le copie installate cercano questi nomi e queste chiavi: `packaging/chiavi-pubbliche.txt`, `app=wolmuti-blacklist-monitor`, `WolmutiBlacklistMonitor_VERSIONE_update.json`, le cartelle dei dati, la chiave di registro `WolmutiBlacklistMonitor` e l'identificativo `com.wolmuti.blacklist-monitor`.
+
+## Accesso dalla pagina del provider
+
+`accesso.go` apre la pagina di Google o Microsoft nel browser dell'utente (OAuth 2.0 con PKCE). Password e verifica in due passaggi restano fra l'utente e il provider; il programma riceve un permesso, che conserva cifrato come le password.
+
+- Serve un ID client per provider, pubblico, da registrare a nome di wolmuti: va in `microsoftID` e `googleID`. Finché è vuoto, quel provider funziona come prima. Mai usare l'ID di un altro programma.
+- Se Google rifiuta l'accesso senza `client_secret`, il valore sta nei segreti di GitHub e arriva con `-X main.googleSecret=…`, mai nel codice.
+- Google, finché non verifica il programma, accetta 100 utenti in tutto: la password per app resta sempre disponibile.
+- Prima di pubblicare una versione con un ID: privacy del sito e del programma, manuali, demo.
+- Le prove usano `providerFinto`, mai i provider veri.

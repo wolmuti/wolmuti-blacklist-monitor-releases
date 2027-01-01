@@ -18,12 +18,19 @@ const (
 	NeedSite = "site" // accetta solo l'accesso dal suo sito: da qui non si può
 )
 
+// Provider che fanno entrare altri programmi dalla loro pagina, con la loro verifica in due passaggi.
+const (
+	WebGoogle    = "google"
+	WebMicrosoft = "microsoft"
+)
+
 // Host è il server della posta di un dominio.
 type Host struct {
 	Name string `json:"host"`
 	User string `json:"-"`    // "" = indirizzo intero, "local" = solo la parte prima della chiocciola
 	Need string `json:"need"` // NeedApp, NeedSite o vuoto
 	Help string `json:"help"` // pagina ufficiale che spiega come si crea la password
+	Web  string `json:"web"`  // WebGoogle, WebMicrosoft o vuoto
 	Big  bool   `json:"big"`  // servizio di posta per tutti: il dominio non è dell'utente
 	Sure bool   `json:"-"`    // si può mandare la password senza chiedere conferma
 }
@@ -34,8 +41,8 @@ var known = []struct {
 	domains string // indirizzi di posta di quel servizio
 	mx      string // server di ricezione dei domini ospitati lì
 }{
-	{Host{Name: "imap.gmail.com", Need: NeedApp, Help: "https://support.google.com/accounts/answer/185833"}, "gmail.com googlemail.com", "google.com googlemail.com"},
-	{Host{Name: "outlook.office365.com", Need: NeedSite}, "outlook.com outlook.it outlook.fr outlook.pt outlook.es hotmail.com hotmail.it hotmail.fr hotmail.es hotmail.co.uk live.com live.it live.fr live.com.pt msn.com", "outlook.com office365.com"},
+	{Host{Name: "imap.gmail.com", Need: NeedApp, Web: WebGoogle, Help: "https://support.google.com/accounts/answer/185833"}, "gmail.com googlemail.com", "google.com googlemail.com"},
+	{Host{Name: "outlook.office365.com", Need: NeedSite, Web: WebMicrosoft}, "outlook.com outlook.it outlook.fr outlook.pt outlook.es hotmail.com hotmail.it hotmail.fr hotmail.es hotmail.co.uk live.com live.it live.fr live.com.pt msn.com", "outlook.com office365.com"},
 	{Host{Name: "imap.mail.yahoo.com", Need: NeedApp, Help: "https://help.yahoo.com/kb/SLN15241.html"}, "yahoo.com yahoo.it yahoo.fr yahoo.es yahoo.co.uk yahoo.com.br yahoo.de ymail.com rocketmail.com", "yahoodns.net"},
 	{Host{Name: "imap.aol.com", Need: NeedApp}, "aol.com aol.it aol.fr aol.es", ""},
 	{Host{Name: "imap.mail.me.com", Need: NeedApp, Help: "https://support.apple.com/102654"}, "icloud.com me.com mac.com", "icloud.com"},
@@ -44,7 +51,7 @@ var known = []struct {
 	{Host{Name: "imap.tiscali.it"}, "tiscali.it", ""},
 	{Host{Name: "in.email.it"}, "email.it", ""},
 	{Host{Name: "imap.fastwebnet.it"}, "fastwebnet.it", ""},
-	{Host{Name: "imap.gmx.com"}, "gmx.com gmx.fr gmx.es gmx.it gmx.pt gmx.co.uk gmx.us", ""},
+	{Host{Name: "imap.gmx.com", Help: "https://support.gmx.com/security/2fa/application-specific-passwords.html"}, "gmx.com gmx.fr gmx.es gmx.it gmx.pt gmx.co.uk gmx.us", ""},
 	{Host{Name: "imap.gmx.net"}, "gmx.net gmx.de gmx.at gmx.ch", ""},
 	{Host{Name: "imap.web.de", User: "local"}, "web.de", ""},
 	{Host{Name: "secureimap.t-online.de"}, "t-online.de magenta.de", ""},

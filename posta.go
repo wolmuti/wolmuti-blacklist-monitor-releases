@@ -24,7 +24,8 @@ type MailAccount struct {
 	Email string `json:"email"`
 	Host  string `json:"host"`
 	User  string `json:"user"`
-	Saved bool   `json:"saved"` // password nel portachiavi del sistema
+	Web   string `json:"web,omitempty"` // entrato dalla pagina del provider, senza password
+	Saved bool   `json:"saved"`         // password o permesso nel portachiavi del sistema
 	Last  int64  `json:"last"`
 }
 
@@ -35,7 +36,7 @@ type found struct {
 
 // session è ciò che si sa di una casella finché il programma resta aperto.
 type session struct {
-	pass  string
+	pass  string // password, oppure permesso del provider
 	busy  bool
 	step  string // connect, read, move
 	done  int
@@ -168,9 +169,12 @@ func (m *Manager) connect(ctx context.Context, in connectIn) (any, error) {
 	} else if !ok {
 		h, ok = posta.Find(ctx, m.dns, domain, m.mail.try)
 	}
+	_, web := webLogins(h.Web)
 	switch {
 	case !ok:
 		return map[string]any{"ask": "host"}, nil
+	case web && in.Password == "":
+		return map[string]any{"ask": "web", "web": h.Web, "need": h.Need, "help": h.Help}, nil
 	case h.Need == posta.NeedSite:
 		return map[string]any{"ask": "site"}, nil
 	case !h.Sure:
@@ -200,7 +204,12 @@ func (m *Manager) connect(ctx context.Context, in connectIn) (any, error) {
 		}
 		return nil, errors.New(mailErr(err))
 	}
-	saved := false
+	return m.join(MailAccount{Email: email, Host: h.Name, User: user}, pass, in)
+}
+
+// join ricorda una casella in cui si è appena entrati e fa partire la ricerca.
+func (m *Manager) join(n MailAccount, pass string, in connectIn) (any, error) {
+	email, saved := n.Email, false
 	if in.Remember {
 		if err := keyStore.set(keyID(email), pass); err != nil {
 			logf("password non salvata: %v", err)
@@ -221,7 +230,7 @@ func (m *Manager) connect(ctx context.Context, in connectIn) (any, error) {
 		a = &MailAccount{Email: email}
 		m.cfg.Mail = append(m.cfg.Mail, a)
 	}
-	a.Host, a.User, a.Saved = h.Name, user, saved
+	a.Host, a.User, a.Web, a.Saved = n.Host, n.User, n.Web, saved
 	m.save()
 	m.mu.Unlock()
 	m.mail.mu.Lock()
@@ -271,8 +280,14 @@ func (m *Manager) job(email, step string, work func(ctx context.Context, c *post
 				return err
 			}
 			defer c.Close()
-			if err = c.Login(a.User, pass); err != nil {
+			old := pass
+			if pass, err = enterMail(ctx, c, a, pass); err != nil {
 				return err
+			}
+			if a.Saved && pass != old { // il provider ha cambiato il permesso
+				if e := keyStore.set(keyID(email), pass); e != nil {
+					logf("permesso non salvato: %v", e)
+				}
 			}
 			m.mail.mu.Lock()
 			s.pass = pass
@@ -285,6 +300,9 @@ func (m *Manager) job(email, step string, work func(ctx context.Context, c *post
 			logf("posta (%s): %v", step, err)
 			if s.err = mailErr(err); errors.Is(err, errPass) {
 				s.err = T("m_e_pass")
+			}
+			if a.Web != "" && (errors.Is(err, errPass) || errors.Is(err, posta.ErrLogin)) {
+				s.err = T("m_e_again")
 			}
 			if errors.Is(err, errPass) || errors.Is(err, posta.ErrLogin) {
 				s.pass = ""
@@ -493,8 +511,21 @@ func (m *Manager) forget(email string) error {
 		m.mail.mu.Unlock()
 		return errors.New(T("e_busy"))
 	}
+	pass := ""
+	if s := m.mail.ses[email]; s != nil {
+		pass = s.pass
+	}
 	delete(m.mail.ses, email)
 	m.mail.mu.Unlock()
+	m.mu.Lock()
+	if a := m.account(email); a != nil && a.Web != "" {
+		if pass == "" {
+			pass, _ = keyStore.get(keyID(email))
+		}
+		n := *a
+		m.wg.Go(func() { leave(n, pass) })
+	}
+	m.mu.Unlock()
 	keyStore.del(keyID(email))
 	m.mu.Lock()
 	m.cfg.Mail = slices.DeleteFunc(m.cfg.Mail, func(a *MailAccount) bool { return a.Email == email })

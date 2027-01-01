@@ -222,6 +222,8 @@ func (a *App) handler() http.Handler {
 		switch r.PathValue("do") {
 		case "connect":
 			return a.m.connect(r.Context(), b.connectIn)
+		case "web":
+			return a.m.enterBox(r.Context(), b.connectIn)
 		case "scan":
 			return okReply, a.m.scan(b.Email, b.Days)
 		case "move":

@@ -5,6 +5,7 @@ import (
 	"context"
 	"crypto/tls"
 	"crypto/x509"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -86,6 +87,13 @@ func (f *caselleFinte) answer(cmd string, open *string) string {
 		if !strings.HasSuffix(cmd, `"`+f.pass+`"`) {
 			return "§ NO [AUTHENTICATIONFAILED] no\r\n"
 		}
+	case strings.HasPrefix(cmd, "AUTHENTICATE XOAUTH2 "):
+		b, _ := base64.StdEncoding.DecodeString(strings.Fields(cmd)[2])
+		if string(b) != "user=io@gmail.com\x01auth=Bearer "+f.pass+"\x01\x01" {
+			return "+ e30=\r\n"
+		}
+	case cmd == "": // dopo il motivo del rifiuto
+		return "a1 NO [AUTHENTICATIONFAILED] no\r\n"
 	case strings.HasPrefix(cmd, "LIST"):
 		return "* LIST () \"/\" INBOX\r\n* LIST (\\Sent) \"/\" Sent\r\n* LIST (\\Junk) \"/\" Junk\r\n* LIST (\\Trash) \"/\" Cestino\r\n§ OK\r\n"
 	case strings.HasPrefix(cmd, "SELECT"), strings.HasPrefix(cmd, "EXAMINE"):
