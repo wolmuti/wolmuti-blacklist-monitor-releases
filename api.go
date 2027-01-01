@@ -151,6 +151,8 @@ func (a *App) handler() http.Handler {
 		mux.HandleFunc(pat, func(w http.ResponseWriter, r *http.Request) {
 			r.Body = http.MaxBytesReader(w, r.Body, 32<<20)
 			v, err := h(w, r)
+			// un corpo non letto farebbe troncare la connessione (su Windows la risposta si perde)
+			io.Copy(io.Discard, r.Body)
 			if err != nil {
 				code := 400
 				if errors.Is(err, errNotFound) {

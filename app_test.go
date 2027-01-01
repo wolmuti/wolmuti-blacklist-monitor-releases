@@ -567,3 +567,28 @@ func TestWipe(t *testing.T) {
 		t.Fatal(es)
 	}
 }
+
+// Il corpo arriva dopo le intestazioni: la risposta deve aspettarlo, altrimenti la connessione si tronca e su Windows si perde.
+func TestCorpoInRitardo(t *testing.T) {
+	m := setup(t)
+	a := &App{m: m, hub: m.hub, token: newID(24), quit: make(chan string, 1), upd: &updater{hub: m.hub}}
+	s := httptest.NewServer(nil)
+	defer s.Close()
+	a.port = s.Listener.Addr().(*net.TCPAddr).Port
+	s.Config.Handler = a.handler()
+	c, err := net.Dial("tcp", s.Listener.Addr().String())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Close()
+	fmt.Fprintf(c, "POST /api/update/install HTTP/1.1\r\nHost: %s\r\nX-WBM-Token: %s\r\nContent-Type: application/json\r\nContent-Length: 2\r\nConnection: close\r\n\r\n", s.Listener.Addr(), a.token)
+	c.SetReadDeadline(time.Now().Add(200 * time.Millisecond))
+	if n, _ := c.Read(make([]byte, 1)); n > 0 {
+		t.Fatal("risposta prima del corpo")
+	}
+	fmt.Fprint(c, "{}")
+	c.SetReadDeadline(time.Now().Add(5 * time.Second))
+	if b, err := io.ReadAll(c); err != nil || !strings.HasPrefix(string(b), "HTTP/1.1 200") {
+		t.Fatal(string(b), err)
+	}
+}
