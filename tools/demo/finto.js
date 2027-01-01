@@ -38,11 +38,12 @@
     if (!/^\S+@\S+\.\S+$/.test(email)) no("e_email");
     if (fai === "connect") {
       if (/@(outlook|hotmail|live)\./.test(email) && !b.manual) return { ask: "web", web: "microsoft", need: "", help: "" };
+      if (/@(gmail|googlemail)\./.test(email) && !b.manual && !b.password) return { ask: "web", web: "google", need: "app", help: "" };
       if (!b.password) return { ask: "password", need: /@(gmail|yahoo|icloud)\./.test(email) ? "app" : "", help: "" };
       if (b.manual && !b.host) no("m_e_hostname");
       cercaSpam(nuova(email)); return { email };
     }
-    if (fai === "web") return new Promise((f) => setTimeout(() => { const x = nuova(email); x.web = "microsoft"; cercaSpam(x); f({ email }); }, 1500)); // nella demo non si apre nessuna pagina
+    if (fai === "web") return new Promise((f) => setTimeout(() => { const x = nuova(email); x.web = /@g/.test(email) ? "google" : "microsoft"; cercaSpam(x); f({ email }); }, 1500)); // nella demo non si apre nessuna pagina
     if (fai === "trust") { fidati.push(email); poste.forEach((x) => { x.list = x.list.filter((m) => m.from !== email); }); posta(); return {}; }
     if (!a) return {};
     if (fai === "scan") { a.folder = b.folder || a.folder; a.junk = a.folder !== "Spam"; cercaSpam(a); }

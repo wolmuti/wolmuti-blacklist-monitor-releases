@@ -31,12 +31,14 @@ jobs:
       - name: Pacchetti firmati
         env:
           FIRMA_SEME: ${{ secrets.FIRMA_SEME }}
+          GOOGLE_SECRET: ${{ secrets.GOOGLE_SECRET }}
         run: |
           set -e
           V=$(sed -n 's/^var version = "\(.*\)"/\1/p' main.go); echo "V=$V" >> "$GITHUB_ENV"
           git fetch -q origin main
           test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" || { echo "il ramo versione non è uguale a main"; exit 1; }
           test ! -e "v$V" || { echo "v$V esiste già: una versione pubblicata non si modifica"; exit 1; }
+          sh tools/google.sh
           trap 'rm -rf "$RUNNER_TEMP/k"' EXIT
           "$RUNNER_TEMP/firma" chiavi "$RUNNER_TEMP/k"
           P=packaging/chiavi-pubbliche.txt

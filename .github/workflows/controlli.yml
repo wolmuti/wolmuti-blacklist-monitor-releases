@@ -53,7 +53,10 @@ jobs:
           curl -fsSL "https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign%2F0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl.tar.gz" | tar xz --strip-components=1 -C "$HOME/go/bin"
       - name: Pacchetti di prova, versione finta e versione da provare
         id: crea
+        env:
+          GOOGLE_SECRET: ${{ secrets.GOOGLE_SECRET }}
         run: |
+          if [ -n "$GOOGLE_SECRET" ]; then sh tools/google.sh; else echo "::warning::manca GOOGLE_SECRET: Gmail userà la password per app"; fi
           V=$(sed -n 's/^var version = "\(.*\)"/\1/p' main.go)
           echo "versione=$V" >> "$GITHUB_OUTPUT"
           # segreto di prova, diverso ogni volta: quello vero sta solo in versione.yml. La vecchia non è firmata, per confronto.
@@ -69,6 +72,12 @@ jobs:
           path: out
           retention-days: 3
           compression-level: 0
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: prova-windows
+          path: out/nuova/*_Windows_x64_Portable.zip
+          retention-days: 14
 
   antivirus:
     needs: pacchetti

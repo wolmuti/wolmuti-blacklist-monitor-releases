@@ -3,7 +3,7 @@
 --chiavi CARTELLA (da «go run -C tools/firma . chiavi CARTELLA») firma Windows, .deb e .rpm e mette la chiave degli aggiornamenti.
 --label serve solo alle prove: il programma dichiara un'altra versione, così si prova l'aggiornamento.
 Servono: go, makensis, osslsigncode, nfpm, go-winres, rcodesign, google-chrome (icone), ImageMagick."""
-import argparse, glob, json, os, shlex, shutil, struct, subprocess, tarfile, tempfile, zipfile
+import argparse, glob, json, os, re, shlex, shutil, struct, subprocess, tarfile, tempfile, zipfile
 from concurrent.futures import ThreadPoolExecutor
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 a = argparse.ArgumentParser(); a.add_argument('version'); a.add_argument('out'); a.add_argument('--site'); a.add_argument('--pubkey'); a.add_argument('--label'); a.add_argument('--chiavi'); a = a.parse_args()
@@ -16,6 +16,8 @@ L = ['IT', 'EN', 'FR', 'PT', 'ES']
 PDF = [f'Wolmuti-Blacklist-Monitor-{V}-{l}.pdf' for l in L]
 CH = os.path.abspath(a.chiavi) if a.chiavi else ''
 if CH: a.pubkey = next(x.split()[1] for x in open(CH + '/pubbliche.txt') if x.startswith('aggiornamenti '))
+GS = os.environ.pop('GOOGLE_SECRET', '').strip()  # accesso con Google: senza, Gmail usa la password per app
+if GS and not re.fullmatch(r'[\w-]{20,80}', GS): raise SystemExit('GOOGLE_SECRET non valido')
 P = f'{OUT}/WolmutiBlacklistMonitor_{V}_'
 
 # prima le prove: se una fallisce non si crea nessun pacchetto
@@ -40,7 +42,7 @@ res = {"RT_GROUP_ICON": {"APP": {"0000": "ic/icon.ico"}}, "RT_MANIFEST": {"#1": 
 json.dump(res, open(W + '/winres.json', 'w'))
 run('go-winres', 'make', '--in', W + '/winres.json', '--out', R + '/rsrc', '--arch', 'amd64,arm64', cwd=R)
 
-ld = f'-s -w -X main.version={a.label or V}' + (f' -X main.siteURL={a.site}' if a.site else '') + (f' -X main.updateKey={a.pubkey}' if a.pubkey else '')
+ld = f'-s -w -X main.version={a.label or V}' + (f' -X main.siteURL={a.site}' if a.site else '') + (f' -X main.updateKey={a.pubkey}' if a.pubkey else '') + (f' -X main.googleSecret={GS}' if GS else '')
 def build(goos, arch, out, extra='', pkg='.'):
     run('go', 'build', '-trimpath', '-ldflags', ld + extra, '-o', out, pkg, cwd=R, env={**os.environ, 'CGO_ENABLED': '0', 'GOOS': goos, 'GOARCH': arch})
 try:

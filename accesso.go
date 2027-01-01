@@ -28,9 +28,9 @@ import (
 // provider funziona come prima. Mai usare l'ID di un altro programma.
 var (
 	microsoftID = "c75cf2e1-200b-4441-a5df-f1323e055c99"
-	googleID    = ""
-	// Google a volte chiede anche questo valore ai programmi da installare, pur dichiarando che non è riservato.
-	// Non sta nel codice: arriva da versione.yml, solo se serve.
+	googleID    = "796420300640-amqp4t6hbiknr2011vgbeiumg5poqsnk.apps.googleusercontent.com"
+	// Google chiede anche questo valore ai programmi da installare, pur dichiarando che non è riservato.
+	// Non sta nel codice: arriva da tools/build.py (GOOGLE_SECRET). Se manca, Gmail usa la password per app.
 	googleSecret = ""
 )
 
@@ -53,7 +53,7 @@ var webLogins = func(name string) (webLogin, bool) {
 	case posta.WebGoogle:
 		w = webLogin{id: googleID, secret: googleSecret, auth: "https://accounts.google.com/o/oauth2/v2/auth", token: "https://oauth2.googleapis.com/token", scope: "https://mail.google.com/", local: "127.0.0.1", revoke: "https://oauth2.googleapis.com/revoke", extra: map[string]string{"access_type": "offline", "prompt": "consent"}}
 	}
-	return w, w.id != ""
+	return w, w.id != "" && (name != posta.WebGoogle || w.secret != "")
 }
 
 var (

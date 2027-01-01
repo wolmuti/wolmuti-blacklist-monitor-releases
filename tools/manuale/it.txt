@@ -65,7 +65,9 @@ Apri [[nav_mail]]. Hai due modi.
 !posta
 I messaggi dubbi non sono spuntati: decidi tu. [[m_undo]] riporta indietro gli ultimi spostati. [[m_not]] ricorda che ti fidi di quel mittente. Il programma può sbagliare, come ogni filtro: guarda l’elenco prima di confermare. Nulla viene eliminato per sempre: il cestino lo svuota il tuo servizio di posta.
 La prima ricerca guarda la posta in arrivo. Poi, accanto a [[m_go]], scegli un’altra cartella della casella, anche Spam, e quanti giorni guardare. Cestino, posta inviata e bozze non compaiono.
-Gmail, Yahoo e iCloud chiedono una **password per app**, che si crea nel tuo account: il programma mostra il collegamento alle istruzioni. Per Outlook.com, Hotmail e Microsoft 365 premi **Accedi con Microsoft**: si apre la pagina di Microsoft nel browser, con la sua verifica in due passaggi. Completa l’accesso e torna nel programma.
+Per Gmail premi **Accedi con Google**, per Outlook.com, Hotmail e Microsoft 365 **Accedi con Microsoft**: si apre la loro pagina nel browser, con la verifica in due passaggi. Completa l’accesso e torna nel programma.
+Google può avvisarti che non ha ancora verificato il programma. Se vuoi continuare, apri «Avanzate» e scegli Wolmuti Blacklist Monitor; altrimenti usa una password per app.
+Yahoo e iCloud chiedono una **password per app**, che si crea nel tuo account: il programma mostra il collegamento alle istruzioni. Puoi usarla anche per Gmail.
 Libero e Virgilio, se hai attivato «Password Sicura», vogliono la password specifica per applicazioni: anche qui c’è il collegamento. TIM, Alice e Tin possono accettare altri programmi solo da una linea TIM.
 ## Configurazione manuale
 Se il programma non trova il server, o vuoi scegliere tu, premi [[m_man]]. Copia dalle istruzioni del tuo gestore il server IMAP, la protezione e la porta: di solito 993 con SSL/TLS, 143 con STARTTLS. Il nome utente serve solo se è diverso dall’email. Il programma non si collega mai senza protezione.

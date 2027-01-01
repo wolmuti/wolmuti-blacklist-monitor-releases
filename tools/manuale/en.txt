@@ -65,7 +65,9 @@ Open [[nav_mail]]. There are two ways.
 !posta
 Doubtful messages are not ticked: you decide. [[m_undo]] brings back the last ones moved. [[m_not]] remembers that you trust that sender. The program can be wrong, like any filter: look at the list before confirming. Nothing is deleted forever: your mail service empties the trash.
 The first search looks at the inbox. Then, next to [[m_go]], choose another folder of the mailbox, Spam included, and how many days to look at. Trash, sent mail and drafts are not shown.
-Gmail, Yahoo and iCloud need an **app password**, which you create in your account: the program shows the link to the instructions. For Outlook.com, Hotmail and Microsoft 365 press **Sign in with Microsoft**: the Microsoft page opens in your browser, with its two-step verification. Complete the sign-in and come back to the program.
+For Gmail press **Sign in with Google**; for Outlook.com, Hotmail and Microsoft 365 press **Sign in with Microsoft**: their page opens in your browser, with its two-step verification. Complete the sign-in and come back to the program.
+Google may warn you that it has not verified the program yet. To continue, open “Advanced” and choose Wolmuti Blacklist Monitor; otherwise use an app password.
+Yahoo and iCloud need an **app password**, which you create in your account: the program shows the link to the instructions. You can use one for Gmail too.
 Libero and Virgilio, if you have turned on “Password Sicura”, need the specific password for applications: the link is shown here too. TIM, Alice and Tin may accept other programs only from a TIM line.
 ## Manual setup
 If the program does not find the server, or you want to choose yourself, press [[m_man]]. Copy the IMAP server, the security and the port from your provider’s instructions: usually 993 with SSL/TLS, 143 with STARTTLS. The username is needed only if it differs from the email. The program never connects without protection.

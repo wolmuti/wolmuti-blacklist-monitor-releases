@@ -65,7 +65,9 @@ Abre [[nav_mail]]. Há duas formas.
 !posta
 As mensagens duvidosas não estão assinaladas: decides tu. [[m_undo]] traz de volta as últimas movidas. [[m_not]] recorda que confias nesse remetente. O programa pode enganar-se, como qualquer filtro: vê a lista antes de confirmar. Nada é apagado para sempre: é o teu serviço de correio que esvazia o lixo.
 A primeira pesquisa vê a caixa de entrada. Depois, ao lado de [[m_go]], escolhe outra pasta da caixa, Spam incluída, e quantos dias ver. Lixo, correio enviado e rascunhos não aparecem.
-Gmail, Yahoo e iCloud pedem uma **palavra-passe de aplicação**, que se cria na tua conta: o programa mostra a ligação para as instruções. Para Outlook.com, Hotmail e Microsoft 365 prime **Entrar com Microsoft**: abre-se a página da Microsoft no navegador, com a sua verificação em dois passos. Completa a entrada e volta ao programa.
+Para Gmail prime **Entrar com Google**; para Outlook.com, Hotmail e Microsoft 365 prime **Entrar com Microsoft**: abre-se a página deles no navegador, com a sua verificação em dois passos. Completa a entrada e volta ao programa.
+A Google pode avisar que ainda não verificou o programa. Para continuar, abre as opções avançadas e escolhe Wolmuti Blacklist Monitor; caso contrário, usa uma palavra-passe de aplicação.
+Yahoo e iCloud pedem uma **palavra-passe de aplicação**, que se cria na tua conta: o programa mostra a ligação para as instruções. Também a podes usar para Gmail.
 Libero e Virgilio, se ativaste a «Password Sicura», pedem a palavra-passe específica para aplicações: também aqui aparece a ligação. TIM, Alice e Tin podem aceitar outros programas só a partir de uma linha TIM.
 ## Configuração manual
 Se o programa não encontrar o servidor, ou se quiseres escolher tu, prime [[m_man]]. Copia das instruções do teu fornecedor o servidor IMAP, a proteção e a porta: normalmente 993 com SSL/TLS, 143 com STARTTLS. O nome de utilizador só é preciso se for diferente do email. O programa nunca se liga sem proteção.

@@ -4,7 +4,7 @@ Le stesse novità sono nel programma in cinque lingue: `web/lang/*.json`, chiave
 
 ## Versione 0.3.0-beta.1
 
-- Aggiunto: per Outlook.com, Hotmail e Microsoft 365 entri dalla pagina di Microsoft, con la sua verifica in due passaggi. Il programma non vede la password.
+- Aggiunto: per Gmail, Outlook.com, Hotmail e Microsoft 365 entri dalla pagina di Google o Microsoft, con la sua verifica in due passaggi. Il programma non vede la password.
 - Aggiunto: TIM, Alice e Tin fra i servizi riconosciuti e, per Libero e Virgilio, le istruzioni per la password specifica. Per tutte le altre caselle c’è la configurazione manuale.
 - Aggiunto: per ogni casella scegli in quale cartella cercare, anche in Spam.
 - Aggiunto: se hai la verifica in due passaggi, il programma ti dice quando serve una password per app.

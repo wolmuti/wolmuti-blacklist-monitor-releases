@@ -51,7 +51,8 @@ Le copie installate cercano questi nomi e queste chiavi: `packaging/chiavi-pubbl
 `accesso.go` apre la pagina di Google o Microsoft nel browser dell'utente (OAuth 2.0 con PKCE). Password e verifica in due passaggi restano fra l'utente e il provider; il programma riceve un permesso, che conserva cifrato come le password.
 
 - Serve un ID client per provider, pubblico, da registrare a nome di wolmuti: va in `microsoftID` e `googleID`. Finché è vuoto, quel provider funziona come prima. Mai usare l'ID di un altro programma.
-- Se Google rifiuta l'accesso senza `client_secret`, il valore sta nei segreti di GitHub e arriva con `-X main.googleSecret=…`, mai nel codice.
+- Google rifiuta l'accesso senza `client_secret` (provato il 01/01/2027). Il valore sta nel segreto di GitHub `GOOGLE_SECRET`, passa da `tools/build.py` e finisce solo nei pacchetti, mai nel codice. `tools/google.sh` controlla prima che sia quello giusto. Senza segreto il programma usa per Gmail la password per app.
+- Registrazione: progetto Google Cloud `wolmuti-blacklist-monitor`, in produzione, non ancora verificato. Microsoft: applicazione nel tenant di wolmuti.
 - Google, finché non verifica il programma, accetta 100 utenti in tutto: la password per app resta sempre disponibile.
 - Prima di pubblicare una versione con un ID: privacy del sito e del programma, manuali, demo.
 - Le prove usano `providerFinto`, mai i provider veri.
