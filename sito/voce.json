@@ -2,10 +2,10 @@
  "voce": {
   "nome": "Wolmuti Blacklist Monitor",
   "nome_en": "Wolmuti Blacklist Monitor",
-  "versione": "0.2.0-beta.1",
+  "versione": "0.3.0-beta.1",
   "data": "2027-01-01",
   "repo": "wolmuti/wolmuti-blacklist-monitor-releases",
-  "tag": "v0.2.0-beta.1",
+  "tag": "v0.3.0-beta.1",
   "pagina": "https://wolmuti.com/it/wolmuti-blacklist-monitor/",
   "youtube_it": "",
   "youtube_en": "",
@@ -18,7 +18,7 @@
   "file": [
    {
     "os": "windows",
-    "nome": "WolmutiBlacklistMonitor_0.2.0-beta.1_Windows_x64_Setup.exe",
+    "nome": "WolmutiBlacklistMonitor_0.3.0-beta.1_Windows_x64_Setup.exe",
     "it": "Windows 10/11 – processore Intel o AMD – programma da installare",
     "en": "Windows 10/11 – Intel or AMD processor – installer",
     "fr": "Windows 10/11 – processeur Intel ou AMD – programme à installer",
@@ -27,7 +27,7 @@
    },
    {
     "os": "windows",
-    "nome": "WolmutiBlacklistMonitor_0.2.0-beta.1_Windows_x64_Portable.zip",
+    "nome": "WolmutiBlacklistMonitor_0.3.0-beta.1_Windows_x64_Portable.zip",
     "it": "Windows 10/11 – processore Intel o AMD – portatile, si avvia senza installare",
     "en": "Windows 10/11 – Intel or AMD processor – portable, runs without installing",
     "fr": "Windows 10/11 – processeur Intel ou AMD – portable, sans installation",
@@ -36,7 +36,7 @@
    },
    {
     "os": "windows",
-    "nome": "WolmutiBlacklistMonitor_0.2.0-beta.1_Windows_arm64_Setup.exe",
+    "nome": "WolmutiBlacklistMonitor_0.3.0-beta.1_Windows_arm64_Setup.exe",
     "it": "Windows 10/11 – processore ARM – programma da installare",
     "en": "Windows 10/11 – ARM processor – installer",
     "fr": "Windows 10/11 – processeur ARM – programme à installer",
@@ -45,7 +45,7 @@
    },
    {
     "os": "windows",
-    "nome": "WolmutiBlacklistMonitor_0.2.0-beta.1_Windows_arm64_Portable.zip",
+    "nome": "WolmutiBlacklistMonitor_0.3.0-beta.1_Windows_arm64_Portable.zip",
     "it": "Windows 10/11 – processore ARM – portatile, si avvia senza installare",
     "en": "Windows 10/11 – ARM processor – portable, runs without installing",
     "fr": "Windows 10/11 – processeur ARM – portable, sans installation",
@@ -54,7 +54,7 @@
    },
    {
     "os": "macos",
-    "nome": "WolmutiBlacklistMonitor_0.2.0-beta.1_macOS_universal.zip",
+    "nome": "WolmutiBlacklistMonitor_0.3.0-beta.1_macOS_universal.zip",
     "it": "macOS 13 o successivo · app in .zip",
     "en": "macOS 13 or later · app in a .zip",
     "fr": "macOS 13 ou plus récent · app en .zip",
@@ -63,7 +63,7 @@
    },
    {
     "os": "linux",
-    "nome": "WolmutiBlacklistMonitor_0.2.0-beta.1_Linux_x64.deb",
+    "nome": "WolmutiBlacklistMonitor_0.3.0-beta.1_Linux_x64.deb",
     "it": "Ubuntu, Debian, Mint – processore Intel o AMD – .deb",
     "en": "Ubuntu, Debian, Mint – Intel or AMD processor – .deb",
     "fr": "Ubuntu, Debian, Mint – processeur Intel ou AMD – .deb",
@@ -72,7 +72,7 @@
    },
    {
     "os": "linux",
-    "nome": "WolmutiBlacklistMonitor_0.2.0-beta.1_Linux_x64.rpm",
+    "nome": "WolmutiBlacklistMonitor_0.3.0-beta.1_Linux_x64.rpm",
     "it": "Fedora, openSUSE – processore Intel o AMD – .rpm",
     "en": "Fedora, openSUSE – Intel or AMD processor – .rpm",
     "fr": "Fedora, openSUSE – processeur Intel ou AMD – .rpm",
@@ -81,7 +81,7 @@
    },
    {
     "os": "linux",
-    "nome": "WolmutiBlacklistMonitor_0.2.0-beta.1_Linux_x64_Portable.tar.gz",
+    "nome": "WolmutiBlacklistMonitor_0.3.0-beta.1_Linux_x64_Portable.tar.gz",
     "it": "Linux – processore Intel o AMD – portatile, si avvia senza installare",
     "en": "Linux – Intel or AMD processor – portable, runs without installing",
     "fr": "Linux – processeur Intel ou AMD – portable, sans installation",
@@ -90,7 +90,7 @@
    },
    {
     "os": "linux",
-    "nome": "WolmutiBlacklistMonitor_0.2.0-beta.1_Linux_arm64.deb",
+    "nome": "WolmutiBlacklistMonitor_0.3.0-beta.1_Linux_arm64.deb",
     "it": "Ubuntu, Debian, Mint – processore ARM – .deb",
     "en": "Ubuntu, Debian, Mint – ARM processor – .deb",
     "fr": "Ubuntu, Debian, Mint – processeur ARM – .deb",
@@ -99,7 +99,7 @@
    },
    {
     "os": "linux",
-    "nome": "WolmutiBlacklistMonitor_0.2.0-beta.1_Linux_arm64.rpm",
+    "nome": "WolmutiBlacklistMonitor_0.3.0-beta.1_Linux_arm64.rpm",
     "it": "Fedora, openSUSE – processore ARM – .rpm",
     "en": "Fedora, openSUSE – ARM processor – .rpm",
     "fr": "Fedora, openSUSE – processeur ARM – .rpm",
@@ -108,7 +108,7 @@
    },
    {
     "os": "linux",
-    "nome": "WolmutiBlacklistMonitor_0.2.0-beta.1_Linux_arm64_Portable.tar.gz",
+    "nome": "WolmutiBlacklistMonitor_0.3.0-beta.1_Linux_arm64_Portable.tar.gz",
     "it": "Linux – processore ARM – portatile, si avvia senza installare",
     "en": "Linux – ARM processor – portable, runs without installing",
     "fr": "Linux – processeur ARM – portable, sans installation",
@@ -117,7 +117,7 @@
    },
    {
     "os": "manuale",
-    "nome": "Wolmuti-Blacklist-Monitor-0.2.0-beta.1-IT.pdf",
+    "nome": "Wolmuti-Blacklist-Monitor-0.3.0-beta.1-IT.pdf",
     "it": "Manuale in italiano (PDF)",
     "en": "Manuale in italiano (PDF)",
     "fr": "Manuale in italiano (PDF)",
@@ -127,7 +127,7 @@
    },
    {
     "os": "manuale",
-    "nome": "Wolmuti-Blacklist-Monitor-0.2.0-beta.1-EN.pdf",
+    "nome": "Wolmuti-Blacklist-Monitor-0.3.0-beta.1-EN.pdf",
     "it": "Manual in English (PDF)",
     "en": "Manual in English (PDF)",
     "fr": "Manual in English (PDF)",
@@ -137,7 +137,7 @@
    },
    {
     "os": "manuale",
-    "nome": "Wolmuti-Blacklist-Monitor-0.2.0-beta.1-FR.pdf",
+    "nome": "Wolmuti-Blacklist-Monitor-0.3.0-beta.1-FR.pdf",
     "it": "Manuel en français (PDF)",
     "en": "Manuel en français (PDF)",
     "fr": "Manuel en français (PDF)",
@@ -147,7 +147,7 @@
    },
    {
     "os": "manuale",
-    "nome": "Wolmuti-Blacklist-Monitor-0.2.0-beta.1-PT.pdf",
+    "nome": "Wolmuti-Blacklist-Monitor-0.3.0-beta.1-PT.pdf",
     "it": "Manual em português (PDF)",
     "en": "Manual em português (PDF)",
     "fr": "Manual em português (PDF)",
@@ -157,7 +157,7 @@
    },
    {
     "os": "manuale",
-    "nome": "Wolmuti-Blacklist-Monitor-0.2.0-beta.1-ES.pdf",
+    "nome": "Wolmuti-Blacklist-Monitor-0.3.0-beta.1-ES.pdf",
     "it": "Manual en español (PDF)",
     "en": "Manual en español (PDF)",
     "fr": "Manual en español (PDF)",
@@ -167,7 +167,7 @@
    },
    {
     "os": "aggiornamento",
-    "nome": "WolmutiBlacklistMonitor_0.2.0-beta.1_update.json",
+    "nome": "WolmutiBlacklistMonitor_0.3.0-beta.1_update.json",
     "it": "Elenco firmato degli aggiornamenti",
     "en": "Signed update list",
     "fr": "Liste signée des mises à jour",

@@ -31,19 +31,22 @@
   const posta = () => manda("mail", poste);
   const cercaSpam = (a) => { Object.assign(a, { busy: true, step: "read", done: 0, total: 214, moved: 0, undo: 0 }); posta(); let n = 0; const g = setInterval(() => { a.done = Math.min(214, (n += 54)); if (a.done === 214) { clearInterval(g); Object.assign(a, { busy: false, seen: 214, last: now(), list: messaggi().filter((m) => !fidati.includes(m.from)) }); } posta(); }, 350); };
   const fidati = [];
+  const nuova = (email) => { let x = poste.find((p) => p.email === email); if (!x) { x = { email, host: "mail.example.com", saved: false, ready: true, list: [], err: "", where: "", junk: true, seen: -1, folder: "INBOX", folders: [{ id: "INBOX", name: "INBOX", kind: "inbox" }, { id: "Spam", name: "Spam", kind: "junk" }] }; poste.push(x); } return x; };
   const provaPosta = (fai, b) => {
     const email = (b.email || "").trim().toLowerCase(), a = poste.find((x) => x.email === email);
     if (fai === "open") return b.files.map((f) => ({ file: f.name, ...messaggi()[1] }));
     if (!/^\S+@\S+\.\S+$/.test(email)) no("e_email");
     if (fai === "connect") {
-      if (/@(outlook|hotmail|live)\./.test(email)) return { ask: "site" };
+      if (/@(outlook|hotmail|live)\./.test(email) && !b.manual) return { ask: "web", web: "microsoft", need: "", help: "" };
+      if (/@(gmail|googlemail)\./.test(email) && !b.manual && !b.password) return { ask: "web", web: "google", need: "app", help: "" };
       if (!b.password) return { ask: "password", need: /@(gmail|yahoo|icloud)\./.test(email) ? "app" : "", help: "" };
-      let x = a; if (!x) { x = { email, host: "mail.example.com", saved: false, ready: true, list: [], err: "", where: "", junk: true, seen: -1 }; poste.push(x); }
-      cercaSpam(x); return { email };
+      if (b.manual && !b.host) no("m_e_hostname");
+      cercaSpam(nuova(email)); return { email };
     }
+    if (fai === "web") return new Promise((f) => setTimeout(() => { const x = nuova(email); x.web = /@g/.test(email) ? "google" : "microsoft"; cercaSpam(x); f({ email }); }, 1500)); // nella demo non si apre nessuna pagina
     if (fai === "trust") { fidati.push(email); poste.forEach((x) => { x.list = x.list.filter((m) => m.from !== email); }); posta(); return {}; }
     if (!a) return {};
-    if (fai === "scan") cercaSpam(a);
+    if (fai === "scan") { a.folder = b.folder || a.folder; a.junk = a.folder !== "Spam"; cercaSpam(a); }
     if (fai === "forget") { poste = poste.filter((x) => x !== a); posta(); }
     if (fai === "move") { a.via = a.list; a.list = a.list.filter((m) => !b.uids.includes(m.uid)); Object.assign(a, { moved: b.uids.length, undo: b.uids.length, where: b.to }); evento({ email, ip: "" }, "mail_" + b.to, T(set.lang, b.uids.length === 1 ? "m_mails_1" : "m_mails_n", { n: b.uids.length })); posta(); }
     if (fai === "undo") { a.list = a.via; Object.assign(a, { moved: 0, undo: 0 }); evento({ email, ip: "" }, "mail_back"); posta(); }
@@ -97,7 +100,7 @@
     if (s === "api/thirdparty") return new Response(DATI.componenti);
     if (!s.startsWith("api/")) return vero(u, o);
     await new Promise((r) => setTimeout(r, 120));
-    try { return Response.json(rispondi(s.slice(4), o.body ? JSON.parse(o.body) : {}, o.method)); } catch (e) { return Response.json({ error: e.message }, { status: 400 }); }
+    try { return Response.json(await rispondi(s.slice(4), o.body ? JSON.parse(o.body) : {}, o.method)); } catch (e) { return Response.json({ error: e.message }, { status: 400 }); }
   };
   window.EventSource = class { addEventListener(t, f) { (ascolta[t] ||= []).push(f); } };
   window.open = () => null; // i siti delle liste non si aprono dalla demo
