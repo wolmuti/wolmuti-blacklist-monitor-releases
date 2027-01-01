@@ -461,8 +461,15 @@ func (x *Client) Folders() (Folders, error) {
 				skip[n] = true
 			}
 		}
+		if n == "[Gmail]" || n == "[Google Mail]" { // contiene le altre: non si può aprire, anche se non sempre è segnata così
+			return
+		}
 		if _, ok := quote(n); ok && len(all) < maxFolders {
-			g := Folder{ID: n, Name: clearName(strings.ReplaceAll(strings.TrimPrefix(n, prefix), cmp.Or(sep, "/"), " / "))}
+			name := strings.TrimPrefix(n, prefix)
+			for _, p := range []string{"[Gmail]/", "[Google Mail]/"} {
+				name = strings.TrimPrefix(name, p)
+			}
+			g := Folder{ID: n, Name: clearName(strings.ReplaceAll(name, cmp.Or(sep, "/"), " / "))}
 			if strings.EqualFold(n, "INBOX") {
 				g = Folder{"INBOX", "INBOX", "inbox"}
 			}
@@ -655,6 +662,17 @@ func (x *Client) Junked(junk string, since time.Time, top int, out map[string]bo
 				out[strings.ToLower(a.Address)] = true
 				out[motore.BaseDomain(d)] = true
 			}
+		}
+	})
+}
+
+// From consegna il mittente di ogni messaggio della cartella aperta.
+func (x *Client) From(uids []uint32, each func(uid uint32, from string)) error {
+	return x.fetch(uids, "BODY.PEEK[HEADER.FIELDS (FROM)]", func(uid uint32, m map[string]any) {
+		h, _ := split([]byte(str(m["BODY"])))
+		for _, a := range addresses(h, "From") {
+			each(uid, strings.ToLower(a.Address))
+			break
 		}
 	})
 }

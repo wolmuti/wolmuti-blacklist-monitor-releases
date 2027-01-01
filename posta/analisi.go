@@ -36,6 +36,7 @@ type Verdict struct {
 	Subject string   `json:"subject"`
 	Reasons []Reason `json:"reasons"`
 	At      int64    `json:"at"`
+	Risk    int      `json:"risk"` // stima da 1 a 99
 }
 
 // Checker conosce l'utente: le liste attive, a chi ha scritto e di chi si fida.
@@ -46,6 +47,8 @@ type Checker struct {
 	Known map[string]bool
 	Safe  map[string]bool
 	Junk  map[string]bool // indirizzi e domini che stanno già nella cartella dello spam
+
+	InJunk bool // i messaggi stanno già nella cartella dello spam
 
 	seen map[string][]string // risposte delle liste già avute
 	asks int
@@ -194,6 +197,8 @@ func (c *Checker) Check(ctx context.Context, m *Mail) Verdict {
 	if strings.HasPrefix(flag, "yes") || strings.HasPrefix(flag, "true") || st == "yes" || reScore.MatchString(h.Get("X-Forefront-Antispam-Report")) ||
 		strings.HasPrefix(subj, "[spam]") || strings.HasPrefix(subj, "*****spam") || strings.HasPrefix(subj, "***spam") {
 		add(5, "provider", "")
+	} else if c.InJunk {
+		add(3, "injunk", "")
 	}
 
 	a := auth(h)
@@ -349,11 +354,15 @@ func (c *Checker) Check(ctx context.Context, m *Mail) Verdict {
 	for _, r := range v.Reasons {
 		sum += r.Points
 	}
+	v.Risk = Risk(sum)
 	switch {
 	case c.Safe[v.From]:
+		v.Risk = min(v.Risk, Risk(0))
 	case c.Known[v.From] && !me && !fake:
 		if danger && sum >= doubtAt { // anche la casella di un amico può essere rubata
-			v.Level = Doubt
+			v.Level, v.Risk = Doubt, min(v.Risk, 75)
+		} else {
+			v.Risk = min(v.Risk, Risk(1))
 		}
 	case sum >= spamAt:
 		v.Level = Spam

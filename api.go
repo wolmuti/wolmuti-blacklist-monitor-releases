@@ -168,7 +168,12 @@ func (a *App) handler() http.Handler {
 	}
 	sub, _ := fs.Sub(webFS, "web")
 	mux.Handle("GET /", http.FileServerFS(sub))
-	mux.HandleFunc("GET /api/stream", a.hub.stream)
+	mux.HandleFunc("GET /api/stream", func(w http.ResponseWriter, r *http.Request) {
+		if a.upd != nil && a.m.accepted() { // si è aperta una finestra
+			go a.upd.peek()
+		}
+		a.hub.stream(w, r)
+	})
 	j("GET /api/state", func(w http.ResponseWriter, r *http.Request) (any, error) { return a.state(), nil })
 	j("POST /api/find", a.find)
 	j("POST /api/boxes", func(w http.ResponseWriter, r *http.Request) (any, error) {
@@ -212,8 +217,13 @@ func (a *App) handler() http.Handler {
 	j("POST /api/mail/{do}", func(w http.ResponseWriter, r *http.Request) (any, error) {
 		var b struct {
 			connectIn
-			UIDs   []uint32
+			IDs    []int
+			Key    string
 			To     string
+			Type   string
+			How    string
+			Lang   string
+			On     bool
 			Folder string
 			Files  []emlFile
 		}
@@ -228,9 +238,19 @@ func (a *App) handler() http.Handler {
 		case "scan":
 			return okReply, a.m.scan(b.Email, b.Days, b.Folder)
 		case "move":
-			return okReply, a.m.move(b.Email, b.UIDs, b.To)
+			return okReply, a.m.move(b.Email, b.IDs, b.Key, b.To)
 		case "undo":
 			return okReply, a.m.restore(b.Email)
+		case "unsub":
+			return a.m.unsubscribe(r.Context(), b.Email, b.Key)
+		case "asked":
+			return okReply, a.m.done(b.Email, b.Key, b.Type, b.How)
+		case "letter":
+			return a.m.eraseLetter(b.Email, b.Key, b.Lang)
+		case "erase":
+			return a.m.erase(r.Context(), b.Email, b.Key, b.To, b.Lang)
+		case "block":
+			return okReply, a.m.block(b.Email, b.Key, b.On)
 		case "trust":
 			return okReply, a.m.trust(b.Email)
 		case "forget":

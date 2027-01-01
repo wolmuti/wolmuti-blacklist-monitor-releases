@@ -94,7 +94,7 @@ func setup(t *testing.T) *Manager {
 var reHold = regexp.MustCompile(`\{\w+\}`)
 
 // Chiavi composte nel codice: «how_» più il nome della lista e così via.
-var rePrefix = regexp.MustCompile(`^(st|ev|nav|how|cx|t|k|act|own|why|rs|use|r|lv|ev)_`)
+var rePrefix = regexp.MustCompile(`^(w_t|w_h|w_tab|st|ev|nav|how|cx|t|k|act|own|why|rs|use|r|lv|ev)_`)
 
 const zona = "25.113.0.203."
 

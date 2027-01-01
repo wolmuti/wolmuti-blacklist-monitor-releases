@@ -4,7 +4,7 @@
 # Che cosa fa
 Le email che finiscono nello spam spesso partono da un server presente in una lista spam. Le liste non elencano le caselle: elencano il **server che spedisce** e, più di rado, il **dominio**. Wolmuti Blacklist Monitor trova il tuo server, controlla le liste ogni giorno, ti dice che cosa sistemare e prepara il testo per chiedere la rimozione.
 La richiesta la invii sempre tu. Le liste accettano solo richieste fatte da una persona, e nessun programma può garantire o accelerare la rimozione.
-In più legge la tua posta, solo se lo chiedi, trova lo spam e lo sposta nel cestino dopo la tua conferma.
+In più legge la tua posta, solo se lo chiedi: trova lo spam, lo sposta nel cestino dopo la tua conferma e ti dice chi ha il tuo indirizzo. Puoi chiedere di essere tolto con un pulsante.
 > **Versione beta.** Il programma è gratuito e può contenere errori. È fornito senza garanzie, nei limiti di legge. Usalo solo per caselle e domini tuoi o per i quali hai l’autorizzazione.
 # Installazione
 | Computer | File | Come si avvia
@@ -60,11 +60,12 @@ Apri [[nav_mail]]. Hai due modi.
 !collega
 ## Collegare la casella
 1. Scrivi email e password della webmail e scegli quanti giorni guardare. Il server della posta lo trova il programma.
-1. Premi [[m_go]]. Il programma legge i messaggi in arrivo, al massimo 500 per volta, e per ogni sospetto spiega il motivo.
+1. Premi [[m_go]]. Il programma legge i messaggi in arrivo, al massimo 2.000 per volta, e per ogni sospetto spiega il motivo.
 1. Togli la spunta a ciò che vuoi tenere e premi **Sposta nel cestino**. Il programma chiede conferma.
 !posta
 I messaggi dubbi non sono spuntati: decidi tu. [[m_undo]] riporta indietro gli ultimi spostati. [[m_not]] ricorda che ti fidi di quel mittente. Il programma può sbagliare, come ogni filtro: guarda l’elenco prima di confermare. Nulla viene eliminato per sempre: il cestino lo svuota il tuo servizio di posta.
-La prima ricerca guarda la posta in arrivo. Poi, accanto a [[m_go]], scegli un’altra cartella della casella, anche Spam, e quanti giorni guardare. Cestino, posta inviata e bozze non compaiono.
+Se colleghi più caselle, scegli quale vedere dal menu [[w_box]]. La ricerca guarda insieme posta in arrivo e Spam; in [[m_where]] puoi scegliere un’altra cartella. Cestino, posta inviata e bozze non compaiono. L’elenco scorre con la barra a lato.
+Accanto a ogni email c’è il **rischio in percentuale**: fino a 49% è basso, da 50% medio, da 80% alto. È una stima: conta anche il tuo giudizio.
 Per Gmail premi **Accedi con Google**, per Outlook.com, Hotmail e Microsoft 365 **Accedi con Microsoft**: si apre la loro pagina nel browser, con la verifica in due passaggi. Completa l’accesso e torna nel programma.
 Google può avvisarti che non ha ancora verificato il programma. Se vuoi continuare, apri «Avanzate» e scegli Wolmuti Blacklist Monitor; altrimenti usa una password per app.
 Yahoo e iCloud chiedono una **password per app**, che si crea nel tuo account: il programma mostra il collegamento alle istruzioni. Puoi usarla anche per Gmail.
@@ -72,6 +73,15 @@ Libero e Virgilio, se hai attivato «Password Sicura», vogliono la password spe
 ## Configurazione manuale
 Se il programma non trova il server, o vuoi scegliere tu, premi [[m_man]]. Copia dalle istruzioni del tuo gestore il server IMAP, la protezione e la porta: di solito 993 con SSL/TLS, 143 con STARTTLS. Il nome utente serve solo se è diverso dall’email. Il programma non si collega mai senza protezione.
 !manuale
+## Evitare lo spam: chi ha il tuo indirizzo
+Dopo la ricerca apri [[w_tab_who]]. Trovi le liste e i siti che ti scrivono, anche quelli a cui ti eri iscritto, e il messaggio di registrazione se è fra quelli letti.
+!indirizzo
+1. Premi [[w_out]] accanto a un nome, oppure spuntane più di uno e usa il pulsante in fondo.
+1. Conferma. Il programma manda la richiesta come indica la lista: al suo sito, oppure con un’email dalla tua casella.
+1. Se serve una pagina del sito, il programma te la fa aprire. Poi premi [[w_web_done]].
+In [[w_tab_req]] vedi che cosa hai inviato. Chi scrive ancora dopo 10 giorni viene segnato [[w_again]].
+In [[w_more]] trovi [[w_erase]], che prepara la richiesta prevista dal GDPR, e [[w_block]], che manda in Spam i prossimi messaggi mentre il programma è aperto e la casella resta collegata.
+Con le caselle Microsoft il programma non può spedire: prepara l’email e la invii tu. Allo spam vero non si risponde mai: chi lo manda capirebbe che leggi. Per questo lì non c’è il pulsante.
 ## Aprire un’email salvata
 Dalla webmail scarica il messaggio come file `.eml`, poi trascinalo nella pagina o premi [[m_eml_go]]. Il programma ti dice che cosa ne pensa; il messaggio lo elimini tu dalla webmail.
 # Controllo di ogni giorno
@@ -80,6 +90,7 @@ La pagina [[nav_log]] elenca tutto ciò che è successo. [[export_events]] salva
 !registro
 # Aggiornamenti
 In [[nav_settings]] premi [[upd_check]]. Il programma scarica la nuova versione, controlla che sia autentica e la installa. Caselle, registro e impostazioni restano. Se qualcosa non riesce, rimane la versione che avevi.
+Il programma cerca una nuova versione ogni volta che lo apri e, se c’è, mostra il pulsante [[upd_now]] in alto. Dalla 0.3 o precedenti installa la 0.4 a mano, sopra quella che hai.
 # Riga di comando
 ```
 wbm 203.0.113.25          controlla un server
@@ -99,6 +110,6 @@ Su Windows il comando è `wbm.exe`, nella cartella del programma. Su Linux insta
 Su Windows usa le impostazioni delle app: alla fine scegli se cancellare anche i tuoi dati. Su Mac e Linux, e nella versione portatile, premi prima [[wipe]] in [[nav_settings]] se non vuoi lasciare nulla, poi togli il programma.
 # Privacy, condizioni e assistenza
 Caselle, risultati, registro e impostazioni restano sul tuo computer. Per controllare, il programma chiede ai gestori delle liste, tramite DNS, l’indirizzo del server e il dominio: mai l’indirizzo email. A ogni installazione o aggiornamento parte un messaggio anonimo, che puoi spegnere in [[nav_settings]]. Le statistiche giornaliere sono facoltative e spente.
-In [[nav_mail]] i messaggi vengono letti sul tuo computer e non restano salvati. La password va solo al server della tua posta; se scegli [[m_remember]] resta cifrata nel tuo computer. Alle liste attive il programma chiede solo i server che hanno spedito i messaggi e i domini di mittenti e link. Se entri dalla pagina del tuo servizio, come Microsoft, il programma non vede la password: riceve un permesso, che puoi togliere dal tuo account.
+In [[nav_mail]] i messaggi vengono letti sul tuo computer e non restano salvati. La password va solo al server della tua posta; se scegli [[m_remember]] resta cifrata nel tuo computer. Alle liste attive il programma chiede solo i server che hanno spedito i messaggi e i domini di mittenti e link. Se entri dalla pagina del tuo servizio, come Microsoft, il programma non vede la password: riceve un permesso, che puoi togliere dal tuo account. Le richieste di rimozione partono solo dopo la tua conferma: il sito della lista vede il tuo indirizzo IP, chi riceve l’email vede il tuo indirizzo.
 Le condizioni complete sono in [[nav_support]], [[license]], e nel file `LICENZA-LICENSE.txt`. Per problemi, idee o domande usa [[nav_support]] oppure scrivi a **support@wolmuti.com**.
 I nomi delle liste e di altri prodotti sono citati solo per indicare che cosa si controlla e appartengono ai rispettivi titolari. Wolmuti non è collegata a loro né approvata da loro.

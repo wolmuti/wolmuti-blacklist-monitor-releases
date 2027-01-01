@@ -218,7 +218,7 @@ func TestPosta(t *testing.T) {
 		t.Fatal(err)
 	}
 	v := view()
-	if v.Err != "" || v.Seen != 3 || len(v.List) != 2 || v.List[0].UID != 2 || v.List[0].Level != posta.Spam || v.List[1].Level != posta.Doubt || !v.Saved {
+	if v.Err != "" || v.Seen != 3 || len(v.List) != 2 || v.List[0].Subject != "Conto sospeso" || v.List[0].Level != posta.Spam || v.List[1].Level != posta.Doubt || !v.Saved {
 		t.Fatalf("%+v", v)
 	}
 	for _, c := range f.sent() {
@@ -234,10 +234,10 @@ func TestPosta(t *testing.T) {
 	}
 
 	// Si spostano solo messaggi trovati dalla ricerca.
-	if m.move("io@example.com", []uint32{1}, "trash") == nil {
+	if m.move("io@example.com", []int{idDi(m, "Pranzo")}, "", "trash") == nil {
 		t.Fatal("spostato un messaggio che non era in elenco")
 	}
-	if err = m.move("io@example.com", []uint32{2}, "trash"); err != nil {
+	if err = m.move("io@example.com", []int{idDi(m, "Conto sospeso")}, "", "trash"); err != nil {
 		t.Fatal(err)
 	}
 	if v = view(); v.Err != "" || len(v.List) != 1 || v.Moved != 1 || v.Undo != 1 || f.count("Cestino") != 1 || f.count("INBOX") != 2 {
@@ -346,19 +346,19 @@ func TestCartelleEManuale(t *testing.T) {
 		t.Fatal(err)
 	}
 	v := view()
-	if used.Host != in.Host || used.Port != 1143 || !used.Start || used.User != "utente7" || !v.Man || v.Seen != 1 || len(v.Folders) != 3 || v.Folder != "INBOX" || !v.Junk {
+	if used.Host != in.Host || used.Port != 1143 || !used.Start || used.User != "utente7" || !v.Man || v.Seen != 3 || len(v.List) != 3 || v.List[0].Dir != "junk" || len(v.Folders) != 3 || v.Folder != bothFolders || !v.Junk {
 		t.Fatalf("%+v %+v", used, v)
 	}
 	if !slices.ContainsFunc(f.sent(), func(c string) bool { return strings.HasPrefix(c, `LOGIN "utente7"`) }) {
 		t.Fatal(f.sent())
 	}
 
-	// Nello spam: i messaggi buoni non diventano sospetti solo perché stanno lì, e non si rispostano nello spam.
+	// Nello spam: un messaggio buono è solo un dubbio, non spam, e non si risposta nello spam.
 	m.scan(mail, 30, "Junk")
-	if v = view(); v.Err != "" || v.Seen != 2 || len(v.List) != 1 || v.List[0].UID != 4 || v.Junk || v.Folder != "Junk" {
+	if v = view(); v.Err != "" || v.Seen != 2 || len(v.List) != 2 || v.List[0].Level != posta.Spam || v.List[1].Level != posta.Doubt || v.List[1].Dir != "junk" || v.Folder != "Junk" {
 		t.Fatalf("%+v", v)
 	}
-	if m.move(mail, []uint32{4}, "junk") == nil {
+	if m.move(mail, []int{v.List[0].ID}, "", "junk") == nil {
 		t.Fatal("spostato nella stessa cartella")
 	}
 	// Ciò che si rimette a posto torna nella cartella da cui veniva. La cartella scelta resta quella.
@@ -366,7 +366,7 @@ func TestCartelleEManuale(t *testing.T) {
 	if v = view(); len(v.List) != 1 || !v.Junk {
 		t.Fatalf("%+v", v)
 	}
-	m.move(mail, []uint32{9}, "trash")
+	m.move(mail, []int{v.List[0].ID}, "", "trash")
 	if view(); f.count("Clienti") != 0 || f.count("Cestino") != 1 {
 		t.Fatal("non spostato")
 	}

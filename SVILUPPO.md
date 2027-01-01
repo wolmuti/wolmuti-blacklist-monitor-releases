@@ -2,7 +2,7 @@
 
 Controllo delle liste spam per Windows, macOS e Linux. Go senza cgo, interfaccia web locale in `web/`.
 
-`motore/` controlla liste e cause e trova il server che spedisce. Non conosce finestra, file o lingua, quindi si può riusare in un servizio web. `posta/` legge la casella con IMAP e giudica i messaggi: `imap.go` (collegamento), `server.go` (server dei gestori più usati), `leggi.go` (messaggio), `analisi.go` (indizi e punti), `parole.txt` e `nomi.txt` (frasi tipiche e marchi imitati). Il resto è il programma: `posta.go` (ricerca, spostamento, ripristino), `ricorda*.go` (password nel posto protetto del sistema), `caselle.go` (caselle, controlli di ogni giorno, richieste), `store.go` (dati sul computer), `api.go` (finestra), `update.go` (aggiornamenti), `platform_*.go` (ciò che cambia fra i sistemi).
+`motore/` controlla liste e cause e trova il server che spedisce. Non conosce finestra, file o lingua, quindi si può riusare in un servizio web. `posta/` legge la casella con IMAP e giudica i messaggi: `imap.go` (collegamento), `server.go` (server dei gestori più usati), `leggi.go` (messaggio), `analisi.go` (indizi e punti), `parole.txt` e `nomi.txt` (frasi tipiche e marchi imitati), `chi.go` e `iscrizioni.txt` (chi spedisce, come si esce, messaggi di registrazione, rischio), `invia.go` (spedizione SMTP). Il resto è il programma: `posta.go` (ricerca, spostamento, ripristino), `rimuovi.go` (chi ha l'indirizzo, richieste di rimozione, mittenti bloccati), `ricorda*.go` (password nel posto protetto del sistema), `caselle.go` (caselle, controlli di ogni giorno, richieste), `store.go` (dati sul computer), `api.go` (finestra), `update.go` (aggiornamenti), `platform_*.go` (ciò che cambia fra i sistemi).
 
 - Prove: `go vet ./... && go test -race ./...` (DNS finto: nessuna domanda alle liste)
 - Immagini dei manuali: `node tools/anteprime.js CARTELLA_PLAYWRIGHT`
@@ -21,7 +21,7 @@ La versione si cambia in `main.go`, le novità in `web/lang/*.json` e `CHANGELOG
 
 - «Senza risposta» non diventa mai «libera». Per ogni lista il motore controlla anche un indirizzo che deve risultare presente e uno che non deve esserlo.
 - Una lista con condizioni d'uso (`Consent`) resta spenta finché non la attiva l'utente.
-- Il programma non invia richieste da solo e non compila i moduli dei siti.
+- Alle liste spam il programma non invia richieste da solo e non compila i moduli dei siti.
 - Alle liste vanno solo indirizzo del server e dominio, mai l'indirizzo email. Nella ricerca dello spam si interrogano solo le liste attive con `Mail`: server che ha spedito, domini di mittente e collegamenti.
 - Escluse: SpamRATS (serve una chiave), Spam Eating Monkey (condizioni non leggibili), SORBS (chiusa).
 
@@ -34,6 +34,18 @@ La versione si cambia in `main.go`, le novità in `web/lang/*.json` e `CHANGELOG
 - Ogni indizio ha un codice con un testo `r_CODICE` nelle cinque lingue. Da 5 punti è spam, da 3 è dubbio. Chi l'utente conosce o dichiara fidato non viene proposto.
 - Microsoft accetta solo OAuth: si entra dalla sua pagina (vedi «Accesso dalla pagina del provider»). L'applicazione è registrata in Microsoft Entra come «Wolmuti Blacklist Monitor». Le caselle aziendali possono chiedere l'approvazione dell'amministratore.
 - Prova con un vero Dovecot: `WBM_IMAP=127.0.0.1:10993 WBM_CERT=cert.pem go test ./posta -run Dovecot` (password `segreta`).
+
+## Regole sulle richieste di rimozione
+
+- Una richiesta parte solo per i mittenti che l'utente ha scelto e confermato, mai in automatico e mai verso chi manda soprattutto spam: risponderebbe che l'indirizzo è usato.
+- Ordine: richiesta al sito (RFC 8058, solo con firma valida, https, senza rinvii, mai verso indirizzi privati), poi email dalla casella dell'utente, poi pagina aperta dall'utente. L'indirizzo per uscire identifica l'utente: non va nel registro, e arriva alla finestra solo quando serve aprirlo.
+- Con Microsoft non si spedisce: servirebbe un permesso in più (`SMTP.Send`). L'email si apre nel programma di posta.
+- I messaggi di chi è bloccato si spostano in Spam ogni 6 ore, solo per le caselle che restano collegate.
+- Il rischio (`posta.Risk`) è una stima fatta dai punti: 50 è il dubbio, 80 lo spam. Accanto al colore ci sono sempre numero e parola.
+
+## Aggiornamenti
+
+- Lo spazio web di wolmuti.com risponde 403 allo `User-Agent` predefinito di Go: ogni richiesta passa da `httpc`, che dice nome e versione del programma. Le versioni fino alla 0.3 non possono aggiornarsi da dentro.
 
 ## Installazione
 

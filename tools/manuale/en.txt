@@ -4,7 +4,7 @@
 # What it does
 Emails that end up in spam often leave from a server that is on a spam list. The lists do not list mailboxes: they list the **sending server** and, less often, the **domain**. Wolmuti Blacklist Monitor finds your server, checks the lists every day, tells you what to fix and prepares the text to ask for removal.
 You always send the request yourself. The lists only accept requests made by a person, and no program can guarantee or speed up a removal.
-It also reads your mail, only if you ask, finds spam and moves it to the trash after you confirm.
+It also reads your mail, only if you ask: it finds spam, moves it to the trash after you confirm and tells you who has your address. You can ask to be removed with one button.
 > **Beta version.** The program is free and may contain errors. It is provided without warranty, within the limits of the law. Use it only for mailboxes and domains that are yours or that you are authorised to check.
 # Installation
 | Computer | File | How to start
@@ -60,11 +60,12 @@ Open [[nav_mail]]. There are two ways.
 !collega
 ## Connecting the mailbox
 1. Type your webmail email and password and choose how many days to look at. The program finds the mail server.
-1. Press [[m_go]]. The program reads incoming messages, 500 at most each time, and explains why each one is suspicious.
+1. Press [[m_go]]. The program reads incoming messages, 2,000 at most each time, and explains why each one is suspicious.
 1. Untick what you want to keep and press **Move to trash**. The program asks you to confirm.
 !posta
 Doubtful messages are not ticked: you decide. [[m_undo]] brings back the last ones moved. [[m_not]] remembers that you trust that sender. The program can be wrong, like any filter: look at the list before confirming. Nothing is deleted forever: your mail service empties the trash.
-The first search looks at the inbox. Then, next to [[m_go]], choose another folder of the mailbox, Spam included, and how many days to look at. Trash, sent mail and drafts are not shown.
+If you connect several mailboxes, choose which one to see from the [[w_box]] menu. The search covers inbox and Spam together; in [[m_where]] you can choose another folder. Trash, sent mail and drafts are not shown. The list scrolls with the bar at the side.
+Next to each email there is the **risk as a percentage**: up to 49% is low, from 50% medium, from 80% high. It is an estimate: your judgement counts too.
 For Gmail press **Sign in with Google**; for Outlook.com, Hotmail and Microsoft 365 press **Sign in with Microsoft**: their page opens in your browser, with its two-step verification. Complete the sign-in and come back to the program.
 Google may warn you that it has not verified the program yet. To continue, open “Advanced” and choose Wolmuti Blacklist Monitor; otherwise use an app password.
 Yahoo and iCloud need an **app password**, which you create in your account: the program shows the link to the instructions. You can use one for Gmail too.
@@ -72,6 +73,15 @@ Libero and Virgilio, if you have turned on “Password Sicura”, need the speci
 ## Manual setup
 If the program does not find the server, or you want to choose yourself, press [[m_man]]. Copy the IMAP server, the security and the port from your provider’s instructions: usually 993 with SSL/TLS, 143 with STARTTLS. The username is needed only if it differs from the email. The program never connects without protection.
 !manuale
+## Preventing spam: who has your address
+After the search open [[w_tab_who]]. You find the lists and websites that write to you, including those you signed up to, and the sign-up message if it is among those read.
+!indirizzo
+1. Press [[w_out]] next to a name, or tick several and use the button at the bottom.
+1. Confirm. The program sends the request the way the list asks for: to its website, or with an email from your mailbox.
+1. If a page of the website is needed, the program lets you open it. Then press [[w_web_done]].
+In [[w_tab_req]] you see what you have sent. Whoever still writes after 10 days is marked [[w_again]].
+In [[w_more]] you find [[w_erase]], which prepares the request provided for by the GDPR, and [[w_block]], which sends the next messages to Spam while the program is open and the mailbox stays connected.
+With Microsoft mailboxes the program cannot send: it prepares the email and you send it. Never reply to real spam: the sender would learn that you read it. That is why there is no button there.
 ## Opening a saved email
 Download the message from your webmail as an `.eml` file, then drag it onto the page or press [[m_eml_go]]. The program tells you what it thinks; you delete the message in your webmail.
 # Daily check
@@ -80,6 +90,7 @@ The [[nav_log]] page lists everything that happened. [[export_events]] saves the
 !registro
 # Updates
 In [[nav_settings]] press [[upd_check]]. The program downloads the new version, checks that it is authentic and installs it. Mailboxes, log and settings stay. If something fails, the version you had remains.
+The program looks for a new version every time you open it and, if there is one, shows the [[upd_now]] button at the top. From 0.3 or earlier, install 0.4 by hand, over the one you have.
 # Command line
 ```
 wbm 203.0.113.25          checks a server
@@ -99,6 +110,6 @@ On Windows the command is `wbm.exe`, in the program folder. On Linux it is `wbm`
 On Windows use the app settings: at the end you choose whether to delete your data too. On Mac and Linux, and in the portable version, first press [[wipe]] in [[nav_settings]] if you do not want to leave anything, then remove the program.
 # Privacy, terms and support
 Mailboxes, results, log and settings stay on your computer. To run the checks, the program asks the list operators, through DNS, about the server address and the domain: never the email address. At each installation or update it sends one anonymous message, which you can turn off in [[nav_settings]]. Daily statistics are optional and off.
-In [[nav_mail]] messages are read on your computer and are not kept. The password goes only to your mail server; if you choose [[m_remember]] it stays encrypted on your computer. The program asks the active lists only about the servers that sent the messages and the domains of senders and links. If you sign in on your service’s page, such as Microsoft, the program does not see the password: it receives a permission, which you can remove in your account.
+In [[nav_mail]] messages are read on your computer and are not kept. The password goes only to your mail server; if you choose [[m_remember]] it stays encrypted on your computer. The program asks the active lists only about the servers that sent the messages and the domains of senders and links. If you sign in on your service’s page, such as Microsoft, the program does not see the password: it receives a permission, which you can remove in your account. Removal requests are sent only after you confirm: the list’s website sees your IP address, whoever receives the email sees your address.
 The full terms are in [[nav_support]], [[license]], and in the file `LICENZA-LICENSE.txt`. For problems, ideas or questions use [[nav_support]] or write to **support@wolmuti.com**.
 The names of the lists and of other products are used only to say what is checked and belong to their owners. Wolmuti is not connected to them nor endorsed by them.

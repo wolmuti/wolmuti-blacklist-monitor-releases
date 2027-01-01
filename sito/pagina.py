@@ -28,7 +28,7 @@ def pagina(l):
     nov = ''
     for n, x in enumerate(news):
         h, *r = [y for y in x.splitlines() if y.strip()]; punti = ''.join(f'<li>{e(y[2:])}</li>' for y in r if y.startswith('• ')); testo = ''.join(f'<p>{e(y)}</p>' for y in r if not y.startswith('• '))
-        nov += f'<h3{" style=" + chr(34) + "margin-top:26px" + chr(34) if n else ""}>{e(h.split()[1])}</h3><p class="nota" style="margin:2px 0 0">{t("prima" if n else "data")}</p>{testo}<ul>{punti}</ul>'
+        nov += f'<h3{" style=" + chr(34) + "margin-top:26px" + chr(34) if n else ""}>{e(h.split()[1])}</h3><p class="nota" style="margin:2px 0 0">{t("prima" if h.split()[1].startswith("0.1.") else "data")}</p>{testo}<ul>{punti}</ul>'
     lin = ''.join(li(P + f'Linux_{a}{x}', n) for a, x, n in (('x64', '.rpm', 'Fedora, openSUSE (.rpm)'), ('x64', '_Portable.tar.gz', t('port') + ' (.tar.gz)'), ('arm64', '.deb', 'ARM64: Ubuntu, Debian (.deb)'), ('arm64', '.rpm', 'ARM64: Fedora, openSUSE (.rpm)'), ('arm64', '_Portable.tar.gz', 'ARM64: ' + t('port').lower() + ' (.tar.gz)')))
     return f'''<div class="wbm" lang="{l}">
 <section><h1>Wolmuti Blacklist Monitor <span class="beta">BETA</span></h1><p class="ver">{t('ver')} {V}</p><p class="lead">{t('lead')}</p>
@@ -45,7 +45,7 @@ def pagina(l):
 <div class="pan" id="p-lin" role="tabpanel" aria-labelledby="t-lin">{btn(P + 'Linux_x64.deb', 'Linux', 'lreq')}{ul(lin)}<p class="nota">{t('lnota')}</p></div>
 </div><p class="nota">{t('accetti')}</p></section>
 <section><h2>{t('nov')}</h2><div class="box">{nov}</div></section>
-<section><h2>{t('sch')}</h2><div class="sch">{foto('inizio', 's1')}{foto('posta', 's2')}{foto('richieste', 's3')}</div></section>
+<section><h2>{t('sch')}</h2><div class="sch">{foto('inizio', 's1')}{foto('posta', 's2')}{foto('indirizzo', 's4')}{foto('richieste', 's3')}</div></section>
 <section><h2>{t('man')}</h2><div class="man">{''.join(f'<a class="btn{"" if x == l else " s"}" lang="{x}" href="{BASE}Wolmuti-Blacklist-Monitor-{V}-{x.upper()}.pdf">{nomi[x]} (PDF)</a>' for x in L)}</div></section>
 <section><h2>{t('lsa')}</h2>{det('dati', f'<p>{t("datix")}</p>')}{det('lic', f'<p>{t("licx")} <a href="{GIT}LICENZA-LICENSE.txt">{t("leggi")}</a></p>')}{det('imp', f'<p>{t("impx")} <a href="{GIT}SHA256.txt.asc">{t("fir")}</a> · <a href="{GIT}chiave-pubblica.asc">{t("chp")}</a></p><ul class="imp">' + ''.join(f'<li>{f}<code>{h}</code></li>' for f, h in sorted(sha.items()) if not f.startswith('LIC')) + '</ul>')}{det('mar', f'<p>{t("marx")}</p>')}{det('sic', f'<p>{t("sicx")}</p>')}{det('ass', f'<p>{t("assx")}</p>')}</section>
 <dialog id="demo" aria-label="{t('demodi')}"><div><span><b class="m">{t('demodi')}</b><small>{t('demoy')}</small></span><button class="btn" id="chiudi-demo">{t('chiudi')}</button></div><iframe title="{t('demodi')}"></iframe></dialog><dialog id="zoom"><img alt=""><button class="btn">{t('chiudi')}</button></dialog></div>'''

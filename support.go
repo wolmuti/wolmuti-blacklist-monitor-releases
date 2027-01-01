@@ -28,7 +28,21 @@ func pageURL() string {
 
 func apiURL(p string) string { return siteURL + "/wp-json/wolmuti/v1" + p }
 
-var httpc = &http.Client{Timeout: 20 * time.Second}
+// agent è il nome con cui il programma si presenta. Quello generico di Go è rifiutato da wolmuti.com (HTTP 403): per
+// questo le versioni fino alla 0.3.0-beta.1 non riuscivano ad aggiornarsi.
+func agent() string { return "WolmutiBlacklistMonitor/" + version }
+
+type named struct{ http.RoundTripper }
+
+func (n named) RoundTrip(r *http.Request) (*http.Response, error) {
+	if r.Header.Get("User-Agent") == "" {
+		r = r.Clone(r.Context())
+		r.Header.Set("User-Agent", agent())
+	}
+	return n.RoundTripper.RoundTrip(r)
+}
+
+var httpc = &http.Client{Timeout: 20 * time.Second, Transport: named{http.DefaultTransport}}
 
 func osName() string {
 	if runtime.GOOS == "darwin" {
@@ -48,7 +62,6 @@ func postJSON(p string, v any) error {
 		return err
 	}
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("User-Agent", "WolmutiBlacklistMonitor/"+version)
 	r, err := httpc.Do(req)
 	if err != nil {
 		return err

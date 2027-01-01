@@ -609,6 +609,7 @@ func (m *Manager) background() {
 			return
 		case <-t.C:
 			m.due()
+			m.guard()
 		}
 	}
 }

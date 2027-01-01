@@ -17,10 +17,10 @@ import (
 	"time"
 )
 
-var version = "0.3.0-beta.1"
+var version = "0.4.0-beta.1"
 
 // termsVersion aumenta quando cambia la licenza: il programma la mostra di nuovo.
-const termsVersion = 4
+const termsVersion = 5
 
 var (
 	dataDir  string
@@ -229,7 +229,7 @@ func serve(in instance, window, after bool) error {
 					logf("%v", err)
 				}
 			}
-			time.Sleep(6 * time.Hour)
+			time.Sleep(time.Hour)
 		}
 	}()
 	if after {

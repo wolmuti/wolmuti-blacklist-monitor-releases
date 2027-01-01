@@ -25,6 +25,7 @@ type Mail struct {
 	Text   string // testo visibile, anche quello ricavato dall'HTML
 	Links  []Link
 	Files  []string
+	Mails  []string // indirizzi nei collegamenti mailto:
 }
 
 type Link struct {
@@ -199,6 +200,10 @@ func (m *Mail) add(s string) {
 
 func (m *Mail) link(u, text string) {
 	p, err := url.Parse(strings.TrimSpace(u))
+	if err == nil && strings.EqualFold(p.Scheme, "mailto") && len(m.Mails) < 50 {
+		m.Mails = append(m.Mails, p.Opaque)
+		return
+	}
 	if err != nil || p.Scheme != "http" && p.Scheme != "https" || len(m.Links) >= 300 {
 		return
 	}

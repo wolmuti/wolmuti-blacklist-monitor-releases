@@ -2,6 +2,16 @@
 
 Le stesse novità sono nel programma in cinque lingue: `web/lang/*.json`, chiave `news_text`.
 
+## Versione 0.4.0-beta.1
+
+- Aggiunto: «Chi ha il tuo indirizzo» mostra i siti e le liste che hanno il tuo indirizzo e, con «Rimuovimi», chiede di toglierti. Puoi sceglierne più di uno.
+- Aggiunto: richiesta di cancellazione dei dati già scritta, in cinque lingue, e blocco dei mittenti che non smettono.
+- Aggiunto: accanto a ogni email il rischio in percentuale, con colore e parola.
+- Modificato: scegli la casella da un menù e vedi tutto lo spam in un elenco che scorre. La ricerca guarda insieme posta in arrivo e Spam, fino a 2.000 messaggi.
+- Corretto: il programma non riusciva ad aggiornarsi da solo. Installa questa versione a mano, sopra la precedente: dalle prossime basta un pulsante.
+- Corretto: fra le cartelle di Gmail compariva «[Gmail]», che non è una cartella.
+- Modificato: condizioni d’uso, per spiegare le richieste inviate dalla tua casella.
+
 ## Versione 0.3.0-beta.1
 
 - Aggiunto: per Gmail, Outlook.com, Hotmail e Microsoft 365 entri dalla pagina di Google o Microsoft, con la sua verifica in due passaggi. Il programma non vede la password.

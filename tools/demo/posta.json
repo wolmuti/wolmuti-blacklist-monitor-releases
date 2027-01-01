@@ -1,0 +1,360 @@
+{
+ "testi": {
+  "it": {
+   "pacco": "Il tuo pacco è fermo: paga 1,99 €",
+   "pacco_f": "pacco bloccato",
+   "fattura": "Fattura in allegato",
+   "banca": "Il tuo conto verrà sospeso oggi",
+   "banca_f": "conto sospeso",
+   "premio": "Hai vinto uno smartphone",
+   "premio_f": "hai vinto",
+   "cripto": "Raddoppia i tuoi risparmi in 7 giorni",
+   "disco": "Lo spazio della casella è finito",
+   "offerta": "Offerta riservata a te",
+   "sondaggio": "Rispondi a tre domande",
+   "benvenuto": "Benvenuto! Il tuo account è pronto",
+   "saldi": "Saldi: fino al 50% di sconto",
+   "notizie": "Le notizie della settimana",
+   "ordine": "Il tuo ordine è stato spedito"
+  },
+  "en": {
+   "pacco": "Your parcel is on hold: pay £1.99",
+   "pacco_f": "parcel on hold",
+   "fattura": "Invoice attached",
+   "banca": "Your account will be suspended today",
+   "banca_f": "account suspended",
+   "premio": "You have won a smartphone",
+   "premio_f": "you have won",
+   "cripto": "Double your savings in 7 days",
+   "disco": "Your mailbox storage is full",
+   "offerta": "An offer just for you",
+   "sondaggio": "Answer three questions",
+   "benvenuto": "Welcome! Your account is ready",
+   "saldi": "Sale: up to 50% off",
+   "notizie": "This week’s news",
+   "ordine": "Your order has been shipped"
+  },
+  "fr": {
+   "pacco": "Ton colis est bloqué : paie 1,99 €",
+   "pacco_f": "colis bloqué",
+   "fattura": "Facture en pièce jointe",
+   "banca": "Ton compte sera suspendu aujourd’hui",
+   "banca_f": "compte suspendu",
+   "premio": "Tu as gagné un smartphone",
+   "premio_f": "tu as gagné",
+   "cripto": "Double tes économies en 7 jours",
+   "disco": "L’espace de ta boîte est plein",
+   "offerta": "Une offre réservée pour toi",
+   "sondaggio": "Réponds à trois questions",
+   "benvenuto": "Bienvenue ! Ton compte est prêt",
+   "saldi": "Soldes : jusqu’à 50 % de réduction",
+   "notizie": "Les nouvelles de la semaine",
+   "ordine": "Ta commande a été expédiée"
+  },
+  "pt": {
+   "pacco": "A tua encomenda está retida: paga 1,99 €",
+   "pacco_f": "encomenda retida",
+   "fattura": "Fatura em anexo",
+   "banca": "A tua conta será suspensa hoje",
+   "banca_f": "conta suspensa",
+   "premio": "Ganhaste um smartphone",
+   "premio_f": "ganhaste",
+   "cripto": "Duplica as tuas poupanças em 7 dias",
+   "disco": "O espaço da tua caixa acabou",
+   "offerta": "Uma oferta só para ti",
+   "sondaggio": "Responde a três perguntas",
+   "benvenuto": "Bem-vindo! A tua conta está pronta",
+   "saldi": "Saldos: até 50% de desconto",
+   "notizie": "As notícias da semana",
+   "ordine": "A tua encomenda foi enviada"
+  },
+  "es": {
+   "pacco": "Tu paquete está retenido: paga 1,99 €",
+   "pacco_f": "paquete retenido",
+   "fattura": "Factura adjunta",
+   "banca": "Tu cuenta se suspenderá hoy",
+   "banca_f": "cuenta suspendida",
+   "premio": "Has ganado un smartphone",
+   "premio_f": "has ganado",
+   "cripto": "Duplica tus ahorros en 7 días",
+   "disco": "El espacio de tu buzón está lleno",
+   "offerta": "Una oferta solo para ti",
+   "sondaggio": "Responde a tres preguntas",
+   "benvenuto": "¡Bienvenido! Tu cuenta está lista",
+   "saldi": "Rebajas: hasta un 50 % de descuento",
+   "notizie": "Las noticias de la semana",
+   "ordine": "Tu pedido ha sido enviado"
+  }
+ },
+ "list": [
+  {
+   "id": 1,
+   "level": "spam",
+   "risk": 98,
+   "from": "contabile@forniture.example",
+   "name": "",
+   "subject": "fattura",
+   "h": 30,
+   "reasons": [
+    [
+     "listed",
+     "198.51.100.99 (SpamCop, PSBL)"
+    ],
+    [
+     "file",
+     "fattura.pdf.exe"
+    ]
+   ],
+   "dir": ""
+  },
+  {
+   "id": 2,
+   "level": "spam",
+   "risk": 96,
+   "from": "sicurezza@conto-avvisi.example",
+   "name": "Banca",
+   "subject": "banca",
+   "h": 9,
+   "reasons": [
+    [
+     "fake",
+     "conto-avvisi.example"
+    ],
+    [
+     "words",
+     "@banca_f"
+    ]
+   ],
+   "dir": "junk"
+  },
+  {
+   "id": 3,
+   "level": "spam",
+   "risk": 94,
+   "from": "avvisi@consegne-rapide.example",
+   "name": "Express",
+   "subject": "pacco",
+   "h": 5,
+   "reasons": [
+    [
+     "fake",
+     "consegne-rapide.example"
+    ],
+    [
+     "words",
+     "@pacco_f"
+    ]
+   ],
+   "dir": ""
+  },
+  {
+   "id": 4,
+   "level": "spam",
+   "risk": 92,
+   "from": "premi@vincite.example",
+   "name": "Premi",
+   "subject": "premio",
+   "h": 20,
+   "reasons": [
+    [
+     "domain",
+     "vincite.example"
+    ],
+    [
+     "words",
+     "@premio_f"
+    ]
+   ],
+   "dir": "junk"
+  },
+  {
+   "id": 5,
+   "level": "spam",
+   "risk": 89,
+   "from": "info@rendite.example",
+   "name": "",
+   "subject": "cripto",
+   "h": 52,
+   "reasons": [
+    [
+     "coin",
+     ""
+    ],
+    [
+     "listed",
+     "198.51.100.77 (PSBL)"
+    ]
+   ],
+   "dir": ""
+  },
+  {
+   "id": 6,
+   "level": "spam",
+   "risk": 85,
+   "from": "admin@posta-piena.example",
+   "name": "Webmail",
+   "subject": "disco",
+   "h": 70,
+   "reasons": [
+    [
+     "link",
+     "posta-piena.example"
+    ],
+    [
+     "notme",
+     ""
+    ]
+   ],
+   "dir": ""
+  },
+  {
+   "id": 7,
+   "level": "doubt",
+   "risk": 65,
+   "from": "news@promozioni.example",
+   "name": "Shop",
+   "subject": "offerta",
+   "h": 50,
+   "reasons": [
+    [
+     "unsigned",
+     "promozioni.example"
+    ],
+    [
+     "notme",
+     ""
+    ]
+   ],
+   "dir": ""
+  },
+  {
+   "id": 8,
+   "level": "doubt",
+   "risk": 50,
+   "from": "ciao@sondaggi.example",
+   "name": "Sondaggi",
+   "subject": "sondaggio",
+   "h": 90,
+   "reasons": [
+    [
+     "injunk",
+     ""
+    ]
+   ],
+   "dir": "junk"
+  }
+ ],
+ "who": [
+  {
+   "key": "negozio.example",
+   "name": "Negozio Verde",
+   "from": "news@negozio.example",
+   "kind": "news",
+   "how": "one",
+   "host": "negozio.example",
+   "risk": 9,
+   "count": 12,
+   "last": 26,
+   "signup": "benvenuto",
+   "since": 500,
+   "tag": "",
+   "contact": "privacy@negozio.example",
+   "blocked": false,
+   "mails": [
+    [
+     101,
+     "saldi",
+     26,
+     15
+    ],
+    [
+     102,
+     "ordine",
+     200,
+     3
+    ]
+   ]
+  },
+  {
+   "key": "giornale.example",
+   "name": "Il Giornalino",
+   "from": "redazione@giornale.example",
+   "kind": "news",
+   "how": "mail",
+   "host": "esci@giornale.example",
+   "risk": 3,
+   "count": 8,
+   "last": 12,
+   "signup": "",
+   "since": 0,
+   "tag": "",
+   "contact": "",
+   "blocked": false,
+   "mails": [
+    [
+     103,
+     "notizie",
+     12,
+     3
+    ]
+   ]
+  },
+  {
+   "key": "viaggi.example",
+   "name": "Viaggi Facili",
+   "from": "offerte@viaggi.example",
+   "kind": "news",
+   "how": "web",
+   "host": "www.viaggi.example",
+   "risk": 30,
+   "count": 5,
+   "last": 60,
+   "signup": "",
+   "since": 0,
+   "tag": "viaggi",
+   "contact": "",
+   "blocked": false,
+   "mails": [
+    [
+     104,
+     "saldi",
+     60,
+     30
+    ]
+   ]
+  },
+  {
+   "key": "palestra.example",
+   "name": "Palestra",
+   "from": "info@palestra.example",
+   "kind": "service",
+   "how": "",
+   "host": "",
+   "risk": 15,
+   "count": 2,
+   "last": 300,
+   "signup": "benvenuto",
+   "since": 690,
+   "tag": "",
+   "contact": "privacy@palestra.example",
+   "blocked": false,
+   "mails": [
+    [
+     105,
+     "benvenuto",
+     690,
+     15
+    ]
+   ]
+  }
+ ],
+ "reqs": [
+  {
+   "key": "giornale.example",
+   "name": "Il Giornalino",
+   "type": "unsub",
+   "how": "mail",
+   "h": 300
+  }
+ ]
+}

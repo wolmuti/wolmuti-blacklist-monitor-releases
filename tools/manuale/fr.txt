@@ -4,7 +4,7 @@
 # À quoi il sert
 Les e-mails qui finissent dans le spam partent souvent d’un serveur présent dans une liste de spam. Les listes ne contiennent pas les boîtes mail : elles contiennent le **serveur d’envoi** et, plus rarement, le **domaine**. Wolmuti Blacklist Monitor trouve ton serveur, contrôle les listes chaque jour, te dit quoi corriger et prépare le texte pour demander le retrait.
 C’est toujours toi qui envoies la demande. Les listes n’acceptent que les demandes faites par une personne, et aucun programme ne peut garantir ni accélérer un retrait.
-Il lit aussi tes messages, seulement si tu le demandes, trouve le spam et le met à la corbeille après ta confirmation.
+Il lit aussi tes messages, seulement si tu le demandes : il trouve le spam, le met à la corbeille après ta confirmation et te dit qui a ton adresse. Un bouton suffit pour demander ton retrait.
 > **Version bêta.** Le programme est gratuit et peut contenir des erreurs. Il est fourni sans garantie, dans les limites de la loi. Utilise-le seulement pour tes boîtes mail et domaines, ou avec l’autorisation de leur titulaire.
 # Installation
 | Ordinateur | Fichier | Comment le lancer
@@ -60,11 +60,12 @@ Ouvre [[nav_mail]]. Il y a deux façons.
 !collega
 ## Connecter la boîte
 1. Écris l’adresse et le mot de passe du webmail et choisis combien de jours regarder. Le programme trouve le serveur de messagerie.
-1. Appuie sur [[m_go]]. Le programme lit les messages reçus, 500 au maximum à chaque fois, et explique pourquoi chacun est suspect.
+1. Appuie sur [[m_go]]. Le programme lit les messages reçus, 2 000 au maximum à chaque fois, et explique pourquoi chacun est suspect.
 1. Décoche ce que tu veux garder et appuie sur **Mettre à la corbeille**. Le programme demande confirmation.
 !posta
 Les messages douteux ne sont pas cochés : à toi de décider. [[m_undo]] ramène les derniers déplacés. [[m_not]] retient que tu fais confiance à cet expéditeur. Le programme peut se tromper, comme tout filtre : regarde la liste avant de confirmer. Rien n’est supprimé pour toujours : c’est ton service de messagerie qui vide la corbeille.
-La première recherche regarde la boîte de réception. Ensuite, à côté de [[m_go]], choisis un autre dossier de la boîte, Spam compris, et le nombre de jours à regarder. La corbeille, les messages envoyés et les brouillons n’apparaissent pas.
+Si tu connectes plusieurs boîtes, choisis celle à afficher dans le menu [[w_box]]. La recherche couvre la boîte de réception et le spam ; dans [[m_where]], tu peux choisir un autre dossier. La corbeille, les messages envoyés et les brouillons n’apparaissent pas. La liste défile avec la barre sur le côté.
+À côté de chaque e-mail, tu vois le **risque en pourcentage** : jusqu’à 49 %, il est faible ; à partir de 50 %, moyen ; à partir de 80 %, élevé. C’est une estimation : ton avis compte aussi.
 Pour Gmail, appuie sur **Se connecter avec Google** ; pour Outlook.com, Hotmail et Microsoft 365, sur **Se connecter avec Microsoft** : leur page s’ouvre dans le navigateur, avec sa validation en deux étapes. Termine la connexion et reviens dans le programme.
 Google peut t’avertir qu’il n’a pas encore validé le programme. Pour continuer, ouvre les paramètres avancés et choisis Wolmuti Blacklist Monitor ; sinon, utilise un mot de passe d’application.
 Yahoo et iCloud demandent un **mot de passe d’application**, à créer dans ton compte : le programme affiche le lien vers les instructions. Tu peux aussi l’utiliser pour Gmail.
@@ -72,6 +73,15 @@ Libero et Virgilio, si tu as activé « Password Sicura », demandent le mot d
 ## Configuration manuelle
 Si le programme ne trouve pas le serveur, ou si tu veux choisir toi-même, appuie sur [[m_man]]. Copie depuis les instructions de ton fournisseur le serveur IMAP, la protection et le port : en général 993 avec SSL/TLS, 143 avec STARTTLS. Le nom d’utilisateur ne sert que s’il est différent de l’adresse. Le programme ne se connecte jamais sans protection.
 !manuale
+## Éviter le spam : qui a ton adresse
+Après la recherche, ouvre [[w_tab_who]]. Tu y trouves les listes et les sites qui t’écrivent, même ceux où l’inscription venait de toi, et le message d’inscription s’il est parmi ceux lus.
+!indirizzo
+1. Appuie sur [[w_out]] à côté d’un nom, ou coche-en plusieurs et utilise le bouton en bas.
+1. Confirme. Le programme envoie la demande comme la liste l’indique : à son site, ou par un e-mail depuis ta boîte.
+1. S’il faut une page du site, le programme te la fait ouvrir. Appuie ensuite sur [[w_web_done]].
+Dans [[w_tab_req]], tu vois ce que tu as envoyé. Ceux qui écrivent encore après 10 jours sont marqués [[w_again]].
+Dans [[w_more]], tu trouves [[w_erase]], qui prépare la demande prévue par le RGPD, et [[w_block]], qui envoie les prochains messages dans le spam tant que le programme est ouvert et que la boîte reste connectée.
+Avec les boîtes Microsoft, le programme ne peut pas envoyer : il prépare l’e-mail et tu l’envoies. Ne réponds jamais au vrai spam : l’expéditeur saurait que tu lis. C’est pourquoi il n’y a pas de bouton là.
 ## Ouvrir un e-mail enregistré
 Depuis le webmail, télécharge le message en fichier `.eml`, puis glisse-le dans la page ou appuie sur [[m_eml_go]]. Le programme te dit ce qu’il en pense ; c’est toi qui supprimes le message dans le webmail.
 # Contrôle quotidien
@@ -80,6 +90,7 @@ La page [[nav_log]] indique tout ce qui s’est passé. [[export_events]] enregi
 !registro
 # Mises à jour
 Dans [[nav_settings]], appuie sur [[upd_check]]. Le programme télécharge la nouvelle version, vérifie son authenticité et l’installe. Boîtes mail, journal et paramètres restent. En cas de problème, tu gardes la version que tu avais.
+Le programme cherche une nouvelle version à chaque ouverture et, s’il y en a une, affiche le bouton [[upd_now]] en haut. Depuis la 0.3 ou avant, installe la 0.4 à la main, par-dessus celle que tu as.
 # Ligne de commande
 ```
 wbm 203.0.113.25          contrôle un serveur
@@ -99,6 +110,6 @@ Sur Windows, la commande est `wbm.exe`, dans le dossier du programme. Sur Linux,
 Sur Windows, utilise les paramètres des applications : à la fin, tu choisis si tu veux aussi supprimer tes données. Sur Mac et Linux, et dans la version portable, appuie d’abord sur [[wipe]] dans [[nav_settings]] si tu ne veux rien laisser, puis retire le programme.
 # Confidentialité, conditions et assistance
 Boîtes mail, résultats, journal et paramètres restent sur ton ordinateur. Pour contrôler, le programme interroge les gestionnaires des listes, par DNS, sur l’adresse du serveur et le domaine : jamais sur l’adresse e-mail. À chaque installation ou mise à jour, il envoie un message anonyme, que tu peux désactiver dans [[nav_settings]]. Les statistiques quotidiennes sont facultatives et désactivées.
-Dans [[nav_mail]], les messages sont lus sur ton ordinateur et ne sont pas conservés. Le mot de passe va uniquement à ton serveur de messagerie ; si tu choisis [[m_remember]], il reste chiffré sur ton ordinateur. Le programme interroge les listes actives seulement sur les serveurs d’envoi et les domaines des expéditeurs et des liens. Si tu te connectes sur la page de ton service, comme Microsoft, le programme ne voit pas le mot de passe : il reçoit une autorisation, que tu peux retirer dans ton compte.
+Dans [[nav_mail]], les messages sont lus sur ton ordinateur et ne sont pas conservés. Le mot de passe va uniquement à ton serveur de messagerie ; si tu choisis [[m_remember]], il reste chiffré sur ton ordinateur. Le programme interroge les listes actives seulement sur les serveurs d’envoi et les domaines des expéditeurs et des liens. Si tu te connectes sur la page de ton service, comme Microsoft, le programme ne voit pas le mot de passe : il reçoit une autorisation, que tu peux retirer dans ton compte. Les demandes de retrait partent seulement après ta confirmation : le site de la liste voit ton adresse IP, celui qui reçoit l’e-mail voit ton adresse.
 Les conditions complètes sont dans [[nav_support]], [[license]], et dans le fichier `LICENZA-LICENSE.txt`. Pour un problème, une idée ou une question, utilise [[nav_support]] ou écris à **support@wolmuti.com**.
 Les noms des listes et d’autres produits sont cités seulement pour indiquer ce qui est contrôlé et appartiennent à leurs titulaires. Wolmuti n’est ni liée à eux ni approuvée par eux.

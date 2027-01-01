@@ -17,8 +17,8 @@ import (
 )
 
 const (
-	maxMails = 500 // messaggi guardati per volta
-	maxEmls  = 20  // email aperte insieme
+	maxMails = 2000 // messaggi guardati per volta
+	maxEmls  = 20   // email aperte insieme
 )
 
 // MailAccount è una casella collegata. La password non sta mai qui.
@@ -35,11 +35,29 @@ type MailAccount struct {
 
 	Folder  string         `json:"folder,omitempty"` // dove si è cercato l'ultima volta; vuoto = posta in arrivo
 	Folders []posta.Folder `json:"folders,omitempty"`
+
+	Reqs  []MailReq `json:"reqs,omitempty"`  // richieste di essere tolti, già partite
+	Block []string  `json:"block,omitempty"` // mittenti che vanno da soli nello spam
+	Guard int64     `json:"guard,omitempty"` // ultima volta in cui si sono cercati
 }
+
+const bothFolders = "*" // posta in arrivo e spam insieme
 
 type found struct {
 	posta.Verdict
-	UID uint32 `json:"uid"`
+	ID  int    `json:"id"`
+	Dir string `json:"dir"` // junk se sta già nello spam
+}
+
+// where dice dove sta un messaggio guardato dall'ultima ricerca.
+type where struct {
+	dir string
+	uid uint32
+}
+
+type undoStep struct {
+	mv   posta.Moved
+	back string // cartella da cui venivano
 }
 
 // session è ciò che si sa di una casella finché il programma resta aperto.
@@ -50,14 +68,14 @@ type session struct {
 	done  int
 	total int
 	err   string
-	seen  int // messaggi guardati, -1 se la ricerca non è ancora stata fatta
-	valid uint32
+	seen  int               // messaggi guardati, -1 se la ricerca non è ancora stata fatta
+	valid map[string]uint32 // per ogni cartella guardata
+	at    map[int]where
 	list  []found
-	from  string // cartella dove sono i messaggi trovati
+	who   []*sender // chi ha l'indirizzo
 	trash string
 	junk  string
-	undo  posta.Moved
-	back  string // cartella da cui venivano gli ultimi spostati
+	undo  []undoStep
 	undoN int
 	where string // trash o junk: dove sono andati gli ultimi
 }
@@ -67,10 +85,11 @@ type mailBox struct {
 	ses  map[string]*session
 	dial func(ctx context.Context, a MailAccount) (*posta.Client, error)
 	try  func(ctx context.Context, host string) bool
+	post func(ctx context.Context, a MailAccount, pass, token string, l posta.Letter) error
 }
 
 func newMailBox() *mailBox {
-	return &mailBox{ses: map[string]*session{}, try: posta.Try, dial: func(ctx context.Context, a MailAccount) (*posta.Client, error) {
+	return &mailBox{ses: map[string]*session{}, try: posta.Try, post: postLetter, dial: func(ctx context.Context, a MailAccount) (*posta.Client, error) {
 		return posta.Dial(ctx, net.JoinHostPort(a.Host, strconv.Itoa(cmp.Or(a.Port, 993))), a.Start, &tls.Config{ServerName: a.Host, MinVersion: tls.VersionTLS12})
 	}}
 }
@@ -98,6 +117,10 @@ type mailView struct {
 	Moved int     `json:"moved"`
 	Where string  `json:"where"`
 	Junk  bool    `json:"junk"`
+
+	Who    []sender `json:"who"`
+	Send   bool     `json:"send"`   // può spedire le richieste da questa casella
+	Waited int64    `json:"waited"` // millisecondi dopo cui chi scrive ancora non ha rispettato la richiesta
 }
 
 // mailViews si chiama con m.mu bloccato.
@@ -107,7 +130,22 @@ func (m *Manager) mailViews() []mailView {
 	defer m.mail.mu.Unlock()
 	for _, a := range m.cfg.Mail {
 		s := m.mail.get(a.Email)
-		v := mailView{*a, s.pass != "" || a.Saved, s.busy, s.step, s.done, s.total, s.err, s.seen, append([]found{}, s.list...), len(s.undo.UIDs), s.undoN, s.where, s.junk != "" && s.junk != s.from}
+		v := mailView{MailAccount: *a, Ready: s.pass != "" || a.Saved, Busy: s.busy && s.step != "guard", Step: s.step, Done: s.done, Total: s.total, Err: s.err, Seen: s.seen,
+			List: append([]found{}, s.list...), Moved: s.undoN, Where: s.where, Junk: s.junk != "", Who: []sender{}, Send: canSend(*a), Waited: unsubWait.Milliseconds()}
+		v.Reqs, v.Block = append([]MailReq{}, a.Reqs...), nil
+		for _, u := range s.undo {
+			v.Undo += len(u.mv.UIDs)
+		}
+		if v.Busy { // mentre si lavora l'elenco non si mostra: non si rimanda a ogni passo
+			out = append(out, v)
+			out[len(out)-1].List = []found{}
+			continue
+		}
+		for _, w := range s.who {
+			x := *w
+			x.Blocked = slices.Contains(a.Block, x.Key)
+			v.Who = append(v.Who, x)
+		}
 		out = append(out, v)
 	}
 	return out
@@ -259,7 +297,7 @@ func (m *Manager) join(n MailAccount, pass string, in connectIn) (any, error) {
 		a = &MailAccount{Email: email}
 		m.cfg.Mail = append(m.cfg.Mail, a)
 	}
-	n.Saved, n.Last, n.Folder, n.Folders = saved, a.Last, a.Folder, a.Folders
+	n.Saved, n.Last, n.Folder, n.Folders, n.Reqs, n.Block = saved, a.Last, a.Folder, a.Folders, a.Reqs, a.Block
 	*a = n
 	m.save()
 	m.mu.Unlock()
@@ -331,7 +369,9 @@ func (m *Manager) job(email, step string, work func(ctx context.Context, c *post
 		s.busy, s.step = false, ""
 		if err != nil {
 			logf("posta (%s): %v", step, err)
-			if s.err = mailErr(err); errors.Is(err, errPass) {
+			if s.err = mailErr(err); step == "guard" && !errors.Is(err, errPass) && !errors.Is(err, posta.ErrLogin) {
+				s.err = "" // un controllo che l'utente non ha chiesto: si riprova più tardi
+			} else if errors.Is(err, errPass) {
 				s.err = T("m_e_pass")
 			}
 			if a.Web != "" && (errors.Is(err, errPass) || errors.Is(err, posta.ErrLogin)) {
@@ -378,8 +418,8 @@ func (m *Manager) scan(email string, days int, folder string) error {
 		if err != nil {
 			return err
 		}
-		from := cmp.Or(folder, a.Folder, "INBOX")
-		ok := from == "INBOX" || slices.ContainsFunc(f.All, func(g posta.Folder) bool { return g.ID == from })
+		from := cmp.Or(folder, a.Folder, bothFolders)
+		ok := from == "INBOX" || from == bothFolders || slices.ContainsFunc(f.All, func(g posta.Folder) bool { return g.ID == from })
 		m.mu.Lock()
 		if p := m.account(email); p != nil {
 			if p.Folders, p.Folder = f.All, from; !ok {
@@ -395,63 +435,84 @@ func (m *Manager) scan(email string, days int, folder string) error {
 		if err = c.Known(f.Sent, year, 1000, k.Known); err != nil { // senza queste notizie si va avanti lo stesso
 			logf("posta inviata non letta: %v", err)
 		}
+		junked := map[string]bool{}
 		if from != f.Junk { // dentro lo spam questo indizio varrebbe per tutti
-			if err = c.Junked(f.Junk, year, 300, k.Junk); err != nil {
+			if err = c.Junked(f.Junk, year, 300, junked); err != nil {
 				logf("cartella dello spam non letta: %v", err)
 			}
 		}
-		valid, err := c.Open(from, false, 0)
-		if err != nil {
-			return err
+		dirs := []string{from}
+		if from == bothFolders {
+			if dirs = []string{"INBOX"}; f.Junk != "" {
+				dirs = append(dirs, f.Junk)
+			}
 		}
-		ids, err := c.Recent(m.now().AddDate(0, 0, -days), maxMails)
-		if err != nil {
-			return err
-		}
-		m.mail.mu.Lock()
-		s.total = len(ids)
-		m.mail.mu.Unlock()
+		valid, at, who := map[string]uint32{}, map[int]where{}, sources{}
 		var out []found
-		n := 0
-		// Le domande alle liste non devono tenere fermo il collegamento: prima si legge un gruppo, poi lo si giudica.
-		for part := range slices.Chunk(ids, 20) {
-			var raws []posta.Raw
-			if err = c.Read(part, func(r posta.Raw) { raws = append(raws, r) }); err != nil {
+		n, id, total := 0, 0, 0
+		for _, dir := range dirs {
+			k.InJunk, k.Junk = dir == f.Junk, junked
+			if k.InJunk {
+				k.Junk = nil
+			}
+			if valid[dir], err = c.Open(dir, false, 0); err != nil {
 				return err
 			}
-			for _, r := range raws {
-				g, _ := posta.Parse(r.Data)
-				for _, x := range r.Files {
-					if !slices.Contains(g.Files, x) {
-						g.Files = append(g.Files, x)
+			ids, err := c.Recent(m.now().AddDate(0, 0, -days), maxMails-total)
+			if err != nil {
+				return err
+			}
+			total += len(ids)
+			m.mail.mu.Lock()
+			s.total = total
+			m.mail.mu.Unlock()
+			// Le domande alle liste non devono tenere fermo il collegamento: prima si legge un gruppo, poi lo si giudica.
+			for part := range slices.Chunk(ids, 20) {
+				var raws []posta.Raw
+				if err = c.Read(part, func(r posta.Raw) { raws = append(raws, r) }); err != nil {
+					return err
+				}
+				for _, r := range raws {
+					g, _ := posta.Parse(r.Data)
+					for _, x := range r.Files {
+						if !slices.Contains(g.Files, x) {
+							g.Files = append(g.Files, x)
+						}
+					}
+					v := k.Check(ctx, g)
+					if !r.At.IsZero() {
+						v.At = r.At.UnixMilli()
+					}
+					id++
+					at[id] = where{dir, r.UID}
+					who.add(id, g, v, email)
+					if v.Level != posta.Clean {
+						x := found{Verdict: v, ID: id}
+						if k.InJunk {
+							x.Dir = "junk"
+						}
+						out = append(out, x)
 					}
 				}
-				v := k.Check(ctx, g)
-				if !r.At.IsZero() {
-					v.At = r.At.UnixMilli()
+				if ctx.Err() != nil {
+					return ctx.Err()
 				}
-				if v.Level != posta.Clean {
-					out = append(out, found{v, r.UID})
-				}
+				n += len(part)
+				m.mail.mu.Lock()
+				s.done = n
+				m.mail.mu.Unlock()
+				m.mailPush()
 			}
-			if ctx.Err() != nil {
-				return ctx.Err()
-			}
-			n += len(part)
-			m.mail.mu.Lock()
-			s.done = n
-			m.mail.mu.Unlock()
-			m.mailPush()
 		}
 		slices.SortStableFunc(out, func(a, b found) int {
-			if a.Level != b.Level {
-				return strings.Compare(b.Level, a.Level) // spam prima di doubt
+			if a.Risk != b.Risk {
+				return b.Risk - a.Risk
 			}
 			return int(min(1, max(-1, b.At-a.At)))
 		})
 		m.mail.mu.Lock()
-		s.seen, s.valid, s.list, s.trash, s.junk = len(ids), valid, out, f.Trash, f.Junk
-		s.from, s.undo, s.undoN, s.where = from, posta.Moved{}, 0, ""
+		s.seen, s.valid, s.at, s.list, s.trash, s.junk = total, valid, at, out, f.Trash, f.Junk
+		s.who, s.undo, s.undoN, s.where = who.list(k.Known), nil, 0, ""
 		m.mail.mu.Unlock()
 		m.mu.Lock()
 		if p := m.account(email); p != nil {
@@ -463,14 +524,20 @@ func (m *Manager) scan(email string, days int, folder string) error {
 	})
 }
 
-// move sposta nel cestino, o nella cartella dello spam, solo messaggi trovati dall'ultima ricerca e scelti dall'utente.
-func (m *Manager) move(email string, uids []uint32, to string) error {
+// move sposta nel cestino, o nella cartella dello spam, solo messaggi guardati dall'ultima ricerca e scelti dall'utente:
+// quelli dell'elenco (ids) e quelli di un mittente (key).
+func (m *Manager) move(email string, ids []int, key, to string) error {
 	m.mail.mu.Lock()
 	s := m.mail.get(email)
-	var pick []uint32
+	ok := map[int]bool{}
 	for _, f := range s.list {
-		if slices.Contains(uids, f.UID) {
-			pick = append(pick, f.UID)
+		ok[f.ID] = slices.Contains(ids, f.ID)
+	}
+	for _, w := range s.who {
+		if key != "" && w.Key == key {
+			for _, i := range w.ids {
+				ok[i] = true
+			}
 		}
 	}
 	dest := s.trash
@@ -479,26 +546,43 @@ func (m *Manager) move(email string, uids []uint32, to string) error {
 	} else {
 		to = "trash"
 	}
-	valid, from := s.valid, s.from
+	pick, moved := map[string][]uint32{}, map[int]bool{}
+	for i, y := range ok {
+		if w, in := s.at[i]; y && in && w.dir != dest {
+			pick[w.dir], moved[i] = append(pick[w.dir], w.uid), true
+		}
+	}
+	valid := s.valid
 	m.mail.mu.Unlock()
-	if len(pick) == 0 || dest == "" || dest == from {
+	if len(pick) == 0 || dest == "" {
 		return errors.New(T("m_e_pick"))
 	}
 	return m.job(email, "move", func(ctx context.Context, c *posta.Client, a MailAccount, s *session) error {
-		if _, err := c.Open(from, true, valid); err != nil {
-			return err
-		}
-		mv, _, err := c.Move(pick, dest)
-		if err != nil {
-			return err
-		}
 		m.mail.mu.Lock()
-		s.list = slices.DeleteFunc(s.list, func(f found) bool { return slices.Contains(pick, f.UID) })
-		s.undo, s.undoN, s.where, s.back = mv, len(pick), to, from
+		s.undo, s.undoN, s.where = nil, 0, to
 		m.mail.mu.Unlock()
-		m.mu.Lock()
-		m.event(&Box{Email: email}, "mail_"+to, TN("m_mails", len(pick)))
-		m.mu.Unlock()
+		for dir, uids := range pick {
+			if _, err := c.Open(dir, true, valid[dir]); err != nil {
+				return err
+			}
+			mv, _, err := c.Move(uids, dest)
+			if err != nil {
+				return err
+			}
+			gone := func(i int) bool { return moved[i] && s.at[i].dir == dir }
+			m.mail.mu.Lock()
+			s.undo, s.undoN = append(s.undo, undoStep{mv, dir}), s.undoN+len(uids)
+			s.list = slices.DeleteFunc(s.list, func(f found) bool { return gone(f.ID) })
+			for _, w := range s.who {
+				w.ids = slices.DeleteFunc(w.ids, gone)
+				w.Mails = slices.DeleteFunc(slices.Clone(w.Mails), func(l mailLite) bool { return gone(l.ID) })
+				w.Count = len(w.ids)
+			}
+			m.mail.mu.Unlock()
+			m.mu.Lock()
+			m.event(&Box{Email: email}, "mail_"+to, TN("m_mails", len(uids)))
+			m.mu.Unlock()
+		}
 		return nil
 	})
 }
@@ -507,23 +591,34 @@ func (m *Manager) move(email string, uids []uint32, to string) error {
 func (m *Manager) restore(email string) error {
 	m.mail.mu.Lock()
 	s := m.mail.get(email)
-	mv, back := s.undo, s.back
+	steps, n := slices.Clone(s.undo), 0
 	m.mail.mu.Unlock()
-	if len(mv.UIDs) == 0 {
+	for _, u := range steps {
+		n += len(u.mv.UIDs)
+	}
+	if n == 0 {
 		return errors.New(T("m_e_undo"))
 	}
 	return m.job(email, "move", func(ctx context.Context, c *posta.Client, a MailAccount, s *session) error {
-		if _, err := c.Open(mv.Folder, true, mv.Valid); err != nil {
-			return err
-		}
-		if _, _, err := c.Move(mv.UIDs, back); err != nil {
-			return err
+		for _, u := range steps {
+			if len(u.mv.UIDs) == 0 {
+				continue
+			}
+			if _, err := c.Open(u.mv.Folder, true, u.mv.Valid); err != nil {
+				return err
+			}
+			if _, _, err := c.Move(u.mv.UIDs, u.back); err != nil {
+				return err
+			}
+			m.mail.mu.Lock()
+			s.undo = s.undo[1:] // se ci si ferma a metà, il resto si può ancora rimettere a posto
+			m.mail.mu.Unlock()
 		}
 		m.mail.mu.Lock()
-		s.undo, s.undoN, s.where, s.seen, s.list = posta.Moved{}, 0, "", -1, nil // i numeri dei messaggi sono cambiati
+		s.undo, s.undoN, s.where, s.seen, s.list, s.who, s.at = nil, 0, "", -1, nil, nil, nil // i numeri dei messaggi sono cambiati
 		m.mail.mu.Unlock()
 		m.mu.Lock()
-		m.event(&Box{Email: email}, "mail_back", TN("m_mails", len(mv.UIDs)))
+		m.event(&Box{Email: email}, "mail_back", TN("m_mails", n))
 		m.mu.Unlock()
 		m.hub.send("done", T("ev_mail_back"))
 		return nil

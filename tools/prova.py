@@ -29,6 +29,7 @@ class Site(http.server.BaseHTTPRequestHandler):
     def do_POST(self): LOG.append(self.path + ' ' + self.rfile.read(int(self.headers.get('Content-Length', 0))).decode()); self.out(200, b'{"ok":true}')
     def do_DELETE(self): self.out(200, b'{}')
     def do_GET(self):
+        if self.headers.get('User-Agent', '').startswith('Go-http-client'): return self.out(403, b'') # come fa wolmuti.com
         if '/versione' in self.path: return self.out(200, json.dumps({'versione': V}).encode())
         p = os.path.join(serve['dir'], os.path.basename(urllib.parse.unquote(self.path)))
         if self.path.startswith('/scarica/') and os.path.isfile(p): return self.out(200, open(p, 'rb').read(), 'application/octet-stream')

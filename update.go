@@ -48,6 +48,7 @@ type updFile struct {
 type updater struct {
 	mu  sync.Mutex
 	st  updInfo
+	at  time.Time // ultimo controllo
 	hub *hub
 }
 
@@ -98,7 +99,22 @@ func newer(a, b string) bool {
 	return len(p) > len(q)
 }
 
+// peek controlla quando si apre la finestra, al massimo una volta ogni mezz'ora.
+func (u *updater) peek() {
+	u.mu.Lock()
+	old := time.Since(u.at) > 30*time.Minute && !u.st.Busy
+	u.mu.Unlock()
+	if old {
+		if _, err := u.check(); err != nil {
+			logf("%v", err)
+		}
+	}
+}
+
 func (u *updater) check() (updInfo, error) {
+	u.mu.Lock()
+	u.at = time.Now()
+	u.mu.Unlock()
 	r, err := httpc.Get(apiURL("/versione?app=" + appID))
 	if err != nil {
 		return updInfo{}, errors.New(T("v_check_ko", "e", errText(err)))
@@ -217,7 +233,7 @@ func (u *updater) run(a *App, ver string, step func(string)) error {
 }
 
 func fetch(f updFile, dst string, step func(string)) error {
-	c := &http.Client{Timeout: 30 * time.Minute}
+	c := &http.Client{Timeout: 30 * time.Minute, Transport: httpc.Transport}
 	r, err := c.Get(fileURL(f.Name))
 	if err != nil {
 		return err
