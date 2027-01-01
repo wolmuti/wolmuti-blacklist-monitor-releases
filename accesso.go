@@ -190,7 +190,7 @@ func (m *Manager) enterBox(ctx context.Context, in connectIn) (any, error) {
 		logf("%v", err)
 		return nil, errors.New(T("m_e_web"))
 	}
-	c, err := m.mail.dial(ctx, h.Name)
+	c, err := m.mail.dial(ctx, MailAccount{Host: h.Name})
 	if err == nil {
 		err = c.LoginToken(email, t.Access)
 		c.Close()

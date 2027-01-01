@@ -64,7 +64,12 @@ Abre [[nav_mail]]. Há duas formas.
 1. Tira o visto ao que queres manter e prime **Mover para o lixo**. O programa pede confirmação.
 !posta
 As mensagens duvidosas não estão assinaladas: decides tu. [[m_undo]] traz de volta as últimas movidas. [[m_not]] recorda que confias nesse remetente. O programa pode enganar-se, como qualquer filtro: vê a lista antes de confirmar. Nada é apagado para sempre: é o teu serviço de correio que esvazia o lixo.
-Gmail, Yahoo e iCloud pedem uma **palavra-passe de aplicação**, que se cria na tua conta: o programa mostra a ligação para as instruções. Outlook.com, Hotmail e Microsoft 365 não deixam entrar outros programas com a palavra-passe: usa os emails guardados.
+A primeira pesquisa vê a caixa de entrada. Depois, ao lado de [[m_go]], escolhe outra pasta da caixa, Spam incluída, e quantos dias ver. Lixo, correio enviado e rascunhos não aparecem.
+Gmail, Yahoo e iCloud pedem uma **palavra-passe de aplicação**, que se cria na tua conta: o programa mostra a ligação para as instruções. Para Outlook.com, Hotmail e Microsoft 365 prime **Entrar com Microsoft**: abre-se a página da Microsoft no navegador, com a sua verificação em dois passos. Completa a entrada e volta ao programa.
+Libero e Virgilio, se ativaste a «Password Sicura», pedem a palavra-passe específica para aplicações: também aqui aparece a ligação. TIM, Alice e Tin podem aceitar outros programas só a partir de uma linha TIM.
+## Configuração manual
+Se o programa não encontrar o servidor, ou se quiseres escolher tu, prime [[m_man]]. Copia das instruções do teu fornecedor o servidor IMAP, a proteção e a porta: normalmente 993 com SSL/TLS, 143 com STARTTLS. O nome de utilizador só é preciso se for diferente do email. O programa nunca se liga sem proteção.
+!manuale
 ## Abrir um email guardado
 No webmail descarrega a mensagem como ficheiro `.eml`, depois arrasta-o para a página ou prime [[m_eml_go]]. O programa diz-te o que acha; a mensagem apagas tu no webmail.
 # Verificação diária
@@ -83,6 +88,7 @@ No Windows o comando é `wbm.exe`, na pasta do programa. No Linux instalado é `
 | Problema | O que fazer
 | Muitas listas sem resposta | Algumas recusam os DNS públicos. Tenta com os DNS do teu fornecedor de Internet.
 | A palavra-passe do correio não é aceite | Verifica se o IMAP está ativo no webmail e se é precisa uma palavra-passe de aplicação.
+| A Microsoft pede a aprovação de um administrador | A caixa é de uma empresa ou de uma escola: pede a quem a gere. Entretanto podes verificar emails guardados.
 | O ficheiro .eml não serve | Guarda-o a partir da caixa que recebeu o email, não do correio enviado.
 | A assinatura DKIM não é encontrada | Usa um email recebido, ou escreve o seletor à mão em [[edit_server]].
 | Mudei o DNS mas o resultado é igual | As alterações podem demorar algumas horas. Tenta mais tarde.
@@ -91,6 +97,6 @@ No Windows o comando é `wbm.exe`, na pasta do programa. No Linux instalado é `
 No Windows usa as definições das aplicações: no fim escolhes se queres apagar também os teus dados. No Mac e no Linux, e na versão portátil, prime primeiro [[wipe]] em [[nav_settings]] se não quiseres deixar nada, depois remove o programa.
 # Privacidade, condições e assistência
 Caixas de correio, resultados, registo e definições ficam no teu computador. Para verificar, o programa pergunta aos gestores das listas, através de DNS, pelo endereço do servidor e pelo domínio: nunca pelo endereço de email. Em cada instalação ou atualização envia uma mensagem anónima, que podes desligar em [[nav_settings]]. As estatísticas diárias são facultativas e estão desligadas.
-Em [[nav_mail]] as mensagens são lidas no teu computador e não ficam guardadas. A palavra-passe vai só para o servidor do teu correio; se escolheres [[m_remember]], fica cifrada no teu computador. O programa pergunta às listas ativas só pelos servidores que enviaram as mensagens e pelos domínios de remetentes e ligações.
+Em [[nav_mail]] as mensagens são lidas no teu computador e não ficam guardadas. A palavra-passe vai só para o servidor do teu correio; se escolheres [[m_remember]], fica cifrada no teu computador. O programa pergunta às listas ativas só pelos servidores que enviaram as mensagens e pelos domínios de remetentes e ligações. Se entrares na página do teu serviço, como a Microsoft, o programa não vê a palavra-passe: recebe uma permissão, que podes retirar na tua conta.
 As condições completas estão em [[nav_support]], [[license]], e no ficheiro `LICENZA-LICENSE.txt`. Para problemas, ideias ou perguntas usa [[nav_support]] ou escreve para **support@wolmuti.com**.
 Os nomes das listas e de outros produtos são citados só para indicar o que se verifica e pertencem aos respetivos titulares. A Wolmuti não está ligada a eles nem é aprovada por eles.

@@ -32,7 +32,7 @@ La versione si cambia in `main.go`, le novità in `web/lang/*.json` e `CHANGELOG
 - La password va solo al server della posta, con certificato valido. Se il server trovato è di un altro dominio l'utente lo conferma prima. Non finisce in impostazioni, registro o finestra.
 - I messaggi non si salvano e non si mandano a nessuno.
 - Ogni indizio ha un codice con un testo `r_CODICE` nelle cinque lingue. Da 5 punti è spam, da 3 è dubbio. Chi l'utente conosce o dichiara fidato non viene proposto.
-- Microsoft accetta solo OAuth con un'applicazione registrata: finché non c'è, si usano le email salvate.
+- Microsoft accetta solo OAuth: si entra dalla sua pagina (vedi «Accesso dalla pagina del provider»). L'applicazione è registrata in Microsoft Entra come «Wolmuti Blacklist Monitor». Le caselle aziendali possono chiedere l'approvazione dell'amministratore.
 - Prova con un vero Dovecot: `WBM_IMAP=127.0.0.1:10993 WBM_CERT=cert.pem go test ./posta -run Dovecot` (password `segreta`).
 
 ## Installazione

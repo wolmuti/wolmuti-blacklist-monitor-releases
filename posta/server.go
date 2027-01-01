@@ -32,7 +32,10 @@ type Host struct {
 	Help string `json:"help"` // pagina ufficiale che spiega come si crea la password
 	Web  string `json:"web"`  // WebGoogle, WebMicrosoft o vuoto
 	Big  bool   `json:"big"`  // servizio di posta per tutti: il dominio non è dell'utente
-	Sure bool   `json:"-"`    // si può mandare la password senza chiedere conferma
+	Port int    `json:"-"`    // 0 = 993
+	// StartTLS: la cifratura comincia dopo il saluto del server. Di solito è la porta 143.
+	StartTLS bool `json:"-"`
+	Sure     bool `json:"-"` // si può mandare la password senza chiedere conferma
 }
 
 // known: i servizi più usati. Indirizzi dei server verificati il 31/12/2026 su Thunderbird ISPDB e sulle guide dei gestori.
@@ -46,8 +49,11 @@ var known = []struct {
 	{Host{Name: "imap.mail.yahoo.com", Need: NeedApp, Help: "https://help.yahoo.com/kb/SLN15241.html"}, "yahoo.com yahoo.it yahoo.fr yahoo.es yahoo.co.uk yahoo.com.br yahoo.de ymail.com rocketmail.com", "yahoodns.net"},
 	{Host{Name: "imap.aol.com", Need: NeedApp}, "aol.com aol.it aol.fr aol.es", ""},
 	{Host{Name: "imap.mail.me.com", Need: NeedApp, Help: "https://support.apple.com/102654"}, "icloud.com me.com mac.com", "icloud.com"},
-	{Host{Name: "imapmail.libero.it"}, "libero.it iol.it blu.it inwind.it giallo.it", ""},
-	{Host{Name: "in.virgilio.it"}, "virgilio.it", ""},
+	{Host{Name: "imapmail.libero.it", Help: "https://aiuto.libero.it/articolo/sicurezza/password-sicura-specifica-applicazioni-client/"}, "libero.it iol.it blu.it inwind.it giallo.it", ""},
+	{Host{Name: "in.virgilio.it", Help: "https://aiuto.virgilio.it/articolo/sicurezza/password-sicura-specifica-applicazioni-client/"}, "virgilio.it", ""},
+	{Host{Name: "imap.tim.it", Port: 143, StartTLS: true}, "tim.it", ""},
+	{Host{Name: "in.alice.it", Port: 143, StartTLS: true}, "alice.it", ""},
+	{Host{Name: "imaps.tin.it", Port: 143, StartTLS: true}, "tin.it", ""},
 	{Host{Name: "imap.tiscali.it"}, "tiscali.it", ""},
 	{Host{Name: "in.email.it"}, "email.it", ""},
 	{Host{Name: "imap.fastwebnet.it"}, "fastwebnet.it", ""},

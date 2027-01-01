@@ -1,6 +1,6 @@
 WOLMUTI BLACKLIST MONITOR (BETA)
 LICENÇA E CONDIÇÕES DE UTILIZAÇÃO DA VERSÃO BETA
-Versão das condições: 3 - 1 de janeiro de 2027
+Versão das condições: 4 - 1 de janeiro de 2027
 
 Ao instalar, abrir ou usar o Wolmuti Blacklist Monitor (o «Software»), aceitas estas condições. Se não as aceitares, não instales nem uses o Software.
 
@@ -24,7 +24,7 @@ Podes usar o Software só para caixas de correio, domínios e servidores teus, o
 
 7. OS TEUS DADOS
 As caixas de correio, os servidores, os resultados, o registo e as definições ficam no teu computador. A verificação das listas não pede a palavra-passe da caixa e não lê as mensagens. Para a fazer, o teu computador pergunta aos gestores das listas, através do serviço DNS que usas, pelo endereço do servidor e pelo domínio: eles e o serviço DNS podem ver estas perguntas, nunca o teu endereço de email.
-A função «Encontrar spam» lê as mensagens só se a iniciares, ligando a caixa ou abrindo emails guardados. A análise é feita no teu computador e o Software não conserva as mensagens. A palavra-passe é enviada só ao servidor do teu correio, por uma ligação segura, e fica guardada, cifrada no teu computador, só se o escolheres. O Software pergunta às listas ativas só pelos endereços dos servidores que enviaram as mensagens e pelos domínios de remetentes e ligações. A avaliação é automática e pode estar errada: verifica a lista antes de confirmar. As mensagens escolhidas são movidas para o lixo ou para a pasta de spam, de onde o teu serviço de correio as pode depois apagar segundo as suas regras. Usa esta função só para caixas tuas ou para as quais tens autorização.
+A função «Encontrar spam» lê as mensagens só se a iniciares, ligando a caixa ou abrindo emails guardados. A análise é feita no teu computador e o Software não conserva as mensagens. A palavra-passe é enviada só ao servidor do teu correio, por uma ligação segura, e fica guardada, cifrada no teu computador, só se o escolheres. Com alguns serviços, como a Microsoft, entras na página deles no teu navegador: o Software não vê a palavra-passe e recebe uma permissão para o teu correio, que usa só para esta função, conserva cifrada no teu computador só se o escolheres e não transmite à wolmuti. Podes retirar a permissão a qualquer momento nas definições da tua conta. O Software pergunta às listas ativas só pelos endereços dos servidores que enviaram as mensagens e pelos domínios de remetentes e ligações. A avaliação é automática e pode estar errada: verifica a lista antes de confirmar. As mensagens escolhidas são movidas para o lixo ou para a pasta de spam, de onde o teu serviço de correio as pode depois apagar segundo as suas regras. Usa esta função só para caixas tuas ou para as quais tens autorização.
 Os pedidos de remoção contêm só o que escreves e confirmas. A wolmuti não recebe nem conserva estes dados, exceto o que decidires enviar-nos voluntariamente com uma mensagem de assistência (ponto 9).
 
 8. ASSINATURA DIGITAL DO PROGRAMA

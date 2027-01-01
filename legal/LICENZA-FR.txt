@@ -1,6 +1,6 @@
 WOLMUTI BLACKLIST MONITOR (BETA)
 LICENCE ET CONDITIONS D’UTILISATION DE LA VERSION BÊTA
-Version des conditions : 3 - 1er janvier 2027
+Version des conditions : 4 - 1er janvier 2027
 
 En installant, en lançant ou en utilisant Wolmuti Blacklist Monitor (le « Logiciel »), tu acceptes ces conditions. Si tu ne les acceptes pas, n’installe pas et n’utilise pas le Logiciel.
 
@@ -24,7 +24,7 @@ Tu peux utiliser le Logiciel uniquement pour des boîtes mail, domaines et serve
 
 7. TES DONNÉES
 Les boîtes mail, les serveurs, les résultats, le journal et les paramètres restent sur ton ordinateur. Le contrôle des listes ne demande pas le mot de passe de la boîte et ne lit pas les messages. Pour le faire, ton ordinateur interroge les gestionnaires des listes, par le service DNS que tu utilises, sur l’adresse du serveur et sur le domaine : eux et le service DNS peuvent voir ces requêtes, jamais ton adresse e-mail.
-La fonction « Trouver le spam » lit les messages seulement si tu la lances, en connectant la boîte ou en ouvrant des e-mails enregistrés. L’analyse a lieu sur ton ordinateur et le Logiciel ne conserve pas les messages. Le mot de passe est envoyé uniquement à ton serveur de messagerie, par une connexion sécurisée, et n’est enregistré, chiffré sur ton ordinateur, que si tu le choisis. Le Logiciel interroge les listes actives seulement sur les adresses des serveurs qui ont envoyé les messages et sur les domaines des expéditeurs et des liens. Le jugement est automatique et peut être faux : vérifie la liste avant de confirmer. Les messages choisis sont mis à la corbeille ou dans le dossier de spam, d’où ton service de messagerie peut ensuite les supprimer selon ses règles. Utilise cette fonction seulement pour tes boîtes ou avec l’autorisation de leur titulaire.
+La fonction « Trouver le spam » lit les messages seulement si tu la lances, en connectant la boîte ou en ouvrant des e-mails enregistrés. L’analyse a lieu sur ton ordinateur et le Logiciel ne conserve pas les messages. Le mot de passe est envoyé uniquement à ton serveur de messagerie, par une connexion sécurisée, et n’est enregistré, chiffré sur ton ordinateur, que si tu le choisis. Avec certains services, comme Microsoft, tu te connectes sur leur page dans ton navigateur : le Logiciel ne voit pas le mot de passe et reçoit une autorisation pour ta messagerie, qu’il utilise seulement pour cette fonction, ne conserve, chiffrée sur ton ordinateur, que si tu le choisis et ne transmet pas à wolmuti. Tu peux retirer l’autorisation à tout moment dans les paramètres de ton compte. Le Logiciel interroge les listes actives seulement sur les adresses des serveurs qui ont envoyé les messages et sur les domaines des expéditeurs et des liens. Le jugement est automatique et peut être faux : vérifie la liste avant de confirmer. Les messages choisis sont mis à la corbeille ou dans le dossier de spam, d’où ton service de messagerie peut ensuite les supprimer selon ses règles. Utilise cette fonction seulement pour tes boîtes ou avec l’autorisation de leur titulaire.
 Les demandes de retrait contiennent seulement ce que tu écris et confirmes. wolmuti ne reçoit et ne conserve pas ces données, sauf ce que tu décides de nous envoyer volontairement avec un message d’assistance (point 9).
 
 8. SIGNATURE NUMÉRIQUE DU PROGRAMME

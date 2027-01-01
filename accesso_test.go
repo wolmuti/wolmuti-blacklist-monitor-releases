@@ -137,7 +137,7 @@ func TestAccessoDalSito(t *testing.T) {
 	// Permesso tolto dall'utente sul sito: si richiede l'accesso.
 	old := p.refresh
 	p.refresh = "altro"
-	m.scan(mail, 7)
+	m.scan(mail, 7, "")
 	if v = view(); v.Err != T("m_e_again") || v.Ready || len(k.m) != 0 {
 		t.Fatalf("%+v", v)
 	}

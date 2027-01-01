@@ -212,9 +212,10 @@ func (a *App) handler() http.Handler {
 	j("POST /api/mail/{do}", func(w http.ResponseWriter, r *http.Request) (any, error) {
 		var b struct {
 			connectIn
-			UIDs  []uint32
-			To    string
-			Files []emlFile
+			UIDs   []uint32
+			To     string
+			Folder string
+			Files  []emlFile
 		}
 		if err := body(r, &b); err != nil {
 			return nil, err
@@ -225,7 +226,7 @@ func (a *App) handler() http.Handler {
 		case "web":
 			return a.m.enterBox(r.Context(), b.connectIn)
 		case "scan":
-			return okReply, a.m.scan(b.Email, b.Days)
+			return okReply, a.m.scan(b.Email, b.Days, b.Folder)
 		case "move":
 			return okReply, a.m.move(b.Email, b.UIDs, b.To)
 		case "undo":

@@ -2,6 +2,15 @@
 
 Le stesse novità sono nel programma in cinque lingue: `web/lang/*.json`, chiave `news_text`.
 
+## Versione 0.3.0-beta.1
+
+- Aggiunto: per Outlook.com, Hotmail e Microsoft 365 entri dalla pagina di Microsoft, con la sua verifica in due passaggi. Il programma non vede la password.
+- Aggiunto: TIM, Alice e Tin fra i servizi riconosciuti e, per Libero e Virgilio, le istruzioni per la password specifica. Per tutte le altre caselle c’è la configurazione manuale.
+- Aggiunto: per ogni casella scegli in quale cartella cercare, anche in Spam.
+- Aggiunto: se hai la verifica in due passaggi, il programma ti dice quando serve una password per app.
+- Corretto: la finestra poteva segnalare un errore di connessione subito dopo un comando.
+- Modificato: condizioni d’uso, per spiegare l’accesso dalla pagina del tuo servizio.
+
 ## Versione 0.2.0-beta.1
 
 - Aggiunto: trova lo spam nella tua casella o in un’email salvata e, dopo la tua conferma, lo sposta nel cestino. Puoi rimetterlo a posto.

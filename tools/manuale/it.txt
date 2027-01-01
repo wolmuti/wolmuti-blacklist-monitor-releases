@@ -64,7 +64,12 @@ Apri [[nav_mail]]. Hai due modi.
 1. Togli la spunta a ciò che vuoi tenere e premi **Sposta nel cestino**. Il programma chiede conferma.
 !posta
 I messaggi dubbi non sono spuntati: decidi tu. [[m_undo]] riporta indietro gli ultimi spostati. [[m_not]] ricorda che ti fidi di quel mittente. Il programma può sbagliare, come ogni filtro: guarda l’elenco prima di confermare. Nulla viene eliminato per sempre: il cestino lo svuota il tuo servizio di posta.
-Gmail, Yahoo e iCloud chiedono una **password per app**, che si crea nel tuo account: il programma mostra il collegamento alle istruzioni. Outlook.com, Hotmail e Microsoft 365 non fanno entrare altri programmi con la password: usa le email salvate.
+La prima ricerca guarda la posta in arrivo. Poi, accanto a [[m_go]], scegli un’altra cartella della casella, anche Spam, e quanti giorni guardare. Cestino, posta inviata e bozze non compaiono.
+Gmail, Yahoo e iCloud chiedono una **password per app**, che si crea nel tuo account: il programma mostra il collegamento alle istruzioni. Per Outlook.com, Hotmail e Microsoft 365 premi **Accedi con Microsoft**: si apre la pagina di Microsoft nel browser, con la sua verifica in due passaggi. Completa l’accesso e torna nel programma.
+Libero e Virgilio, se hai attivato «Password Sicura», vogliono la password specifica per applicazioni: anche qui c’è il collegamento. TIM, Alice e Tin possono accettare altri programmi solo da una linea TIM.
+## Configurazione manuale
+Se il programma non trova il server, o vuoi scegliere tu, premi [[m_man]]. Copia dalle istruzioni del tuo gestore il server IMAP, la protezione e la porta: di solito 993 con SSL/TLS, 143 con STARTTLS. Il nome utente serve solo se è diverso dall’email. Il programma non si collega mai senza protezione.
+!manuale
 ## Aprire un’email salvata
 Dalla webmail scarica il messaggio come file `.eml`, poi trascinalo nella pagina o premi [[m_eml_go]]. Il programma ti dice che cosa ne pensa; il messaggio lo elimini tu dalla webmail.
 # Controllo di ogni giorno
@@ -83,6 +88,7 @@ Su Windows il comando è `wbm.exe`, nella cartella del programma. Su Linux insta
 | Problema | Che cosa fare
 | Molte liste senza risposta | Alcune rifiutano i DNS pubblici. Prova con i DNS del tuo fornitore Internet.
 | La password della posta non viene accettata | Controlla che IMAP sia attivo nella webmail e se serve una password per app.
+| Microsoft chiede l’approvazione di un amministratore | La casella è di un’azienda o di una scuola: chiedi a chi la gestisce. Intanto puoi controllare le email salvate.
 | Il file .eml non va bene | Salvalo dalla casella che ha ricevuto l’email, non dalla posta inviata.
 | La firma DKIM non si trova | Usa un’email ricevuta, oppure scrivi il selettore a mano in [[edit_server]].
 | Ho cambiato i DNS ma il risultato è uguale | Le modifiche possono richiedere alcune ore. Riprova più tardi.
@@ -91,6 +97,6 @@ Su Windows il comando è `wbm.exe`, nella cartella del programma. Su Linux insta
 Su Windows usa le impostazioni delle app: alla fine scegli se cancellare anche i tuoi dati. Su Mac e Linux, e nella versione portatile, premi prima [[wipe]] in [[nav_settings]] se non vuoi lasciare nulla, poi togli il programma.
 # Privacy, condizioni e assistenza
 Caselle, risultati, registro e impostazioni restano sul tuo computer. Per controllare, il programma chiede ai gestori delle liste, tramite DNS, l’indirizzo del server e il dominio: mai l’indirizzo email. A ogni installazione o aggiornamento parte un messaggio anonimo, che puoi spegnere in [[nav_settings]]. Le statistiche giornaliere sono facoltative e spente.
-In [[nav_mail]] i messaggi vengono letti sul tuo computer e non restano salvati. La password va solo al server della tua posta; se scegli [[m_remember]] resta cifrata nel tuo computer. Alle liste attive il programma chiede solo i server che hanno spedito i messaggi e i domini di mittenti e link.
+In [[nav_mail]] i messaggi vengono letti sul tuo computer e non restano salvati. La password va solo al server della tua posta; se scegli [[m_remember]] resta cifrata nel tuo computer. Alle liste attive il programma chiede solo i server che hanno spedito i messaggi e i domini di mittenti e link. Se entri dalla pagina del tuo servizio, come Microsoft, il programma non vede la password: riceve un permesso, che puoi togliere dal tuo account.
 Le condizioni complete sono in [[nav_support]], [[license]], e nel file `LICENZA-LICENSE.txt`. Per problemi, idee o domande usa [[nav_support]] oppure scrivi a **support@wolmuti.com**.
 I nomi delle liste e di altri prodotti sono citati solo per indicare che cosa si controlla e appartengono ai rispettivi titolari. Wolmuti non è collegata a loro né approvata da loro.

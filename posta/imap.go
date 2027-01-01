@@ -4,6 +4,7 @@ package posta
 
 import (
 	"bufio"
+	"cmp"
 	"context"
 	"crypto/tls"
 	"encoding/base64"
@@ -16,6 +17,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf16"
 
 	"wolmuti-blacklist-monitor/motore"
 )
@@ -24,6 +26,7 @@ var (
 	ErrLogin   = errors.New("login")   // indirizzo o password rifiutati
 	ErrChanged = errors.New("changed") // la casella è stata ricreata: i numeri dei messaggi non valgono più
 	ErrReply   = errors.New("reply")   // risposta non comprensibile
+	ErrSecure  = errors.New("secure")  // il server non accetta la protezione chiesta
 )
 
 const (
@@ -42,16 +45,33 @@ type Client struct {
 	val  uint32 // UIDVALIDITY della cartella aperta
 }
 
-// Dial apre il collegamento, sempre cifrato e con il certificato controllato.
-func Dial(ctx context.Context, addr string, conf *tls.Config) (*Client, error) {
-	d := tls.Dialer{NetDialer: &net.Dialer{Timeout: 15 * time.Second}, Config: conf}
-	c, err := d.DialContext(ctx, "tcp", addr)
+// Dial apre il collegamento, sempre cifrato e con il certificato controllato. Con start la cifratura comincia dopo il
+// saluto del server (STARTTLS): se il server non la offre ci si ferma, senza mandare nulla in chiaro.
+func Dial(ctx context.Context, addr string, start bool, conf *tls.Config) (*Client, error) {
+	c, err := (&net.Dialer{Timeout: 15 * time.Second}).DialContext(ctx, "tcp", addr)
 	if err != nil {
 		return nil, err
 	}
-	x := &Client{c: c, r: bufio.NewReaderSize(c, 64<<10)}
 	context.AfterFunc(ctx, func() { c.Close() })
 	c.SetDeadline(time.Now().Add(20 * time.Second))
+	if start {
+		if err = startTLS(c); err != nil {
+			c.Close()
+			return nil, err
+		}
+	}
+	s := tls.Client(c, conf)
+	if err = s.HandshakeContext(ctx); err != nil {
+		c.Close()
+		if errors.As(err, new(tls.RecordHeaderError)) {
+			err = ErrSecure
+		}
+		return nil, err
+	}
+	x := &Client{c: s, r: bufio.NewReaderSize(s, 64<<10)}
+	if start { // il saluto è già arrivato
+		return x, nil
+	}
 	l, err := x.line()
 	if err != nil || !strings.HasPrefix(l, "* OK") {
 		c.Close()
@@ -61,6 +81,37 @@ func Dial(ctx context.Context, addr string, conf *tls.Config) (*Client, error) {
 		return nil, err
 	}
 	return x, nil
+}
+
+// startTLS chiede di cifrare un collegamento appena aperto. Ciò che arriva in chiaro oltre alla risposta attesa è un errore:
+// potrebbe averlo aggiunto qualcuno in mezzo.
+func startTLS(c net.Conn) error {
+	x := &Client{c: c, r: bufio.NewReaderSize(c, 4<<10)}
+	l, err := x.line()
+	if err != nil {
+		return err
+	}
+	if !strings.HasPrefix(l, "* OK") {
+		return ErrSecure
+	}
+	if _, err = io.WriteString(c, "s STARTTLS\r\n"); err != nil {
+		return err
+	}
+	for range 20 {
+		if l, err = x.line(); err != nil {
+			return err
+		}
+		if strings.HasPrefix(l, "* ") {
+			continue
+		}
+		if s, ok := strings.CutPrefix(l, "s "); ok && x.r.Buffered() == 0 {
+			if _, ok = cutFold(s, "OK"); ok {
+				return nil
+			}
+		}
+		break
+	}
+	return ErrSecure
 }
 
 func (x *Client) Close() {
@@ -328,7 +379,45 @@ func (x *Client) LoginToken(user, token string) error {
 }
 
 // Folders sono le cartelle che servono; vuote se non si trovano.
-type Folders struct{ Trash, Junk, Sent string }
+type Folders struct {
+	Trash, Junk, Sent string
+	All               []Folder // dove si può cercare: posta in arrivo, spam e le cartelle dell'utente
+}
+
+// Folder è una cartella della casella.
+type Folder struct {
+	ID   string `json:"id"`   // nome come lo scrive il server
+	Name string `json:"name"` // nome da mostrare
+	Kind string `json:"kind"` // inbox, junk o vuoto
+}
+
+const maxFolders = 300
+
+// clearName traduce i nomi delle cartelle: le lettere non inglesi arrivano in una forma propria di IMAP (RFC 3501, 5.1.3).
+func clearName(s string) string {
+	var out strings.Builder
+	for {
+		a, b, ok := strings.Cut(s, "&")
+		out.WriteString(a)
+		if !ok {
+			return out.String()
+		}
+		c, rest, ok := strings.Cut(b, "-")
+		if !ok {
+			return out.String() + "&" + b
+		}
+		if c == "" {
+			out.WriteByte('&')
+		} else if d, err := base64.RawStdEncoding.DecodeString(strings.ReplaceAll(c, ",", "/")); err == nil {
+			u := make([]uint16, len(d)/2)
+			for i := range u {
+				u[i] = uint16(d[2*i])<<8 | uint16(d[2*i+1])
+			}
+			out.WriteString(string(utf16.Decode(u)))
+		}
+		s = rest
+	}
+}
 
 var folderNames = map[string][]string{
 	"trash": {"trash", "deleted", "deleted items", "deleted messages", "cestino", "posta eliminata", "elementi eliminati", "eliminati", "corbeille", "&awk-l&aok-ments supprim&aok-s", "lixo", "itens eliminados", "papelera", "elementos eliminados", "bin"},
@@ -343,6 +432,8 @@ func (x *Client) Folders() (Folders, error) {
 		q += " RETURN (SPECIAL-USE)"
 	}
 	f, byName, prefix := map[string]string{}, map[string]string{}, ""
+	var all []Folder
+	skip := map[string]bool{}
 	_, err := x.cmd(q, func(v []any) {
 		if len(v) < 4 || !strings.EqualFold(str(v[0]), "LIST") {
 			return
@@ -366,7 +457,16 @@ func (x *Client) Folders() (Folders, error) {
 				f["junk"] = n
 			case `\sent`:
 				f["sent"] = n
+			case `\drafts`:
+				skip[n] = true
 			}
+		}
+		if _, ok := quote(n); ok && len(all) < maxFolders {
+			g := Folder{ID: n, Name: clearName(strings.ReplaceAll(strings.TrimPrefix(n, prefix), cmp.Or(sep, "/"), " / "))}
+			if strings.EqualFold(n, "INBOX") {
+				g = Folder{"INBOX", "INBOX", "inbox"}
+			}
+			all = append(all, g)
 		}
 		for k, l := range folderNames {
 			if byName[k] == "" && slices.Contains(l, strings.ToLower(leaf)) {
@@ -386,7 +486,18 @@ func (x *Client) Folders() (Folders, error) {
 			x.cmd("SUBSCRIBE "+n, nil)
 		}
 	}
-	return Folders{f["trash"], f["junk"], f["sent"]}, err
+	// Nel cestino, nella posta inviata e nelle bozze non c'è nulla da cercare.
+	all = slices.DeleteFunc(all, func(g Folder) bool { return skip[g.ID] || g.ID == f["trash"] || g.ID == f["sent"] })
+	for i := range all {
+		if all[i].ID == f["junk"] {
+			all[i].Kind = "junk"
+		}
+	}
+	rank := map[string]int{"inbox": 0, "junk": 1, "": 2}
+	slices.SortStableFunc(all, func(a, b Folder) int {
+		return cmp.Or(rank[a.Kind]-rank[b.Kind], strings.Compare(strings.ToLower(a.Name), strings.ToLower(b.Name)))
+	})
+	return Folders{f["trash"], f["junk"], f["sent"], all}, err
 }
 
 // Open apre una cartella. Con valid diverso da zero controlla che i numeri dei messaggi siano ancora gli stessi.

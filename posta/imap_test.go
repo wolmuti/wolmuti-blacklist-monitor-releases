@@ -7,6 +7,8 @@ import (
 	"crypto/x509"
 	"errors"
 	"fmt"
+	"io"
+	"net"
 	"net/http/httptest"
 	"os"
 	"reflect"
@@ -51,7 +53,7 @@ func serve(t *testing.T, script [][2]string) (*Client, *[]string) {
 		r.ReadString('\n')
 		c.Close()
 	}()
-	x, err := Dial(context.Background(), l.Addr().String(), &tls.Config{RootCAs: pool, ServerName: "example.com"})
+	x, err := Dial(context.Background(), l.Addr().String(), false, &tls.Config{RootCAs: pool, ServerName: "example.com"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -77,7 +79,7 @@ func TestIMAP(t *testing.T) {
 	if err := x.Login("io@example.org", `a"b\c`); err != nil {
 		t.Fatal(err)
 	}
-	if f, err := x.Folders(); err != nil || f != (Folders{"INBOX.Trash", "INBOX.Boh ", "INBOX.Posta inviata"}) {
+	if f, err := x.Folders(); err != nil || f.Trash != "INBOX.Trash" || f.Junk != "INBOX.Boh " || f.Sent != "INBOX.Posta inviata" {
 		t.Fatalf("%+v %v", f, err)
 	}
 	if v, err := x.Open("INBOX", false, 0); v != 77 || err != nil {
@@ -136,7 +138,7 @@ func TestDovecot(t *testing.T) {
 	pool := x509.NewCertPool()
 	pool.AppendCertsFromPEM(b)
 	open := func(pass string) (*Client, error) {
-		x, err := Dial(context.Background(), addr, &tls.Config{RootCAs: pool, ServerName: "localhost"})
+		x, err := Dial(context.Background(), addr, false, &tls.Config{RootCAs: pool, ServerName: "localhost"})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -166,7 +168,7 @@ func TestDovecot(t *testing.T) {
 	put("Sent", "From: io@example.org\r\nTo: Amico <Amico@example.com>\r\n\r\nx\r\n")
 	put("Junk", "From: x@posta.cattivo.example\r\n\r\nx\r\n")
 	f, err := x.Folders()
-	if err != nil || f != (Folders{"Cestino", "Junk", "Sent"}) {
+	if err != nil || f.Trash != "Cestino" || f.Junk != "Junk" || f.Sent != "Sent" {
 		t.Fatalf("%+v %v", f, err)
 	}
 	old := time.Now().AddDate(0, 0, -7)
@@ -220,5 +222,90 @@ func TestDovecot(t *testing.T) {
 	x.Open("INBOX", false, 0)
 	if l, _ := x.Recent(old, 500); len(l) != len(u) {
 		t.Error("non rimessi a posto:", l)
+	}
+}
+
+func TestNomiCartelle(t *testing.T) {
+	for in, out := range map[string]string{"Posta": "Posta", "&AMk-l&AOk-ments": "Éléments", "A &- B": "A & B", "&2D3eCQ-": "😉", "rotta &x": "rotta &x"} {
+		if g := clearName(in); g != out {
+			t.Errorf("%q: %q, atteso %q", in, g, out)
+		}
+	}
+	x, _ := serve(t, [][2]string{{"LIST", "* LIST () \".\" INBOX\r\n* LIST (\\Drafts) \".\" INBOX.Bozze\r\n* LIST (\\Trash) \".\" INBOX.Trash\r\n* LIST (\\Sent) \".\" INBOX.Sent\r\n* LIST (\\Junk) \".\" INBOX.Spam\r\n* LIST (\\Noselect) \".\" INBOX.Vuota\r\n* LIST () \".\" INBOX.Clienti.Anna\r\n§ OK\r\n"}})
+	f, err := x.Folders()
+	want := []Folder{{"INBOX", "INBOX", "inbox"}, {"INBOX.Spam", "Spam", "junk"}, {"INBOX.Clienti.Anna", "Clienti / Anna", ""}}
+	if err != nil || !reflect.DeepEqual(f.All, want) {
+		t.Fatal(f.All, err)
+	}
+}
+
+// Con STARTTLS nulla parte in chiaro: se il server non cifra, o aggiunge testo prima di cifrare, ci si ferma.
+func TestStartTLS(t *testing.T) {
+	w := httptest.NewUnstartedServer(nil)
+	w.StartTLS()
+	cert, pool := w.TLS.Certificates[0], x509.NewCertPool()
+	pool.AddCert(w.Certificate())
+	w.Close()
+	conf := &tls.Config{RootCAs: pool, ServerName: "example.com"}
+	for name, c := range map[string]struct {
+		greet, reply string
+		ok           bool
+	}{
+		"buono":    {"* OK pronto\r\n", "* nota\r\ns OK via\r\n", true},
+		"rifiuta":  {"* OK pronto\r\n", "s BAD no\r\n", false},
+		"aggiunge": {"* OK pronto\r\n", "s OK via\r\n* CAPABILITY FALSA\r\n", false},
+		"preauth":  {"* PREAUTH ciao\r\n", "s OK\r\n", false},
+	} {
+		l, err := net.Listen("tcp", "127.0.0.1:0")
+		if err != nil {
+			t.Fatal(err)
+		}
+		seen := make(chan string, 1)
+		go func() {
+			c0, err := l.Accept()
+			if err != nil {
+				return
+			}
+			defer c0.Close()
+			io.WriteString(c0, c.greet)
+			b := make([]byte, 64)
+			n, _ := c0.Read(b)
+			io.WriteString(c0, c.reply)
+			if c.ok {
+				s := tls.Server(c0, &tls.Config{Certificates: []tls.Certificate{cert}})
+				r := bufio.NewReader(s)
+				r.ReadString('\n')
+				io.WriteString(s, "* CAPABILITY IMAP4rev1\r\na1 OK\r\n")
+				r.ReadString('\n')
+				io.WriteString(s, "a2 OK\r\n")
+				seen <- ""
+				r.ReadString('\n')
+				return
+			}
+			m, _ := c0.Read(b[n:])
+			seen <- string(b[:n+m])
+		}()
+		x, err := Dial(context.Background(), l.Addr().String(), true, conf)
+		if c.ok {
+			if err != nil {
+				t.Fatal(name, err)
+			}
+			if _, err = x.cmd("CAPABILITY", nil); err != nil {
+				t.Fatal(name, err)
+			}
+			x.Close()
+		} else if err != ErrSecure {
+			t.Fatal(name, err)
+		} else if s := <-seen; s != "s STARTTLS\r\n" && s != "" {
+			t.Fatalf("%s: mandato %q", name, s)
+		}
+		l.Close()
+	}
+	// Una porta senza cifratura non riceve nulla di utile.
+	l, _ := net.Listen("tcp", "127.0.0.1:0")
+	defer l.Close()
+	go func() { c, _ := l.Accept(); io.WriteString(c, "* OK in chiaro\r\n"); io.Copy(io.Discard, c) }()
+	if _, err := Dial(context.Background(), l.Addr().String(), false, conf); err != ErrSecure {
+		t.Fatal(err)
 	}
 }

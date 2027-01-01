@@ -95,7 +95,7 @@ func (f *caselleFinte) answer(cmd string, open *string) string {
 	case cmd == "": // dopo il motivo del rifiuto
 		return "a1 NO [AUTHENTICATIONFAILED] no\r\n"
 	case strings.HasPrefix(cmd, "LIST"):
-		return "* LIST () \"/\" INBOX\r\n* LIST (\\Sent) \"/\" Sent\r\n* LIST (\\Junk) \"/\" Junk\r\n* LIST (\\Trash) \"/\" Cestino\r\n§ OK\r\n"
+		return "* LIST () \"/\" INBOX\r\n* LIST (\\Sent) \"/\" Sent\r\n* LIST (\\Junk) \"/\" Junk\r\n* LIST (\\Trash) \"/\" Cestino\r\n* LIST () \"/\" Clienti\r\n§ OK\r\n"
 	case strings.HasPrefix(cmd, "SELECT"), strings.HasPrefix(cmd, "EXAMINE"):
 		*open = strings.Trim(strings.Fields(cmd)[1], `"`)
 		return "* OK [UIDVALIDITY 7]\r\n§ OK\r\n"
@@ -145,7 +145,7 @@ func (f *caselleFinte) count(b string) int {
 	return len(f.box[b])
 }
 
-func (f *caselleFinte) serve(t *testing.T) func(context.Context, string) (*posta.Client, error) {
+func (f *caselleFinte) serve(t *testing.T) func(context.Context, MailAccount) (*posta.Client, error) {
 	w := httptest.NewUnstartedServer(nil)
 	w.StartTLS()
 	cert, pool := w.TLS.Certificates[0], x509.NewCertPool()
@@ -177,8 +177,8 @@ func (f *caselleFinte) serve(t *testing.T) func(context.Context, string) (*posta
 			}()
 		}
 	}()
-	return func(ctx context.Context, host string) (*posta.Client, error) {
-		return posta.Dial(ctx, l.Addr().String(), &tls.Config{RootCAs: pool, ServerName: "example.com"})
+	return func(ctx context.Context, a MailAccount) (*posta.Client, error) {
+		return posta.Dial(ctx, l.Addr().String(), false, &tls.Config{RootCAs: pool, ServerName: "example.com"})
 	}
 }
 
@@ -257,7 +257,7 @@ func TestPosta(t *testing.T) {
 	if err = m.trust("info@negozio.example"); err != nil {
 		t.Fatal(err)
 	}
-	m.scan("io@example.com", 7)
+	m.scan("io@example.com", 7, "")
 	if v = view(); len(v.List) != 1 || v.List[0].From != "x@truffa.example" {
 		t.Fatalf("%+v", v)
 	}
@@ -266,17 +266,17 @@ func TestPosta(t *testing.T) {
 	f.mu.Lock()
 	f.pass = "nuova"
 	f.mu.Unlock()
-	m.scan("io@example.com", 7)
+	m.scan("io@example.com", 7, "")
 	if v = view(); v.Err == "" || v.Ready || len(k.m) != 0 {
 		t.Fatalf("%+v %v", v, k.m)
 	}
-	if err = m.scan("io@example.com", 7); err == nil {
+	if err = m.scan("io@example.com", 7, ""); err == nil {
 		t.Fatal("ricerca senza password")
 	}
 	if err = m.forget("io@example.com"); err != nil || len(m.cfg.Mail) != 0 {
 		t.Fatal(err)
 	}
-	if !errors.Is(m.scan("io@example.com", 7), errNotFound) {
+	if !errors.Is(m.scan("io@example.com", 7, ""), errNotFound) {
 		t.Fatal("casella scollegata ancora presente")
 	}
 }
@@ -315,5 +315,71 @@ func TestServerAutomatico(t *testing.T) {
 	b := m.box(id)
 	if b.IP != "203.0.113.25" || !slices.Equal(b.More, []string{"198.51.100.7"}) || len(b.Findings) != 1 || b.Findings[0].IP != "198.51.100.7" {
 		t.Fatalf("%+v", b)
+	}
+}
+
+func TestCartelleEManuale(t *testing.T) {
+	old := keyStore
+	keyStore = &keysFinti{m: map[string]string{}}
+	defer func() { keyStore = old }()
+	m := setup(t)
+	f := &caselleFinte{pass: "segreta", next: 100, box: map[string]map[int]string{"INBOX": {1: buona}, "Sent": {}, "Junk": {4: spamFinto, 5: buona}, "Cestino": {}, "Clienti": {9: spamFinto}}}
+	dial, used := f.serve(t), MailAccount{}
+	m.mail.dial = func(ctx context.Context, a MailAccount) (*posta.Client, error) { used = a; return dial(ctx, a) }
+	m.mail.try = func(context.Context, string) bool { t.Error("ricerca automatica non richiesta"); return false }
+	ctx, mail := context.Background(), "io@example.com"
+	view := func() mailView { m.wg.Wait(); m.mu.Lock(); defer m.mu.Unlock(); return m.mailViews()[0] }
+
+	in := connectIn{Email: mail, Password: "segreta", Manual: true, Host: "posta.gestore.example", StartTLS: true, User: " utente7 "}
+	for _, p := range []int{0, -1, 65536} {
+		if in.Port = p; true {
+			if _, err := m.connect(ctx, in); err == nil || err.Error() != T("m_e_port") {
+				t.Fatal(p, err)
+			}
+		}
+	}
+	in.Port = 1143
+	if _, err := m.connect(ctx, connectIn{Email: mail, Password: "x", Manual: true, Port: 993}); err == nil || err.Error() != T("m_e_hostname") {
+		t.Fatal(err)
+	}
+	if _, err := m.connect(ctx, in); err != nil {
+		t.Fatal(err)
+	}
+	v := view()
+	if used.Host != in.Host || used.Port != 1143 || !used.Start || used.User != "utente7" || !v.Man || v.Seen != 1 || len(v.Folders) != 3 || v.Folder != "INBOX" || !v.Junk {
+		t.Fatalf("%+v %+v", used, v)
+	}
+	if !slices.ContainsFunc(f.sent(), func(c string) bool { return strings.HasPrefix(c, `LOGIN "utente7"`) }) {
+		t.Fatal(f.sent())
+	}
+
+	// Nello spam: i messaggi buoni non diventano sospetti solo perché stanno lì, e non si rispostano nello spam.
+	m.scan(mail, 30, "Junk")
+	if v = view(); v.Err != "" || v.Seen != 2 || len(v.List) != 1 || v.List[0].UID != 4 || v.Junk || v.Folder != "Junk" {
+		t.Fatalf("%+v", v)
+	}
+	if m.move(mail, []uint32{4}, "junk") == nil {
+		t.Fatal("spostato nella stessa cartella")
+	}
+	// Ciò che si rimette a posto torna nella cartella da cui veniva. La cartella scelta resta quella.
+	m.scan(mail, 30, "Clienti")
+	if v = view(); len(v.List) != 1 || !v.Junk {
+		t.Fatalf("%+v", v)
+	}
+	m.move(mail, []uint32{9}, "trash")
+	if view(); f.count("Clienti") != 0 || f.count("Cestino") != 1 {
+		t.Fatal("non spostato")
+	}
+	m.restore(mail)
+	if view(); f.count("Clienti") != 1 || f.count("INBOX") != 1 {
+		t.Fatal("non tornato nella sua cartella")
+	}
+	m.scan(mail, 30, "")
+	if v = view(); v.Folder != "Clienti" || len(v.List) != 1 {
+		t.Fatalf("%+v", v)
+	}
+	m.scan(mail, 30, "Sparita")
+	if v = view(); v.Err != T("m_e_folder") || v.Folder != "" {
+		t.Fatalf("%+v", v)
 	}
 }

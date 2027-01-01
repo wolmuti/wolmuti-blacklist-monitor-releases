@@ -58,3 +58,4 @@ fieldset{border:0;padding:0;margin:10px 0 0}legend{font-weight:600;padding:0}.sc
 [hidden]{display:none!important}
 @media(max-width:820px){html,body,#app,.app{height:auto}.app{display:block}.cor{display:block}aside{border:0;border-bottom:1px solid var(--linea);padding:12px}.nome{margin-bottom:8px}nav{flex-direction:row;flex-wrap:wrap}nav button{padding:0 10px;gap:7px;font-size:14px}nav .fine{margin:0}nav hr{display:none}main{padding:18px 14px}.due,.tre,.pari,.inv{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.card{padding:15px}thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}tr{display:block;padding:10px 0;border-bottom:1px solid var(--linea)}tr:last-child{border:0}td{display:block;border:0;padding:3px 0;white-space:normal}.riga{flex-wrap:wrap}.riga>.chi{flex:1 1 100%}}
+.az select{max-width:min(100%,260px)}

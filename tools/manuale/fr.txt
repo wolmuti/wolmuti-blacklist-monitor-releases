@@ -64,7 +64,12 @@ Ouvre [[nav_mail]]. Il y a deux façons.
 1. Décoche ce que tu veux garder et appuie sur **Mettre à la corbeille**. Le programme demande confirmation.
 !posta
 Les messages douteux ne sont pas cochés : à toi de décider. [[m_undo]] ramène les derniers déplacés. [[m_not]] retient que tu fais confiance à cet expéditeur. Le programme peut se tromper, comme tout filtre : regarde la liste avant de confirmer. Rien n’est supprimé pour toujours : c’est ton service de messagerie qui vide la corbeille.
-Gmail, Yahoo et iCloud demandent un **mot de passe d’application**, à créer dans ton compte : le programme affiche le lien vers les instructions. Outlook.com, Hotmail et Microsoft 365 n’acceptent pas l’accès d’autres programmes par mot de passe : utilise les e-mails enregistrés.
+La première recherche regarde la boîte de réception. Ensuite, à côté de [[m_go]], choisis un autre dossier de la boîte, Spam compris, et le nombre de jours à regarder. La corbeille, les messages envoyés et les brouillons n’apparaissent pas.
+Gmail, Yahoo et iCloud demandent un **mot de passe d’application**, à créer dans ton compte : le programme affiche le lien vers les instructions. Pour Outlook.com, Hotmail et Microsoft 365, appuie sur **Se connecter avec Microsoft** : la page de Microsoft s’ouvre dans le navigateur, avec sa validation en deux étapes. Termine la connexion et reviens dans le programme.
+Libero et Virgilio, si tu as activé « Password Sicura », demandent le mot de passe spécifique pour applications : le lien est affiché aussi. TIM, Alice et Tin peuvent n’accepter d’autres programmes que depuis une ligne TIM.
+## Configuration manuelle
+Si le programme ne trouve pas le serveur, ou si tu veux choisir toi-même, appuie sur [[m_man]]. Copie depuis les instructions de ton fournisseur le serveur IMAP, la protection et le port : en général 993 avec SSL/TLS, 143 avec STARTTLS. Le nom d’utilisateur ne sert que s’il est différent de l’adresse. Le programme ne se connecte jamais sans protection.
+!manuale
 ## Ouvrir un e-mail enregistré
 Depuis le webmail, télécharge le message en fichier `.eml`, puis glisse-le dans la page ou appuie sur [[m_eml_go]]. Le programme te dit ce qu’il en pense ; c’est toi qui supprimes le message dans le webmail.
 # Contrôle quotidien
@@ -83,6 +88,7 @@ Sur Windows, la commande est `wbm.exe`, dans le dossier du programme. Sur Linux,
 | Problème | Que faire
 | Beaucoup de listes sans réponse | Certaines refusent les DNS publics. Essaie avec les DNS de ton fournisseur Internet.
 | Le mot de passe de la messagerie est refusé | Vérifie qu’IMAP est activé dans le webmail et s’il faut un mot de passe d’application.
+| Microsoft demande l’approbation d’un administrateur | La boîte appartient à une entreprise ou à une école : demande à la personne qui la gère. En attendant, tu peux contrôler des e-mails enregistrés.
 | Le fichier .eml ne convient pas | Enregistre-le depuis la boîte qui a reçu l’e-mail, pas depuis les messages envoyés.
 | La signature DKIM est introuvable | Utilise un e-mail reçu, ou écris le sélecteur à la main dans [[edit_server]].
 | J’ai changé les DNS, mais le résultat est le même | Les modifications peuvent prendre quelques heures. Réessaie plus tard.
@@ -91,6 +97,6 @@ Sur Windows, la commande est `wbm.exe`, dans le dossier du programme. Sur Linux,
 Sur Windows, utilise les paramètres des applications : à la fin, tu choisis si tu veux aussi supprimer tes données. Sur Mac et Linux, et dans la version portable, appuie d’abord sur [[wipe]] dans [[nav_settings]] si tu ne veux rien laisser, puis retire le programme.
 # Confidentialité, conditions et assistance
 Boîtes mail, résultats, journal et paramètres restent sur ton ordinateur. Pour contrôler, le programme interroge les gestionnaires des listes, par DNS, sur l’adresse du serveur et le domaine : jamais sur l’adresse e-mail. À chaque installation ou mise à jour, il envoie un message anonyme, que tu peux désactiver dans [[nav_settings]]. Les statistiques quotidiennes sont facultatives et désactivées.
-Dans [[nav_mail]], les messages sont lus sur ton ordinateur et ne sont pas conservés. Le mot de passe va uniquement à ton serveur de messagerie ; si tu choisis [[m_remember]], il reste chiffré sur ton ordinateur. Le programme interroge les listes actives seulement sur les serveurs d’envoi et les domaines des expéditeurs et des liens.
+Dans [[nav_mail]], les messages sont lus sur ton ordinateur et ne sont pas conservés. Le mot de passe va uniquement à ton serveur de messagerie ; si tu choisis [[m_remember]], il reste chiffré sur ton ordinateur. Le programme interroge les listes actives seulement sur les serveurs d’envoi et les domaines des expéditeurs et des liens. Si tu te connectes sur la page de ton service, comme Microsoft, le programme ne voit pas le mot de passe : il reçoit une autorisation, que tu peux retirer dans ton compte.
 Les conditions complètes sont dans [[nav_support]], [[license]], et dans le fichier `LICENZA-LICENSE.txt`. Pour un problème, une idée ou une question, utilise [[nav_support]] ou écris à **support@wolmuti.com**.
 Les noms des listes et d’autres produits sont cités seulement pour indiquer ce qui est contrôlé et appartiennent à leurs titulaires. Wolmuti n’est ni liée à eux ni approuvée par eux.

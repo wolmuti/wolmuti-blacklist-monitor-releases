@@ -17,10 +17,10 @@ import (
 	"time"
 )
 
-var version = "0.2.0-beta.1"
+var version = "0.3.0-beta.1"
 
 // termsVersion aumenta quando cambia la licenza: il programma la mostra di nuovo.
-const termsVersion = 3
+const termsVersion = 4
 
 var (
 	dataDir  string

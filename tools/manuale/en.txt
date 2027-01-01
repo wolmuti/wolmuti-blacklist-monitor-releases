@@ -64,7 +64,12 @@ Open [[nav_mail]]. There are two ways.
 1. Untick what you want to keep and press **Move to trash**. The program asks you to confirm.
 !posta
 Doubtful messages are not ticked: you decide. [[m_undo]] brings back the last ones moved. [[m_not]] remembers that you trust that sender. The program can be wrong, like any filter: look at the list before confirming. Nothing is deleted forever: your mail service empties the trash.
-Gmail, Yahoo and iCloud need an **app password**, which you create in your account: the program shows the link to the instructions. Outlook.com, Hotmail and Microsoft 365 do not let other programs in with a password: use saved emails.
+The first search looks at the inbox. Then, next to [[m_go]], choose another folder of the mailbox, Spam included, and how many days to look at. Trash, sent mail and drafts are not shown.
+Gmail, Yahoo and iCloud need an **app password**, which you create in your account: the program shows the link to the instructions. For Outlook.com, Hotmail and Microsoft 365 press **Sign in with Microsoft**: the Microsoft page opens in your browser, with its two-step verification. Complete the sign-in and come back to the program.
+Libero and Virgilio, if you have turned on “Password Sicura”, need the specific password for applications: the link is shown here too. TIM, Alice and Tin may accept other programs only from a TIM line.
+## Manual setup
+If the program does not find the server, or you want to choose yourself, press [[m_man]]. Copy the IMAP server, the security and the port from your provider’s instructions: usually 993 with SSL/TLS, 143 with STARTTLS. The username is needed only if it differs from the email. The program never connects without protection.
+!manuale
 ## Opening a saved email
 Download the message from your webmail as an `.eml` file, then drag it onto the page or press [[m_eml_go]]. The program tells you what it thinks; you delete the message in your webmail.
 # Daily check
@@ -83,6 +88,7 @@ On Windows the command is `wbm.exe`, in the program folder. On Linux it is `wbm`
 | Problem | What to do
 | Many lists do not answer | Some refuse public DNS services. Try your Internet provider’s DNS.
 | The mail password is not accepted | Check that IMAP is on in your webmail and whether an app password is needed.
+| Microsoft asks for an administrator’s approval | The mailbox belongs to a company or a school: ask whoever manages it. Meanwhile you can check saved emails.
 | The .eml file is not accepted | Save it from the mailbox that received the email, not from sent mail.
 | The DKIM signature is not found | Use a received email, or type the selector by hand in [[edit_server]].
 | I changed the DNS but the result is the same | Changes may take a few hours. Try again later.
@@ -91,6 +97,6 @@ On Windows the command is `wbm.exe`, in the program folder. On Linux it is `wbm`
 On Windows use the app settings: at the end you choose whether to delete your data too. On Mac and Linux, and in the portable version, first press [[wipe]] in [[nav_settings]] if you do not want to leave anything, then remove the program.
 # Privacy, terms and support
 Mailboxes, results, log and settings stay on your computer. To run the checks, the program asks the list operators, through DNS, about the server address and the domain: never the email address. At each installation or update it sends one anonymous message, which you can turn off in [[nav_settings]]. Daily statistics are optional and off.
-In [[nav_mail]] messages are read on your computer and are not kept. The password goes only to your mail server; if you choose [[m_remember]] it stays encrypted on your computer. The program asks the active lists only about the servers that sent the messages and the domains of senders and links.
+In [[nav_mail]] messages are read on your computer and are not kept. The password goes only to your mail server; if you choose [[m_remember]] it stays encrypted on your computer. The program asks the active lists only about the servers that sent the messages and the domains of senders and links. If you sign in on your service’s page, such as Microsoft, the program does not see the password: it receives a permission, which you can remove in your account.
 The full terms are in [[nav_support]], [[license]], and in the file `LICENZA-LICENSE.txt`. For problems, ideas or questions use [[nav_support]] or write to **support@wolmuti.com**.
 The names of the lists and of other products are used only to say what is checked and belong to their owners. Wolmuti is not connected to them nor endorsed by them.

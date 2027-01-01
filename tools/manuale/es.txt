@@ -64,7 +64,12 @@ Abre [[nav_mail]]. Hay dos formas.
 1. Desmarca lo que quieras conservar y pulsa **Mover a la papelera**. El programa pide confirmación.
 !posta
 Los mensajes dudosos no están marcados: decides tú. [[m_undo]] devuelve los últimos movidos. [[m_not]] recuerda que confías en ese remitente. El programa puede equivocarse, como cualquier filtro: mira la lista antes de confirmar. Nada se borra para siempre: la papelera la vacía tu servicio de correo.
-Gmail, Yahoo e iCloud piden una **contraseña de aplicación**, que se crea en tu cuenta: el programa muestra el enlace a las instrucciones. Outlook.com, Hotmail y Microsoft 365 no dejan entrar a otros programas con la contraseña: usa los correos guardados.
+La primera búsqueda mira la bandeja de entrada. Después, junto a [[m_go]], elige otra carpeta del buzón, también Spam, y cuántos días mirar. La papelera, los enviados y los borradores no aparecen.
+Gmail, Yahoo e iCloud piden una **contraseña de aplicación**, que se crea en tu cuenta: el programa muestra el enlace a las instrucciones. Para Outlook.com, Hotmail y Microsoft 365 pulsa **Acceder con Microsoft**: se abre la página de Microsoft en el navegador, con su verificación en dos pasos. Completa el acceso y vuelve al programa.
+Libero y Virgilio, si has activado «Password Sicura», piden la contraseña específica para aplicaciones: también aquí aparece el enlace. TIM, Alice y Tin pueden aceptar otros programas solo desde una línea TIM.
+## Configuración manual
+Si el programa no encuentra el servidor, o quieres elegir tú, pulsa [[m_man]]. Copia de las instrucciones de tu proveedor el servidor IMAP, la protección y el puerto: normalmente 993 con SSL/TLS, 143 con STARTTLS. El nombre de usuario solo hace falta si es distinto del correo. El programa nunca se conecta sin protección.
+!manuale
 ## Abrir un correo guardado
 Desde el webmail descarga el mensaje como archivo `.eml`, luego arrástralo a la página o pulsa [[m_eml_go]]. El programa te dice qué opina; el mensaje lo eliminas tú en el webmail.
 # Comprobación diaria
@@ -83,6 +88,7 @@ En Windows el comando es `wbm.exe`, en la carpeta del programa. En Linux instala
 | Problema | Qué hacer
 | Muchas listas sin respuesta | Algunas rechazan los DNS públicos. Prueba con los DNS de tu proveedor de Internet.
 | No se acepta la contraseña del correo | Comprueba que IMAP esté activo en el webmail y si hace falta una contraseña de aplicación.
+| Microsoft pide la aprobación de un administrador | El buzón es de una empresa o de una escuela: pregunta a quien lo gestiona. Mientras tanto puedes comprobar correos guardados.
 | El archivo .eml no sirve | Guárdalo desde el buzón que recibió el correo, no desde enviados.
 | No se encuentra la firma DKIM | Usa un correo recibido, o escribe el selector a mano en [[edit_server]].
 | He cambiado los DNS pero el resultado es igual | Los cambios pueden tardar unas horas. Inténtalo más tarde.
@@ -91,6 +97,6 @@ En Windows el comando es `wbm.exe`, en la carpeta del programa. En Linux instala
 En Windows usa los ajustes de aplicaciones: al final eliges si borrar también tus datos. En Mac y Linux, y en la versión portátil, pulsa primero [[wipe]] en [[nav_settings]] si no quieres dejar nada, luego quita el programa.
 # Privacidad, condiciones y asistencia
 Buzones, resultados, registro y ajustes se quedan en tu equipo. Para comprobar, el programa consulta a los gestores de las listas, mediante DNS, por la dirección del servidor y el dominio: nunca por la dirección de correo. En cada instalación o actualización envía un mensaje anónimo, que puedes desactivar en [[nav_settings]]. Las estadísticas diarias son opcionales y están desactivadas.
-En [[nav_mail]] los mensajes se leen en tu equipo y no se guardan. La contraseña va solo al servidor de tu correo; si eliges [[m_remember]], queda cifrada en tu equipo. El programa pregunta a las listas activas solo por los servidores que enviaron los mensajes y los dominios de remitentes y enlaces.
+En [[nav_mail]] los mensajes se leen en tu equipo y no se guardan. La contraseña va solo al servidor de tu correo; si eliges [[m_remember]], queda cifrada en tu equipo. El programa pregunta a las listas activas solo por los servidores que enviaron los mensajes y los dominios de remitentes y enlaces. Si accedes desde la página de tu servicio, como Microsoft, el programa no ve la contraseña: recibe un permiso, que puedes retirar en tu cuenta.
 Las condiciones completas están en [[nav_support]], [[license]], y en el archivo `LICENZA-LICENSE.txt`. Para problemas, ideas o preguntas usa [[nav_support]] o escribe a **support@wolmuti.com**.
 Los nombres de las listas y de otros productos se citan solo para indicar qué se comprueba y pertenecen a sus titulares. Wolmuti no está vinculada a ellos ni aprobada por ellos.

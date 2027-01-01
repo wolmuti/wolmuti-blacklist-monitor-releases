@@ -1,11 +1,13 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"crypto/tls"
 	"errors"
 	"net"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -24,9 +26,15 @@ type MailAccount struct {
 	Email string `json:"email"`
 	Host  string `json:"host"`
 	User  string `json:"user"`
-	Web   string `json:"web,omitempty"` // entrato dalla pagina del provider, senza password
-	Saved bool   `json:"saved"`         // password o permesso nel portachiavi del sistema
+	Web   string `json:"web,omitempty"`      // entrato dalla pagina del provider, senza password
+	Port  int    `json:"port,omitempty"`     // 0 = 993
+	Start bool   `json:"starttls,omitempty"` // cifratura dopo il saluto del server
+	Man   bool   `json:"manual,omitempty"`   // dati scritti a mano dall'utente
+	Saved bool   `json:"saved"`              // password o permesso nel portachiavi del sistema
 	Last  int64  `json:"last"`
+
+	Folder  string         `json:"folder,omitempty"` // dove si è cercato l'ultima volta; vuoto = posta in arrivo
+	Folders []posta.Folder `json:"folders,omitempty"`
 }
 
 type found struct {
@@ -45,9 +53,11 @@ type session struct {
 	seen  int // messaggi guardati, -1 se la ricerca non è ancora stata fatta
 	valid uint32
 	list  []found
+	from  string // cartella dove sono i messaggi trovati
 	trash string
 	junk  string
 	undo  posta.Moved
+	back  string // cartella da cui venivano gli ultimi spostati
 	undoN int
 	where string // trash o junk: dove sono andati gli ultimi
 }
@@ -55,13 +65,13 @@ type session struct {
 type mailBox struct {
 	mu   sync.Mutex
 	ses  map[string]*session
-	dial func(ctx context.Context, host string) (*posta.Client, error)
+	dial func(ctx context.Context, a MailAccount) (*posta.Client, error)
 	try  func(ctx context.Context, host string) bool
 }
 
 func newMailBox() *mailBox {
-	return &mailBox{ses: map[string]*session{}, try: posta.Try, dial: func(ctx context.Context, host string) (*posta.Client, error) {
-		return posta.Dial(ctx, net.JoinHostPort(host, "993"), &tls.Config{ServerName: host, MinVersion: tls.VersionTLS12})
+	return &mailBox{ses: map[string]*session{}, try: posta.Try, dial: func(ctx context.Context, a MailAccount) (*posta.Client, error) {
+		return posta.Dial(ctx, net.JoinHostPort(a.Host, strconv.Itoa(cmp.Or(a.Port, 993))), a.Start, &tls.Config{ServerName: a.Host, MinVersion: tls.VersionTLS12})
 	}}
 }
 
@@ -97,7 +107,7 @@ func (m *Manager) mailViews() []mailView {
 	defer m.mail.mu.Unlock()
 	for _, a := range m.cfg.Mail {
 		s := m.mail.get(a.Email)
-		v := mailView{*a, s.pass != "" || a.Saved, s.busy, s.step, s.done, s.total, s.err, s.seen, append([]found{}, s.list...), len(s.undo.UIDs), s.undoN, s.where, s.junk != ""}
+		v := mailView{*a, s.pass != "" || a.Saved, s.busy, s.step, s.done, s.total, s.err, s.seen, append([]found{}, s.list...), len(s.undo.UIDs), s.undoN, s.where, s.junk != "" && s.junk != s.from}
 		out = append(out, v)
 	}
 	return out
@@ -129,6 +139,10 @@ func mailErr(err error) string {
 		return T("m_e_login")
 	case errors.Is(err, posta.ErrChanged):
 		return T("m_e_changed")
+	case errors.Is(err, errFolder):
+		return T("m_e_folder")
+	case errors.Is(err, posta.ErrSecure):
+		return T("m_e_sec")
 	case errors.As(err, &de):
 		return T("m_e_host")
 	case errors.As(err, new(*tls.CertificateVerificationError)):
@@ -147,6 +161,10 @@ type connectIn struct {
 	Host     string // scritto dall'utente, oppure confermato
 	Remember bool
 	Days     int
+	Manual   bool // configurazione manuale: valgono solo i dati scritti dall'utente
+	Port     int
+	StartTLS bool
+	User     string
 }
 
 // connect trova il server, prova l'accesso e fa partire la ricerca. Se serve qualcosa dall'utente lo dice nella risposta.
@@ -157,15 +175,22 @@ func (m *Manager) connect(ctx context.Context, in connectIn) (any, error) {
 	}
 	email = strings.ToLower(email)
 	h, ok := posta.ByDomain(domain)
+	if in.Manual && (in.Port < 1 || in.Port > 65535) {
+		return nil, errors.New(T("m_e_port"))
+	}
 	if in.Host = strings.ToLower(strings.TrimSpace(in.Host)); in.Host != "" {
 		n, e := motore.CleanDomain(in.Host)
 		if e != nil {
 			return nil, errors.New(T("m_e_hostname"))
 		}
-		if h.Name != n {
+		if in.Manual {
+			h = posta.Host{Name: n, Port: in.Port, StartTLS: in.StartTLS}
+		} else if h.Name != n {
 			h = posta.Host{Name: n}
 		}
 		h.Sure, ok = true, true
+	} else if in.Manual {
+		return nil, errors.New(T("m_e_hostname"))
 	} else if !ok {
 		h, ok = posta.Find(ctx, m.dns, domain, m.mail.try)
 	}
@@ -186,13 +211,17 @@ func (m *Manager) connect(ctx context.Context, in connectIn) (any, error) {
 	if h.User == "local" {
 		user = email[:strings.LastIndexByte(email, '@')]
 	}
+	if u := strings.TrimSpace(in.User); in.Manual && u != "" {
+		user = u
+	}
+	n := MailAccount{Email: email, Host: h.Name, User: user, Port: h.Port, Start: h.StartTLS, Man: in.Manual}
 	pass := in.Password
 	if h.Need == posta.NeedApp { // i siti le mostrano a gruppi di quattro lettere
 		pass = strings.Join(strings.Fields(pass), "")
 	}
 	ctx, stop := context.WithTimeout(ctx, time.Minute)
 	defer stop()
-	c, err := m.mail.dial(ctx, h.Name)
+	c, err := m.mail.dial(ctx, n)
 	if err == nil {
 		err = c.Login(user, pass)
 		c.Close()
@@ -204,7 +233,7 @@ func (m *Manager) connect(ctx context.Context, in connectIn) (any, error) {
 		}
 		return nil, errors.New(mailErr(err))
 	}
-	return m.join(MailAccount{Email: email, Host: h.Name, User: user}, pass, in)
+	return m.join(n, pass, in)
 }
 
 // join ricorda una casella in cui si è appena entrati e fa partire la ricerca.
@@ -230,16 +259,20 @@ func (m *Manager) join(n MailAccount, pass string, in connectIn) (any, error) {
 		a = &MailAccount{Email: email}
 		m.cfg.Mail = append(m.cfg.Mail, a)
 	}
-	a.Host, a.User, a.Web, a.Saved = n.Host, n.User, n.Web, saved
+	n.Saved, n.Last, n.Folder, n.Folders = saved, a.Last, a.Folder, a.Folders
+	*a = n
 	m.save()
 	m.mu.Unlock()
 	m.mail.mu.Lock()
 	m.mail.get(email).pass = pass
 	m.mail.mu.Unlock()
-	return map[string]any{"email": email}, m.scan(email, in.Days)
+	return map[string]any{"email": email}, m.scan(email, in.Days, "")
 }
 
-var errPass = errors.New("password")
+var (
+	errPass   = errors.New("password")
+	errFolder = errors.New("cartella non trovata")
+)
 
 // job apre il collegamento e fa un lavoro alla volta per casella, senza fermare la finestra.
 func (m *Manager) job(email, step string, work func(ctx context.Context, c *posta.Client, a MailAccount, s *session) error) error {
@@ -275,7 +308,7 @@ func (m *Manager) job(email, step string, work func(ctx context.Context, c *post
 					return errPass
 				}
 			}
-			c, err := m.mail.dial(ctx, a.Host)
+			c, err := m.mail.dial(ctx, a)
 			if err != nil {
 				return err
 			}
@@ -334,7 +367,8 @@ func (m *Manager) checker(me string) *posta.Checker {
 }
 
 // scan guarda i messaggi arrivati negli ultimi giorni. Non segna nulla come letto e non sposta nulla.
-func (m *Manager) scan(email string, days int) error {
+// folder è una cartella della casella; vuoto = quella dell'ultima volta.
+func (m *Manager) scan(email string, days int, folder string) error {
 	if !slices.Contains([]int{7, 30, 90, 365}, days) {
 		days = 30
 	}
@@ -344,14 +378,29 @@ func (m *Manager) scan(email string, days int) error {
 		if err != nil {
 			return err
 		}
+		from := cmp.Or(folder, a.Folder, "INBOX")
+		ok := from == "INBOX" || slices.ContainsFunc(f.All, func(g posta.Folder) bool { return g.ID == from })
+		m.mu.Lock()
+		if p := m.account(email); p != nil {
+			if p.Folders, p.Folder = f.All, from; !ok {
+				p.Folder = ""
+			}
+			m.save()
+		}
+		m.mu.Unlock()
+		if !ok {
+			return errFolder
+		}
 		year := m.now().AddDate(-1, 0, 0)
 		if err = c.Known(f.Sent, year, 1000, k.Known); err != nil { // senza queste notizie si va avanti lo stesso
 			logf("posta inviata non letta: %v", err)
 		}
-		if err = c.Junked(f.Junk, year, 300, k.Junk); err != nil {
-			logf("cartella dello spam non letta: %v", err)
+		if from != f.Junk { // dentro lo spam questo indizio varrebbe per tutti
+			if err = c.Junked(f.Junk, year, 300, k.Junk); err != nil {
+				logf("cartella dello spam non letta: %v", err)
+			}
 		}
-		valid, err := c.Open("INBOX", false, 0)
+		valid, err := c.Open(from, false, 0)
 		if err != nil {
 			return err
 		}
@@ -402,7 +451,7 @@ func (m *Manager) scan(email string, days int) error {
 		})
 		m.mail.mu.Lock()
 		s.seen, s.valid, s.list, s.trash, s.junk = len(ids), valid, out, f.Trash, f.Junk
-		s.undo, s.undoN, s.where = posta.Moved{}, 0, ""
+		s.from, s.undo, s.undoN, s.where = from, posta.Moved{}, 0, ""
 		m.mail.mu.Unlock()
 		m.mu.Lock()
 		if p := m.account(email); p != nil {
@@ -430,13 +479,13 @@ func (m *Manager) move(email string, uids []uint32, to string) error {
 	} else {
 		to = "trash"
 	}
-	valid := s.valid
+	valid, from := s.valid, s.from
 	m.mail.mu.Unlock()
-	if len(pick) == 0 || dest == "" {
+	if len(pick) == 0 || dest == "" || dest == from {
 		return errors.New(T("m_e_pick"))
 	}
 	return m.job(email, "move", func(ctx context.Context, c *posta.Client, a MailAccount, s *session) error {
-		if _, err := c.Open("INBOX", true, valid); err != nil {
+		if _, err := c.Open(from, true, valid); err != nil {
 			return err
 		}
 		mv, _, err := c.Move(pick, dest)
@@ -445,7 +494,7 @@ func (m *Manager) move(email string, uids []uint32, to string) error {
 		}
 		m.mail.mu.Lock()
 		s.list = slices.DeleteFunc(s.list, func(f found) bool { return slices.Contains(pick, f.UID) })
-		s.undo, s.undoN, s.where = mv, len(pick), to
+		s.undo, s.undoN, s.where, s.back = mv, len(pick), to, from
 		m.mail.mu.Unlock()
 		m.mu.Lock()
 		m.event(&Box{Email: email}, "mail_"+to, TN("m_mails", len(pick)))
@@ -454,10 +503,11 @@ func (m *Manager) move(email string, uids []uint32, to string) error {
 	})
 }
 
-// restore rimette nella posta in arrivo gli ultimi messaggi spostati.
+// restore rimette nella loro cartella gli ultimi messaggi spostati.
 func (m *Manager) restore(email string) error {
 	m.mail.mu.Lock()
-	mv := m.mail.get(email).undo
+	s := m.mail.get(email)
+	mv, back := s.undo, s.back
 	m.mail.mu.Unlock()
 	if len(mv.UIDs) == 0 {
 		return errors.New(T("m_e_undo"))
@@ -466,7 +516,7 @@ func (m *Manager) restore(email string) error {
 		if _, err := c.Open(mv.Folder, true, mv.Valid); err != nil {
 			return err
 		}
-		if _, _, err := c.Move(mv.UIDs, "INBOX"); err != nil {
+		if _, _, err := c.Move(mv.UIDs, back); err != nil {
 			return err
 		}
 		m.mail.mu.Lock()

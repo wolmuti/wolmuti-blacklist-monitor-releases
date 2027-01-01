@@ -211,7 +211,9 @@ PAG.edit = () => {
 async function b64(f) { const b = new Uint8Array(await f.slice(0, 1 << 20).arrayBuffer()); let s = ""; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768)); return btoa(s) || "IA=="; }
 
 /* ---------- trova lo spam ---------- */
-let mf = { email: "", password: "", host: "", askHost: false, remember: false, need: "", help: "", web: "", pw: false, site: false, days: "30", open: false }, emls = null, mailMsg = "";
+let mf = { email: "", password: "", host: "", manual: false, port: "993", sec: "tls", user: "", remember: false, need: "", help: "", web: "", pw: false, site: false, days: "30", open: false }, emls = null, mailMsg = "";
+const dove = {}; // cartella scelta per ogni casella, prima di cercare
+const FOLD = (a) => (a.folders && a.folders.length ? a.folders : [{ id: "INBOX", kind: "inbox" }]).map((f) => [f.id, f.kind === "inbox" ? T("m_inbox") : f.kind === "junk" ? T("m_spamdir") : f.name]);
 const picks = {}; // messaggi scelti, per casella e per ricerca
 const DAYS = () => [["7", T("d_7")], ["30", T("d_30")], ["90", T("d_90")], ["365", T("d_365")]];
 const picked = (a) => { const k = a.email + a.last; if (!picks[k]) picks[k] = new Set(a.list.filter((m) => m.level === "spam").map((m) => m.uid)); return picks[k]; };
@@ -227,11 +229,11 @@ PAG.mail = () => {
 const PROV = { google: "Google", microsoft: "Microsoft" };
 let waiting = null; // accesso in corso nel browser
 function connectCard(more) {
-  const web = mf.web && !mf.pw;
-  return `<section class="card"><h2>${E("m_con_t")}</h2>${web ? "" : `<p>${E("m_con_x")}</p>`}<form id="mc" autocomplete="off" novalidate class="spazio"><div class="campi"><label class="campo">${E("email")}<input name="email" type="email" value="${esc(mf.email)}" placeholder="${E("ph_mail")}" list="mie" autocomplete="off" spellcheck="false"></label>${web ? "" : `<label class="campo">${E(mf.need === "app" ? "m_pass_app" : "m_pass")}<input name="password" type="password" value="${esc(mf.password)}" autocomplete="new-password"></label>`}<label class="campo">${E("m_days")}<select name="days">${opts(DAYS(), mf.days)}</select></label></div><datalist id="mie">${S.boxes.map((b) => `<option value="${esc(b.email)}">`).join("")}</datalist>
-  ${mf.askHost ? `<label class="campo">${E("m_host")}<input name="host" value="${esc(mf.host)}" placeholder="imap.example.com" autocomplete="off" spellcheck="false"></label><p class="t">${E("m_host_x")}</p>` : ""}
-  ${web ? `<p class="spazio">${E("m_web_x", { p: PROV[mf.web] })}</p>` : mf.site ? box("av", E("m_site")) : mf.need === "app" ? box("av", E("m_app") + (mf.help ? " " + link(mf.help, T("m_app_how")) : "")) : `<p class="t">${E("m_2fa")}${mf.help ? " " + link(mf.help, T("m_app_how")) : ""}</p>`}
-  ${S.canSave ? `<label class="c"><input type="checkbox" name="remember"${mf.remember ? " checked" : ""}><span>${E(web ? "m_keep" : "m_remember")}<small class="b">${E(web ? "m_keep_x" : "m_remember_x")}</small></span></label>` : ""}<div id="me">${mailMsg}</div><div class="az"><button class="btn"${mf.site && !web ? " disabled" : ""}>${web ? E("m_web_go", { p: PROV[mf.web] }) : E("m_go")}</button>${mf.web && mf.need === "app" ? `<button type="button" class="btn s" data-a="mailpw">${web ? E("m_web_pw") : E("m_web_go", { p: PROV[mf.web] })}</button>` : ""}${more ? `<button type="button" class="btn s" data-a="mailcancel">${E("cancel")}</button>` : ""}</div></form></section>`;
+  const web = mf.web && !mf.pw && !mf.manual, man = mf.manual;
+  return `<section class="card"><h2>${E("m_con_t")}</h2>${web ? "" : `<p>${E("m_con_x")}</p>`}<form id="mc" autocomplete="off" novalidate class="spazio"><div class="campi"><label class="campo">${E("email")}<input name="email" type="email" value="${esc(mf.email)}" placeholder="${E("ph_mail")}" list="mie" autocomplete="off" spellcheck="false"></label>${web ? "" : `<label class="campo">${E(mf.need === "app" && !man ? "m_pass_app" : "m_pass")}<input name="password" type="password" value="${esc(mf.password)}" autocomplete="new-password"></label>`}<label class="campo">${E("m_days")}<select name="days">${opts(DAYS(), mf.days)}</select></label></div><datalist id="mie">${S.boxes.map((b) => `<option value="${esc(b.email)}">`).join("")}</datalist>
+  ${man ? `<div class="campi spazio"><label class="campo">${E("m_host")}<input name="host" value="${esc(mf.host)}" placeholder="imap.example.com" autocomplete="off" spellcheck="false"></label><label class="campo">${E("m_sec")}<select name="sec">${opts([["tls", T("m_sec_tls")], ["starttls", T("m_sec_start")]], mf.sec)}</select></label><label class="campo">${E("m_port")}<input name="port" inputmode="numeric" maxlength="5" value="${esc(mf.port)}" autocomplete="off"></label><label class="campo">${E("m_user")}<input name="user" value="${esc(mf.user)}" placeholder="${E("m_user_x")}" autocomplete="off" spellcheck="false"></label></div><p class="t">${E("m_host_x")}</p>` : ""}
+  ${web ? `<p class="spazio">${E("m_web_x", { p: PROV[mf.web] })}</p>` : man ? "" : mf.site ? box("av", E("m_site")) : mf.need === "app" ? box("av", E("m_app") + (mf.help ? " " + link(mf.help, T("m_app_how")) : "")) : `<p class="t">${E("m_2fa")}${mf.help ? " " + link(mf.help, T("m_app_how")) : ""}</p>`}
+  ${S.canSave ? `<label class="c"><input type="checkbox" name="remember"${mf.remember ? " checked" : ""}><span>${E(web ? "m_keep" : "m_remember")}<small class="b">${E(web ? "m_keep_x" : "m_remember_x")}</small></span></label>` : ""}<div id="me">${mailMsg}</div><div class="az"><button class="btn"${mf.site && !web && !man ? " disabled" : ""}>${web ? E("m_web_go", { p: PROV[mf.web] }) : E("m_go")}</button>${mf.web && mf.need === "app" && !man ? `<button type="button" class="btn s" data-a="mailpw">${web ? E("m_web_pw") : E("m_web_go", { p: PROV[mf.web] })}</button>` : ""}<button type="button" class="btn s" data-a="mailman">${E(man ? "m_auto" : "m_man")}</button>${more ? `<button type="button" class="btn s" data-a="mailcancel">${E("cancel")}</button>` : ""}</div></form></section>`;
 }
 function mailCard(a) {
   const P = picked(a), n = a.list.filter((m) => P.has(m.uid)).length, sp = a.list.filter((m) => m.level === "spam"), du = a.list.filter((m) => m.level === "doubt");
@@ -247,22 +249,25 @@ function mailCard(a) {
   }
   if (!a.busy && a.list.length) h += `${sp.length ? `<h3 class="spazio">${N("m_spam", sp.length)}</h3>${sp.map(row).join("")}` : ""}${du.length ? `<h3 class="spazio">${N("m_doubt", du.length)}</h3><p class="t">${E("m_doubt_x")}</p>${du.map(row).join("")}` : ""}
   <div class="az barra"><button class="btn r" data-a="mailmove" data-mail="${esc(a.email)}" data-to="trash"${n ? "" : " disabled"}>${ic("trash")}${E("m_trash", { n: num(n) })}</button>${a.junk ? `<button class="btn s" data-a="mailmove" data-mail="${esc(a.email)}" data-to="junk"${n ? "" : " disabled"}>${E("m_junk")}</button>` : ""}</div>`;
-  const search = a.busy ? "" : a.ready ? `<select data-days="${esc(a.email)}" aria-label="${E("m_days")}">${opts(DAYS(), mf.days)}</select><button class="btn${a.list.length ? " s" : ""}" data-a="mailscan" data-mail="${esc(a.email)}">${ic("redo")}${E("m_go")}</button>` : `<button class="btn" data-a="mailpass" data-mail="${esc(a.email)}">${E(a.web ? "m_web_re" : "m_enter")}</button>`;
+  const search = a.busy ? "" : a.ready ? `<select data-folder="${esc(a.email)}" aria-label="${E("m_where")}" title="${E("m_where")}">${opts(FOLD(a), dove[a.email] || a.folder || "INBOX")}</select><select data-days="${esc(a.email)}" aria-label="${E("m_days")}">${opts(DAYS(), mf.days)}</select><button class="btn${a.list.length ? " s" : ""}" data-a="mailscan" data-mail="${esc(a.email)}">${ic("redo")}${E("m_go")}</button>` : `<button class="btn" data-a="mailpass" data-mail="${esc(a.email)}">${E(a.web ? "m_web_re" : "m_enter")}</button>`;
   return `<section class="card" aria-busy="${a.busy}"><div class="cima"><h2 class="mail">${esc(a.email)}</h2><div class="az">${search}<button class="btn s" data-a="mailforget" data-mail="${esc(a.email)}"${a.busy ? " disabled" : ""}>${E("m_forget")}</button></div></div>${h}</section>`;
 }
 function wireMail() {
   $$("[data-uid]").forEach((x) => (x.onchange = () => { const a = S.mail.find((m) => m.email === x.dataset.mail), P = picked(a); if (x.checked) P.add(+x.dataset.uid); else P.delete(+x.dataset.uid); const n = a.list.filter((m) => P.has(m.uid)).length, c = x.closest(".card"); $$("[data-a=mailmove]", c).forEach((b) => { b.disabled = !n; if (b.dataset.to === "trash") b.innerHTML = ic("trash") + E("m_trash", { n: num(n) }); }); }));
+  $$("[data-folder]").forEach((x) => (x.onchange = () => { dove[x.dataset.folder] = x.value; }));
   $$("[data-days]").forEach((x) => (x.onchange = () => { mf.days = x.value; }));
   $("#emls").onchange = (e) => { openMails([...e.target.files]); e.target.value = ""; };
   const f = $("#mc"); if (!f) return;
   if (waiting) $$("#mc .btn:not([data-a=webstop]), #mc input, #mc select").forEach((b) => (b.disabled = true));
-  f.oninput = () => { for (const k of ["email", "password", "days", "host"]) if (f[k]) mf[k] = f[k].value; if (f.remember) mf.remember = f.remember.checked; };
+  f.oninput = () => { for (const k of ["email", "password", "days", "host", "port", "user"]) if (f[k]) mf[k] = f[k].value; if (f.remember) mf.remember = f.remember.checked; };
+  // Ogni protezione ha la sua porta abituale: cambia da sola, se non ne è stata scritta un'altra.
+  if (f.sec) f.sec.onchange = () => { mf.sec = f.sec.value; if (/^(993|143|)$/.test(mf.port.trim())) f.port.value = mf.port = mf.sec === "tls" ? "993" : "143"; };
   // Appena l'indirizzo è scritto si sa se serve una password per app o se quel servizio non lo permette.
   f.email.onchange = async () => {
-    const email = mf.email.trim(); if (!/^\S+@\S+\.\S+$/.test(email)) return;
-    try { const r = await api("mail/connect", { email }); if (mf.email.trim() !== email || page !== "mail") return; const k = () => [mf.need, mf.site, mf.askHost, mf.web, mf.help].join(), c = k(); Object.assign(mf, { need: r.need || "", help: r.help || "", web: r.web || "", pw: false, site: r.ask === "site", askHost: r.ask === "host" }); if (c !== k()) { mailMsg = ""; const on = document.activeElement && document.activeElement.name; PAG.mail(); const g = $("#mc"); if (on && g && g[on]) { g[on].focus(); } } } catch { /* si dirà alla conferma */ }
+    const email = mf.email.trim(); if (mf.manual || !/^\S+@\S+\.\S+$/.test(email)) return;
+    try { const r = await api("mail/connect", { email }); if (mf.email.trim() !== email || mf.manual || page !== "mail") return; const k = () => [mf.need, mf.site, mf.web, mf.help].join(), c = k(); Object.assign(mf, { need: r.need || "", help: r.help || "", web: r.web || "", pw: false, site: r.ask === "site" }); if (c !== k()) { mailMsg = ""; const on = document.activeElement && document.activeElement.name; PAG.mail(); const g = $("#mc"); if (on && g && g[on]) { g[on].focus(); } } } catch { /* si dirà alla conferma */ }
   };
-  f.onsubmit = async (e) => { e.preventDefault(); await (mf.web && !mf.pw ? enterWeb() : connect(mf.host)); };
+  f.onsubmit = async (e) => { e.preventDefault(); await (mf.web && !mf.pw && !mf.manual ? enterWeb() : connect(mf.host)); };
 }
 // L'accesso avviene nel browser dell'utente: qui si aspetta soltanto, e si può annullare.
 async function enterWeb() {
@@ -272,19 +277,19 @@ async function enterWeb() {
   catch (x) { mailMsg = w.signal.aborted ? "" : box("er", esc(x.message)); }
   waiting = null; if (page === "mail") PAG.mail();
 }
-const clearForm = () => { mf = { ...mf, email: "", password: "", host: "", askHost: false, need: "", help: "", web: "", pw: false, site: false, open: false }; };
+const clearForm = () => { mf = { ...mf, email: "", password: "", host: "", manual: false, port: "993", sec: "tls", user: "", need: "", help: "", web: "", pw: false, site: false, open: false }; };
 async function connect(host) {
   const say = (h) => { mailMsg = h; const o = $("#me"); if (o) o.innerHTML = h; };
-  if (!mf.password && mf.email.trim() && !mf.askHost) { // l'indirizzo può essere appena stato scritto: forse quel provider ha la sua pagina
+  if (!mf.password && mf.email.trim() && !mf.manual) { // l'indirizzo può essere appena stato scritto: forse quel provider ha la sua pagina
     try { const r = await api("mail/connect", { email: mf.email }); if (r.ask === "web" && !mf.pw) { Object.assign(mf, { web: r.web, need: r.need || "", help: r.help || "" }); return PAG.mail(); } } catch { /* si dirà qui sotto */ }
   }
   if (!mf.password) { say(box("er", E("m_e_pass"))); return $("#mc").password.focus(); }
   $$("#mc button").forEach((b) => (b.disabled = true)); say(`<div class="x nn" role="status">${E("m_opening")}</div>`);
   try {
-    const r = await api("mail/connect", { email: mf.email, password: mf.password, host: host || "", remember: mf.remember, days: +mf.days });
+    const r = await api("mail/connect", { email: mf.email, password: mf.password, host: host || "", remember: mf.remember, days: +mf.days, ...(mf.manual && { manual: true, port: /^\d+$/.test(mf.port.trim()) ? +mf.port : 0, startTLS: mf.sec === "starttls", user: mf.user }) });
     mailMsg = "";
     if (r.ask === "confirm") { PAG.mail(); return confirmBox(T("m_host_q"), T("m_host_qx", { h: r.host, e: mf.email }), T("m_host_ok"), () => connect(r.host)); }
-    if (r.ask) { Object.assign(mf, { site: r.ask === "site", askHost: r.ask === "host" }); if (r.ask === "host") mailMsg = box("av", E("m_nohost")); return PAG.mail(); }
+    if (r.ask) { mf.site = r.ask === "site"; if (r.ask === "host") { mf.manual = true; mailMsg = box("av", E("m_nohost")); } return PAG.mail(); }
     clearForm(); await reload(); if (page === "mail") PAG.mail();
   } catch (x) { mailMsg = box("er", esc(x.message)); if (page === "mail") PAG.mail(); }
 }
@@ -368,9 +373,10 @@ const A = {
   lists: () => { go("settings"); $("#lists").scrollIntoView(); $("#lists").focus({ preventScroll: true }); },
   pickeml: () => $("#eml").click(), pickmails: () => $("#emls").click(),
   mailadd: () => { mf.open = true; PAG.mail(); $("#mc input").focus(); }, mailcancel: () => { mf.open = false; mailMsg = ""; PAG.mail(); },
-  mailpass: (b) => { const a = S.mail.find((x) => x.email === b.dataset.mail); Object.assign(mf, { open: true, email: a.email, host: a.host, web: a.web || "", pw: false }); PAG.mail(); ($("#mc").password || $("#mc .btn")).focus(); },
+  mailpass: (b) => { const a = S.mail.find((x) => x.email === b.dataset.mail); Object.assign(mf, { open: true, email: a.email, host: a.host, web: a.web || "", pw: false, manual: !!a.manual, port: String(a.port || 993), sec: a.starttls ? "starttls" : "tls", user: a.manual ? a.user : "" }); PAG.mail(); ($("#mc").password || $("#mc .btn")).focus(); },
+  mailman: () => { mf.manual = !mf.manual; if (!mf.manual) mf.host = ""; mailMsg = ""; PAG.mail(); ($("#mc").host || $("#mc").email).focus(); if (!mf.manual && mf.email) $("#mc").email.onchange(); },
   mailpw: () => { mf.pw = !mf.pw; mailMsg = ""; PAG.mail(); if (mf.pw) $("#mc").password.focus(); }, webstop: () => waiting && waiting.abort(),
-  mailscan: (b) => act(() => api("mail/scan", { email: b.dataset.mail, days: +mf.days })),
+  mailscan: (b) => act(() => api("mail/scan", { email: b.dataset.mail, days: +mf.days, folder: $$("[data-folder]").find((x) => x.dataset.folder === b.dataset.mail)?.value || "" }).then(() => { delete dove[b.dataset.mail]; })),
   mailmove: (b) => { const a = S.mail.find((x) => x.email === b.dataset.mail), uids = a.list.filter((m) => picked(a).has(m.uid)).map((m) => m.uid), junk = b.dataset.to === "junk"; confirmBox(N(junk ? "m_junk_q" : "m_trash_q", uids.length), T(junk ? "m_junk_x" : "m_trash_x"), T(junk ? "m_junk" : "m_trash_ok"), () => act(() => api("mail/move", { email: a.email, uids, to: b.dataset.to })), !junk); },
   mailundo: (b) => act(() => api("mail/undo", { email: b.dataset.mail })),
   mailforget: (b) => confirmBox(T("m_forget_q", { n: b.dataset.mail }), T("m_forget_x"), T("m_forget"), () => act(() => api("mail/forget", { email: b.dataset.mail }))),
