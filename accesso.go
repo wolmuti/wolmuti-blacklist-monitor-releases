@@ -27,7 +27,7 @@ import (
 // Gli ID client sono pubblici e si ottengono registrando il programma presso il provider. Finché un ID è vuoto quel
 // provider funziona come prima. Mai usare l'ID di un altro programma.
 var (
-	microsoftID = ""
+	microsoftID = "c75cf2e1-200b-4441-a5df-f1323e055c99"
 	googleID    = ""
 	// Google a volte chiede anche questo valore ai programmi da installare, pur dichiarando che non è riservato.
 	// Non sta nel codice: arriva da versione.yml, solo se serve.
