@@ -59,6 +59,7 @@ Spamhaus, Spamhaus DBL, SURBL, URIBL and Barracuda have their own conditions of 
 Open [[nav_mail]]. There are two ways.
 !collega
 ## Connecting the mailbox
+1. Choose the type of mailbox: Gmail, Outlook, another one or manual setup.
 1. Type your webmail email and password and choose how many days to look at. The program finds the mail server.
 1. Press [[m_go]]. The program reads incoming messages, 2,000 at most each time, and explains why each one is suspicious.
 1. Untick what you want to keep and press **Move to trash**. The program asks you to confirm.
@@ -71,7 +72,7 @@ Google may warn you that it has not verified the program yet. To continue, open 
 Yahoo and iCloud need an **app password**, which you create in your account: the program shows the link to the instructions. You can use one for Gmail too.
 Libero and Virgilio, if you have turned on “Password Sicura”, need the specific password for applications: the link is shown here too. TIM, Alice and Tin may accept other programs only from a TIM line.
 ## Manual setup
-If the program does not find the server, or you want to choose yourself, press [[m_man]]. Copy the IMAP server, the security and the port from your provider’s instructions: usually 993 with SSL/TLS, 143 with STARTTLS. The username is needed only if it differs from the email. The program never connects without protection.
+If the program does not find the server, or you want to choose yourself, press [[v_man]]. Copy the IMAP server, the security and the port from your provider’s instructions: usually 993 with SSL/TLS, 143 with STARTTLS. The username is needed only if it differs from the email. The program never connects without protection.
 !manuale
 ## Preventing spam: who has your address
 After the search open [[w_tab_who]]. You find the lists and websites that write to you, including those you signed up to, and the sign-up message if it is among those read.

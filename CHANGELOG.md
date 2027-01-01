@@ -2,6 +2,11 @@
 
 Le stesse novità sono nel programma in cinque lingue: `web/lang/*.json`, chiave `news_text`.
 
+## Versione 0.4.1-beta.1
+
+- Corretto: con una casella già collegata la pagina «Trova lo spam» poteva non aprirsi.
+- Modificato: quando colleghi una casella scegli subito Gmail, Outlook, altra casella o configurazione manuale. Gmail e Microsoft funzionano anche con il tuo dominio.
+
 ## Versione 0.4.0-beta.1
 
 - Aggiunto: «Chi ha il tuo indirizzo» mostra i siti e le liste che hanno il tuo indirizzo e, con «Rimuovimi», chiede di toglierti. Puoi sceglierne più di uno.

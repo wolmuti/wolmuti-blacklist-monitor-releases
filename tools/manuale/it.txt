@@ -59,6 +59,7 @@ Spamhaus, Spamhaus DBL, SURBL, URIBL e Barracuda hanno condizioni d’uso propri
 Apri [[nav_mail]]. Hai due modi.
 !collega
 ## Collegare la casella
+1. Scegli il tipo di casella: Gmail, Outlook, un’altra oppure la configurazione manuale.
 1. Scrivi email e password della webmail e scegli quanti giorni guardare. Il server della posta lo trova il programma.
 1. Premi [[m_go]]. Il programma legge i messaggi in arrivo, al massimo 2.000 per volta, e per ogni sospetto spiega il motivo.
 1. Togli la spunta a ciò che vuoi tenere e premi **Sposta nel cestino**. Il programma chiede conferma.
@@ -71,7 +72,7 @@ Google può avvisarti che non ha ancora verificato il programma. Se vuoi continu
 Yahoo e iCloud chiedono una **password per app**, che si crea nel tuo account: il programma mostra il collegamento alle istruzioni. Puoi usarla anche per Gmail.
 Libero e Virgilio, se hai attivato «Password Sicura», vogliono la password specifica per applicazioni: anche qui c’è il collegamento. TIM, Alice e Tin possono accettare altri programmi solo da una linea TIM.
 ## Configurazione manuale
-Se il programma non trova il server, o vuoi scegliere tu, premi [[m_man]]. Copia dalle istruzioni del tuo gestore il server IMAP, la protezione e la porta: di solito 993 con SSL/TLS, 143 con STARTTLS. Il nome utente serve solo se è diverso dall’email. Il programma non si collega mai senza protezione.
+Se il programma non trova il server, o vuoi scegliere tu, premi [[v_man]]. Copia dalle istruzioni del tuo gestore il server IMAP, la protezione e la porta: di solito 993 con SSL/TLS, 143 con STARTTLS. Il nome utente serve solo se è diverso dall’email. Il programma non si collega mai senza protezione.
 !manuale
 ## Evitare lo spam: chi ha il tuo indirizzo
 Dopo la ricerca apri [[w_tab_who]]. Trovi le liste e i siti che ti scrivono, anche quelli a cui ti eri iscritto, e il messaggio di registrazione se è fra quelli letti.

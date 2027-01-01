@@ -156,3 +156,15 @@ func Try(ctx context.Context, name string) bool {
 	c.Close()
 	return true
 }
+
+// ByWeb dà il server di un provider in cui si entra dalla sua pagina: serve ai domini personalizzati.
+func ByWeb(web string) (Host, bool) {
+	for _, h := range known {
+		if web != "" && h.h.Web == web {
+			g := h.h
+			g.Sure = true
+			return g, true
+		}
+	}
+	return Host{}, false
+}

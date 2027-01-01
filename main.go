@@ -17,7 +17,7 @@ import (
 	"time"
 )
 
-var version = "0.4.0-beta.1"
+var version = "0.4.1-beta.1"
 
 // termsVersion aumenta quando cambia la licenza: il programma la mostra di nuovo.
 const termsVersion = 5

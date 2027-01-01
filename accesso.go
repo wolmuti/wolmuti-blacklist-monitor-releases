@@ -173,7 +173,15 @@ func (m *Manager) enterBox(ctx context.Context, in connectIn) (any, error) {
 		return nil, errors.New(T("e_email"))
 	}
 	email = strings.ToLower(email)
-	h, _ := posta.Find(ctx, m.dns, domain, m.mail.try)
+	h, known := posta.ByDomain(domain)
+	if g, ok := posta.ByWeb(in.Web); ok {
+		if known && h.Web != in.Web {
+			return nil, errors.New(T("m_e_prov"))
+		}
+		h = g
+	} else if !known {
+		h, _ = posta.Find(ctx, m.dns, domain, m.mail.try)
+	}
 	w, ok := webLogins(h.Web)
 	if !ok {
 		return nil, errors.New(T("m_e_login"))

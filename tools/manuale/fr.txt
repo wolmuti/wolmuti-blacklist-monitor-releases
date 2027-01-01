@@ -59,6 +59,7 @@ Spamhaus, Spamhaus DBL, SURBL, URIBL et Barracuda ont leurs propres conditions d
 Ouvre [[nav_mail]]. Il y a deux façons.
 !collega
 ## Connecter la boîte
+1. Choisis le type de boîte : Gmail, Outlook, une autre ou la configuration manuelle.
 1. Écris l’adresse et le mot de passe du webmail et choisis combien de jours regarder. Le programme trouve le serveur de messagerie.
 1. Appuie sur [[m_go]]. Le programme lit les messages reçus, 2 000 au maximum à chaque fois, et explique pourquoi chacun est suspect.
 1. Décoche ce que tu veux garder et appuie sur **Mettre à la corbeille**. Le programme demande confirmation.
@@ -71,7 +72,7 @@ Google peut t’avertir qu’il n’a pas encore validé le programme. Pour cont
 Yahoo et iCloud demandent un **mot de passe d’application**, à créer dans ton compte : le programme affiche le lien vers les instructions. Tu peux aussi l’utiliser pour Gmail.
 Libero et Virgilio, si tu as activé « Password Sicura », demandent le mot de passe spécifique pour applications : le lien est affiché aussi. TIM, Alice et Tin peuvent n’accepter d’autres programmes que depuis une ligne TIM.
 ## Configuration manuelle
-Si le programme ne trouve pas le serveur, ou si tu veux choisir toi-même, appuie sur [[m_man]]. Copie depuis les instructions de ton fournisseur le serveur IMAP, la protection et le port : en général 993 avec SSL/TLS, 143 avec STARTTLS. Le nom d’utilisateur ne sert que s’il est différent de l’adresse. Le programme ne se connecte jamais sans protection.
+Si le programme ne trouve pas le serveur, ou si tu veux choisir toi-même, appuie sur [[v_man]]. Copie depuis les instructions de ton fournisseur le serveur IMAP, la protection et le port : en général 993 avec SSL/TLS, 143 avec STARTTLS. Le nom d’utilisateur ne sert que s’il est différent de l’adresse. Le programme ne se connecte jamais sans protection.
 !manuale
 ## Éviter le spam : qui a ton adresse
 Après la recherche, ouvre [[w_tab_who]]. Tu y trouves les listes et les sites qui t’écrivent, même ceux où l’inscription venait de toi, et le message d’inscription s’il est parmi ceux lus.

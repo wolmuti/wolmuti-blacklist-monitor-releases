@@ -244,3 +244,32 @@ func TestAggiornamentoDaDentro(t *testing.T) {
 		t.Fatalf("%+v %d", i, n)
 	}
 }
+
+// La finestra conta questi elenchi: devono arrivare anche vuoti. Nella 0.4.0 mancava «reqs» e la pagina non si apriva.
+func TestElenchiSemprePresenti(t *testing.T) {
+	m := setup(t)
+	m.cfg.Mail = []*MailAccount{{Email: "io@example.com", Host: "imap.example.com"}}
+	m.mu.Lock()
+	b, _ := json.Marshal(m.mailViews()[0])
+	m.mu.Unlock()
+	var v map[string]any
+	json.Unmarshal(b, &v)
+	for _, k := range []string{"list", "who", "reqs", "folders"} {
+		if _, ok := v[k].([]any); !ok {
+			t.Errorf("manca l'elenco %s: %s", k, b)
+		}
+	}
+}
+
+func TestProviderScelto(t *testing.T) {
+	m := setup(t)
+	if h, ok := posta.ByWeb(posta.WebGoogle); !ok || h.Name != "imap.gmail.com" {
+		t.Fatal(h)
+	}
+	if _, ok := posta.ByWeb(""); ok {
+		t.Fatal("provider vuoto")
+	}
+	if _, err := m.enterBox(context.Background(), connectIn{Email: "a@outlook.com", Web: posta.WebGoogle}); err == nil || err.Error() != T("m_e_prov") {
+		t.Fatal(err)
+	}
+}

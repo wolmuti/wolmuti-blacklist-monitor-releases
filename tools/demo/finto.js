@@ -40,7 +40,7 @@
       if (b.manual && !b.host) no("m_e_hostname");
       cercaSpam(nuova(email)); return { email };
     }
-    if (fai === "web") return new Promise((f) => setTimeout(() => { const x = nuova(email); x.web = /@g/.test(email) ? "google" : "microsoft"; cercaSpam(x); f({ email }); }, 1500)); // nella demo non si apre nessuna pagina
+    if (fai === "web") return new Promise((f) => setTimeout(() => { const x = nuova(email); x.web = b.web || (/@g/.test(email) ? "google" : "microsoft"); cercaSpam(x); f({ email }); }, 1500)); // nella demo non si apre nessuna pagina
     if (fai === "trust") { fidati.push(email); poste.forEach((x) => { x.list = x.list.filter((m) => m.from !== email); }); posta(); return {}; }
     if (!a) return {};
     if (fai === "scan") { a.folder = b.folder || a.folder; cercaSpam(a); }

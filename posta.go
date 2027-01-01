@@ -118,9 +118,11 @@ type mailView struct {
 	Where string  `json:"where"`
 	Junk  bool    `json:"junk"`
 
-	Who    []sender `json:"who"`
-	Send   bool     `json:"send"`   // può spedire le richieste da questa casella
-	Waited int64    `json:"waited"` // millisecondi dopo cui chi scrive ancora non ha rispettato la richiesta
+	Who     []sender       `json:"who"`
+	Reqs    []MailReq      `json:"reqs"` // sempre presente, anche vuoto: la finestra lo conta
+	Folders []posta.Folder `json:"folders"`
+	Send    bool           `json:"send"`   // può spedire le richieste da questa casella
+	Waited  int64          `json:"waited"` // millisecondi dopo cui chi scrive ancora non ha rispettato la richiesta
 }
 
 // mailViews si chiama con m.mu bloccato.
@@ -132,7 +134,7 @@ func (m *Manager) mailViews() []mailView {
 		s := m.mail.get(a.Email)
 		v := mailView{MailAccount: *a, Ready: s.pass != "" || a.Saved, Busy: s.busy && s.step != "guard", Step: s.step, Done: s.done, Total: s.total, Err: s.err, Seen: s.seen,
 			List: append([]found{}, s.list...), Moved: s.undoN, Where: s.where, Junk: s.junk != "", Who: []sender{}, Send: canSend(*a), Waited: unsubWait.Milliseconds()}
-		v.Reqs, v.Block = append([]MailReq{}, a.Reqs...), nil
+		v.Reqs, v.Folders, v.Block = append([]MailReq{}, a.Reqs...), append([]posta.Folder{}, a.Folders...), nil
 		for _, u := range s.undo {
 			v.Undo += len(u.mv.UIDs)
 		}
@@ -203,6 +205,7 @@ type connectIn struct {
 	Port     int
 	StartTLS bool
 	User     string
+	Web      string // provider scelto dall'utente, per i domini personalizzati
 }
 
 // connect trova il server, prova l'accesso e fa partire la ricerca. Se serve qualcosa dall'utente lo dice nella risposta.

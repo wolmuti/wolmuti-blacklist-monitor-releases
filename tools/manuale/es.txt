@@ -59,6 +59,7 @@ Spamhaus, Spamhaus DBL, SURBL, URIBL y Barracuda tienen sus propias condiciones 
 Abre [[nav_mail]]. Hay dos formas.
 !collega
 ## Conectar el buzón
+1. Elige el tipo de buzón: Gmail, Outlook, otro o la configuración manual.
 1. Escribe el correo y la contraseña del webmail y elige cuántos días mirar. El programa encuentra el servidor de correo.
 1. Pulsa [[m_go]]. El programa lee los mensajes recibidos, como máximo 2000 cada vez, y explica por qué cada uno es sospechoso.
 1. Desmarca lo que quieras conservar y pulsa **Mover a la papelera**. El programa pide confirmación.
@@ -71,7 +72,7 @@ Google puede avisarte de que aún no ha verificado el programa. Para continuar, 
 Yahoo e iCloud piden una **contraseña de aplicación**, que se crea en tu cuenta: el programa muestra el enlace a las instrucciones. También puedes usarla para Gmail.
 Libero y Virgilio, si has activado «Password Sicura», piden la contraseña específica para aplicaciones: también aquí aparece el enlace. TIM, Alice y Tin pueden aceptar otros programas solo desde una línea TIM.
 ## Configuración manual
-Si el programa no encuentra el servidor, o quieres elegir tú, pulsa [[m_man]]. Copia de las instrucciones de tu proveedor el servidor IMAP, la protección y el puerto: normalmente 993 con SSL/TLS, 143 con STARTTLS. El nombre de usuario solo hace falta si es distinto del correo. El programa nunca se conecta sin protección.
+Si el programa no encuentra el servidor, o quieres elegir tú, pulsa [[v_man]]. Copia de las instrucciones de tu proveedor el servidor IMAP, la protección y el puerto: normalmente 993 con SSL/TLS, 143 con STARTTLS. El nombre de usuario solo hace falta si es distinto del correo. El programa nunca se conecta sin protección.
 !manuale
 ## Evitar el spam: quién tiene tu dirección
 Después de la búsqueda abre [[w_tab_who]]. Encuentras las listas y los sitios que te escriben, también aquellos en los que te diste de alta tú, y el mensaje de registro si está entre los leídos.

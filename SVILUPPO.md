@@ -6,6 +6,7 @@ Controllo delle liste spam per Windows, macOS e Linux. Go senza cgo, interfaccia
 
 - Prove: `go vet ./... && go test -race ./...` (DNS finto: nessuna domanda alle liste)
 - Immagini dei manuali: `node tools/anteprime.js CARTELLA_PLAYWRIGHT`
+- Prima di `prove`: `node tools/finestra.js PROGRAMMA`, che apre tutte le pagine del programma vero con caselle appena collegate
 - Manuali in cinque lingue: `python3 tools/manuale.py` (testi in `tools/manuale/`)
 - Sito: la cartella `sito/` contiene pagine, demo, voce di «Software wolmuti» e snippet di wolmuti.com. Per una nuova versione: aggiorna `sito/testi.py` (data e testi; le novità arrivano da `web/lang`) e `DATA` in `sito/pagina.py`, lancia `python3 sito/pagina.py`, invia tutto su main; poi in WordPress metti la voce in «Software wolmuti», il codice del commit in `WOLMUTI_BM_COMMIT` dello snippet e il contenuto delle cinque pagine e il paragrafo della privacy (`sito/privacy.json`, un `<li>` nelle pagine indicate), prima di tutto il resto se cambiano i dati trattati
 - Demo cliccabile per il sito: `python3 tools/demo.py CARTELLA` (usa la finestra vera di `web/` con dati inventati; si rifà a ogni versione)
@@ -34,6 +35,10 @@ La versione si cambia in `main.go`, le novità in `web/lang/*.json` e `CHANGELOG
 - Ogni indizio ha un codice con un testo `r_CODICE` nelle cinque lingue. Da 5 punti è spam, da 3 è dubbio. Chi l'utente conosce o dichiara fidato non viene proposto.
 - Microsoft accetta solo OAuth: si entra dalla sua pagina (vedi «Accesso dalla pagina del provider»). L'applicazione è registrata in Microsoft Entra come «Wolmuti Blacklist Monitor». Le caselle aziendali possono chiedere l'approvazione dell'amministratore.
 - Prova con un vero Dovecot: `WBM_IMAP=127.0.0.1:10993 WBM_CERT=cert.pem go test ./posta -run Dovecot` (password `segreta`).
+
+## Regole sulla finestra
+
+- Ogni elenco che la finestra conta arriva sempre, anche vuoto: un campo `omitempty` nella vista ha bloccato la pagina della posta nella 0.4.0. `tools/finestra.js` apre le pagine con una casella senza richieste.
 
 ## Regole sulle richieste di rimozione
 

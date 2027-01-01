@@ -59,6 +59,7 @@ Spamhaus, Spamhaus DBL, SURBL, URIBL e Barracuda têm condições de utilizaçã
 Abre [[nav_mail]]. Há duas formas.
 !collega
 ## Ligar a caixa
+1. Escolhe o tipo de caixa: Gmail, Outlook, outra ou a configuração manual.
 1. Escreve o email e a palavra-passe do webmail e escolhe quantos dias ver. O programa encontra o servidor de correio.
 1. Prime [[m_go]]. O programa lê as mensagens recebidas, no máximo 2000 de cada vez, e explica porque cada uma é suspeita.
 1. Tira o visto ao que queres manter e prime **Mover para o lixo**. O programa pede confirmação.
@@ -71,7 +72,7 @@ A Google pode avisar que ainda não verificou o programa. Para continuar, abre a
 Yahoo e iCloud pedem uma **palavra-passe de aplicação**, que se cria na tua conta: o programa mostra a ligação para as instruções. Também a podes usar para Gmail.
 Libero e Virgilio, se ativaste a «Password Sicura», pedem a palavra-passe específica para aplicações: também aqui aparece a ligação. TIM, Alice e Tin podem aceitar outros programas só a partir de uma linha TIM.
 ## Configuração manual
-Se o programa não encontrar o servidor, ou se quiseres escolher tu, prime [[m_man]]. Copia das instruções do teu fornecedor o servidor IMAP, a proteção e a porta: normalmente 993 com SSL/TLS, 143 com STARTTLS. O nome de utilizador só é preciso se for diferente do email. O programa nunca se liga sem proteção.
+Se o programa não encontrar o servidor, ou se quiseres escolher tu, prime [[v_man]]. Copia das instruções do teu fornecedor o servidor IMAP, a proteção e a porta: normalmente 993 com SSL/TLS, 143 com STARTTLS. O nome de utilizador só é preciso se for diferente do email. O programa nunca se liga sem proteção.
 !manuale
 ## Evitar o spam: quem tem o teu endereço
 Depois da pesquisa abre [[w_tab_who]]. Encontras as listas e os sites que te escrevem, mesmo aqueles em que a inscrição foi tua, e a mensagem de registo se estiver entre as lidas.
